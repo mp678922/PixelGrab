@@ -2,20 +2,22 @@
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
 
-## Decide what happens next before you let go
-
-Drag to capture and paste straight into a chat. Hold **Ctrl** as you release to draw arrows and number the steps. Hold **Alt** instead to pin a reference above your work.
+PixelGrab is a portable Windows toolkit for comparing images, collecting palettes, cleaning up text from screenshots and editing GIFs.
 
 **[Download for Windows 11 x64 · No installation](https://github.com/mp678922/PixelGrab/releases/latest)**
 
 ![PixelGrab preview with the last ten screenshots](docs/preview-en.png)
 
-- **Skip the retyping.** Hover over **T** in the preview and click just the part of an error message you need.
-- **Show the steps in a GIF.** Drag to record, trim the pauses, add notes and set a file size limit before sharing.
-- **Go back a few shots.** Your last 10 screenshots stay on your PC across restarts. Compare two or stitch several together.
+## Beyond Windows Snipping Tool
 
-## Your first screenshot
+- **Check a live layout against a mockup.** Pin the design, lower its opacity and enable click-through. You can still interact with the page underneath.
+- **Scrub through a before-and-after comparison.** Drag a divider across two images to check the same spot. Stitch several shots together in the order you picked them.
+- **Turn screen colors into CSS.** Hold Shift to collect up to 30 colors in one palette. Save your favorites and copy them as CSS.
+- **Clean up text from an image.** Click one recognized block to copy it, or process a page of text to join broken lines, collapse spaces and convert full-width characters.
+- **Fit a tutorial into an upload limit.** [Windows Snipping Tool](https://support.microsoft.com/en-us/windows/apps/use-snipping-tool-to-capture-screenshots) converts the first 30 seconds to GIF. Record longer demos in PixelGrab, trim pauses, highlight clicks and test a file size limit before export.
 
-Extract the ZIP and run **PixelGrab.exe**. Press **Ctrl + Shift + A**, drag over an area, then **Ctrl + V** to paste.
+## Start with an image you already have
 
-**[Set up Print Screen, find past captures and more](GUIDE.md)**
+Extract the ZIP, run **PixelGrab.exe** and drag an image or GIF into the history window. To capture a new area, press **Ctrl + Shift + A**.
+
+[Tool guide](GUIDE.md) · [Set up Print Screen](GUIDE.md#keys) · [Auto-save](GUIDE.md#settings)

@@ -2,11 +2,24 @@
 
 [English](GUIDE.md) · [繁體中文](GUIDE.zh-TW.md) · [日本語](GUIDE.ja.md) · [Home](README.md)
 
+## Try a tool with your own files
+
+Run **PixelGrab.exe** and drag an image or GIF into history. Press **Ctrl + Shift + X** to show the window.
+
+| Task | Steps |
+|---|---|
+| Overlay a mockup | Pin the preview, move it over your page, then Ctrl-scroll to adjust opacity. Right-click to enable click-through. Turn it off from the tray menu. |
+| Compare two versions | Select a thumbnail, Ctrl-click another, choose Compare and drag the divider. |
+| Stitch images | Ctrl-click thumbnails in order and choose a vertical or horizontal join. |
+| Build a CSS palette | Choose ⋯ → Color picker. Hold Shift for each color, release it for the last one, then right-click to save the palette. Copy favorite colors as CSS from the category menu. |
+| Clean up OCR text | Choose ⋯ → Read text, select the paragraph, then use Clean up to join lines or remove blank ones. For a snippet, use the [preview](#preview). |
+| Fit an upload limit | [Trim the GIF](#gif), choose Export GIF, set Max MB and select Estimate. Trim more if the result loses too much detail. |
+
 ## Take your first screenshot
 
 1. [Download the Windows 11 x64 ZIP](https://github.com/mp678922/PixelGrab/releases/latest). Extract the whole folder and run **PixelGrab.exe**. Choose **Try first** to leave startup and Print Screen unchanged.
-2. Press **Ctrl + Shift + A**. Drag around the area and release.
-3. Press **Ctrl + V** in your chat or document. Missed the notification? **Ctrl + Shift + X** brings back history.
+2. With PixelGrab running in the background, press the global shortcut **Ctrl + Shift + A** and drag over the part of your screen you want to capture.
+3. Release to copy the image by default. Press **Ctrl + V** in any app that accepts images, or **Ctrl + Shift + X** to edit or save it from history.
 
 | I want to… | Quickest route |
 |---|---|
