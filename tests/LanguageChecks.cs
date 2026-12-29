@@ -116,8 +116,18 @@ internal static partial class Checks
             editor.Stampede();
             editor.ChooseParty(PartyKind.Cat);
             Render(editor,"party");
+            var toolbar=(C.Primitives.UniformGrid)((C.DockPanel)editor.Content).Children.OfType<C.Border>().Single().Child;
+            var reset=toolbar.Children.OfType<C.Button>().Last();
+            Check(reset.IsEnabled && reset.Content is C.StackPanel actions && actions.Children[0] is C.Canvas broom &&
+                broom.Children.OfType<W.Shapes.Path>().Count()>=5 && ((C.TextBlock)actions.Children[1]).Text==L.T("清除特效"),
+                "party reset uses dedicated broom icon "+lang);
             editor.ChooseParty(PartyKind.Brush);
             Render(editor,"brush");
+            editor.ChooseParty(PartyKind.Eyes);Render(editor,"eyes");
+            editor.ChooseParty(PartyKind.Cat);editor.PickVariant(5);Render(editor,"thumb");
+            editor.ChooseParty(PartyKind.Drink);editor.SetCups(5);Render(editor,"drinks");
+            editor.ChooseParty(PartyKind.Drama);editor.PickVariant(7);Render(editor,"boss");
+            editor.ChooseParty(PartyKind.Warp);Render(editor,"warp");
             editor.Discard();
             System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() =>
             {

@@ -18,13 +18,13 @@ internal sealed partial class Editor
     Border ribbon=null!;
     UniformGrid ordinary=null!,festival=null!;
     ContentControl? catHead;
-    WrapPanel partyOptions=null!;
-    ComboBox? partyVariants;
+    StackPanel partyOptions=null!;
+    Button? clearParty;
     TextBox? partySign;
     Button? flipCat;
     Button[] partyButtons=[];
     TextBlock partySize=null!;
-    readonly int[] partySizes=[4,48,110,48,104,140];
+    readonly int[] partySizes=[4,48,110,48,PartySprites.Side,140];
     readonly int[] variants=new int[6];
     int density=2,seed;
     bool mirror;
@@ -51,6 +51,11 @@ internal sealed partial class Editor
             Schedule();
             if(partyMode || !IsActive || Typing || points.Count!=0 || Mouse.LeftButton!=MouseButtonState.Released ||
                 !SystemParameters.ClientAreaAnimation || catHead==null)return;
+            if(catHead.Template.FindName("Eyes",catHead) is FrameworkElement pupils){
+                var blink=new ScaleTransform(1,1);
+                pupils.RenderTransformOrigin=new(.5,.5);pupils.RenderTransform=blink;
+                blink.BeginAnimation(ScaleTransform.ScaleYProperty,new DoubleAnimation(1,.1,TimeSpan.FromMilliseconds(80)){AutoReverse=true,FillBehavior=FillBehavior.Stop});
+            }
             var jump=new DoubleAnimation(0,-4,TimeSpan.FromMilliseconds(135)){AutoReverse=true,RepeatBehavior=new RepeatBehavior(2),FillBehavior=FillBehavior.Stop};
             ((TranslateTransform)catHead.RenderTransform).BeginAnimation(TranslateTransform.YProperty,jump);
         };
@@ -84,7 +89,7 @@ internal sealed partial class Editor
             };
             Schedule();bounce.Start();
         };
-        Closed+=(_,_)=>{exit.Stop();bounce.Stop();StopWarp();};
+        Closed+=(_,_)=>{exit.Stop();bounce.Stop();StopWarp();ReleaseCupPreview();};
     }
     internal void ToggleParty(bool enter)
     {
@@ -96,25 +101,25 @@ internal sealed partial class Editor
         if(catHead!=null){
             foreach(string part in new[]{"Shades","Glint"})
                 if(catHead.Template.FindName(part,catHead) is FrameworkElement shape)shape.Visibility=When(enter);
-            catHead.ToolTip=enter?L.T("恢復理智"):"…?";
+            catHead.ToolTip=enter?L.T("回到一般工具"):"…?";
         }
         Title=enter?"PixelGrab    /    "+L.T("瘋狂派對模式"):normalTitle;
         Select(null);
-        image.Focus();
+        React();image.Focus();
     }
     string normalTitle="";
     static string[] Choices(PartyKind kind)=>kind switch{
         PartyKind.Brush=>["花朵","愛心","星星","彩虹","貓腳印","鈔票"],
         PartyKind.Warp=>["推拉","膨脹","收縮","漩渦"],
-        PartyKind.Eyes=>["呆滯","鄙視","驚恐","水汪汪","死魚眼","雷射眼"],
-        PartyKind.Cat=>["探頭貓","指指貓","睡覺貓","大笑貓","酒醉貓","舉牌貓","施工貓","升天貓"],
-        PartyKind.Drama=>["震驚","聖光","冒火","暴怒","皇冠","往生","戀愛","頭目"],
+        PartyKind.Eyes=>["呆滯","鄙視","驚恐","水汪汪","死魚眼","雷射眼","血絲眼","愛心眼","星星眼","金錢眼","螺旋眼","含淚眼"],
+        PartyKind.Cat=>["探頭貓","指指貓","睡覺貓","大笑貓","酒醉貓","比讚貓","施工貓","升天貓"],
+        PartyKind.Drama=>["震驚","聖光","冒火","暴怒","皇冠","幽靈","戀愛","頭目"],
         _=>[]
     };
     void BuildParty()
     {
         normalTitle=Title;
-        festival=new UniformGrid{Rows=1,Columns=8}.Space(8,6,8,6);
+        festival=new UniformGrid{Rows=1,Columns=9}.Space(8,6,8,6);
         festival.Children.Add(EditorIcons.Button(L.T("選取"),()=>Select(null),vertical:true));
         string[] names=["酒醉","歡樂筆","變形","眼睛","放貓","特效","再瘋一點"];
         string[] icons=["🍺","🌼","🌀","👀","🐱","💥","🎲"];
@@ -130,81 +135,69 @@ internal sealed partial class Editor
             System.Windows.Automation.AutomationProperties.SetName(button,caption);
             festival.Children.Add(button);partyButtons[i]=button;
         }
-        partyOptions=new WrapPanel{Visibility=Visibility.Collapsed};
-        partyOptions.SetBinding(MaxWidthProperty,new System.Windows.Data.Binding("ActualWidth"){Source=options});
+        clearParty=UI.Btn(L.T("清除特效"),()=>ResetParty(false),tip:L.T("清除所有派對效果，保留一般標註。可按 Ctrl + Z 復原。"));
+        clearParty.Padding=new Thickness(1,2,1,2);
+        System.Windows.Automation.AutomationProperties.SetName(clearParty,L.T("清除特效"));
+        clearParty.Content=new StackPanel{Children={
+            BroomIcon(),
+            new TextBlock{Text=L.T("清除特效"),FontSize=12,HorizontalAlignment=HorizontalAlignment.Center}
+        }};
+        festival.Children.Add(clearParty);
+        partyOptions=new StackPanel{Orientation=Orientation.Horizontal,Visibility=Visibility.Collapsed};
         options.Children.Insert(0,partyOptions);
-        flipCat=UI.Btn(L.T("左右翻轉"),()=>{
-            if(doc.GetObject(selected)?.Mark is {Art:{Kind:PartyKind.Cat} art} mark){
-                doc.ChangeLabel(selected,mark with {Art=art with {Flip=!art.Flip}});UpdateImage();
-            }
-        });
+        flipCat=UI.Btn(L.T("左右翻轉"),FlipSticker);
         objectActions.Children.Insert(0,flipCat);
-        partySign=new TextBox{MaxLength=14,Width=126,VerticalContentAlignment=VerticalAlignment.Center,ToolTip=L.T("輸入文字")};
+        partySign=new TextBox{MaxLength=14,Width=100,VerticalContentAlignment=VerticalAlignment.Center,ToolTip=L.T("輸入文字")};
+        InitStickerActions();
     }
     void SyncParty()
     {
         if(!partyMode)return;
+        UpdateChoices();
         UI.SetPrimary((Button)festival.Children[0],pointer);
         for(int i=0;i<partyButtons.Length;i++)UI.SetPrimary(partyButtons[i],!pointer && i==(int)partyKind);
     }
     internal void ChooseParty(PartyKind kind)
     {
         if(!partyMode)ToggleParty(true);
-        partyKind=kind;Select(Tool.Party);
-        var row=partyOptions.Children;row.Clear();partyVariants=null;
-        if(kind!=PartyKind.Drink){
-            var choice=new ComboBox{Width=144,ItemsSource=Choices(kind).Select(x=>L.T(x)).ToArray(),SelectedIndex=PartyVariant};
-            row.Add(choice);partyVariants=choice;
-            choice.SelectionChanged+=(_,_)=>{
-                if(choice.SelectedIndex<0)return;
-                PartyVariant=choice.SelectedIndex;ClearEyes();RefreshSign();
-            };
-        }
-        if(kind!=PartyKind.Drama){
-            row.Add(UI.Btn("−",()=>PartyWheel(-1)));
-            partySize=UI.Text("",13).Space(5,0,5,0);partySize.VerticalAlignment=VerticalAlignment.Center;
-            row.Add(partySize);row.Add(UI.Btn("+",()=>PartyWheel(1)));SizeCaption();
-        }
-        if(kind==PartyKind.Drink)row.Add(UI.Btn(L.T("再來一杯"),Drink,true));
-        if(kind==PartyKind.Brush){
-            var spacing=new ComboBox{Width=110,ItemsSource=new[]{L.T("稀疏"),L.T("適中"),L.T("密集")},SelectedIndex=density-1};
-            spacing.SelectionChanged+=(_,_)=>density=spacing.SelectedIndex+1;row.Add(spacing);
-        }
-        if(kind==PartyKind.Cat){
-            var flip=UI.Btn(L.T("左右翻轉"),()=>{},mirror);
-            flip.Click+=(_,_)=>{mirror=!mirror;UI.SetPrimary(flip,mirror);};
-            row.Add(flip);
-            row.Add(UI.Btn(L.T("貓咪暴動"),Stampede));
-        }
-        row.Add(partySign!);RefreshSign();image.Focus();
+        partyKind=kind;Select(Tool.Party);seed=dice.Next();
+        BuildChoices();
+        React();
+        image.Focus();
     }
     void RefreshSign(){
-        partySign!.Visibility=When(partyKind==PartyKind.Cat && PartyVariant==5 || partyKind==PartyKind.Drama && PartyVariant==7);
+        partySign!.Visibility=When(partyKind==PartyKind.Drama && PartyVariant==7);
     }
-    void SizeCaption()=>partySize.Text=partyKind==PartyKind.Drink?L.F("醉度 {0}/10",PartySize):PartySize+" px";
     bool PartyWheel(int delta)
     {
-        if(!partyMode||pointer||points.Count>0||partyKind==PartyKind.Drama)return false;
-        bool drink=partyKind==PartyKind.Drink;
-        partySizes[(int)partyKind]=Compat.Clamp(PartySize+Math.Sign(delta)*(drink?1:8),drink?1:12,drink?10:420);
-        SizeCaption();
-        if(eyeAnchor!=null){
-            var p=Mouse.GetPosition(image);
-            LookAt(new((int)(p.X/scale),(int)(p.Y/scale)));
+        if(!partyMode || points.Count>0 || delta==0 || eyeAnchor!=null || aiming || editSticker>=0)return false;
+        if(doc.GetObject(selected) is {Mark.Art.Sticker:true} item){
+            doc.ChangeLabel(selected,item.Scaled(delta>0?1.12:1/1.12));UpdateImage();return true;
         }
+        if(pointer)return false;
+        if(partyKind==PartyKind.Drink){SetCups(Cups+Math.Sign(delta));return true;}
+        partySizes[(int)partyKind]=Compat.Clamp(PartySize+Math.Sign(delta)*8,12,420);
+        partySize.Text=PartySize+" px";HideGhost();
+        if(image.IsMouseOver)HoverParty(CursorPoint());
         return true;
     }
     string PartyHint()=>partyKind switch{
         PartyKind.Drink=>L.T("滾輪調整醉度，點圖片喝一杯"),
         PartyKind.Brush=>L.T("滾輪調整筆刷大小　·　拖曳繪製"),
         PartyKind.Warp=>L.T("拖曳變形，滾輪調整範圍"),
-        PartyKind.Eyes=>eyeAnchor==null?L.T("點一下放一顆眼睛，再點一下固定視線"):L.T("移動滑鼠，再點一下固定視線"),
+        PartyKind.Eyes=>eyeAnchor==null?L.T("點一下放一顆眼睛 · Shift 集體注視"):L.T("移動滑鼠，再點一下固定視線"),
         PartyKind.Cat=>L.T("點一下放貓，選取後可移動或縮放"),
         _=>L.T("拖曳框選特效範圍")
     };
 
     Mark Sticker(PartyArt art,Point center,int size)
     {
+        // Keep native pixels even on a narrow crop. Let the canvas clip the overhang.
+        if(art.Kind==PartyKind.Cat && size==PartySprites.Side){
+            int Origin(int p,int extent)=>extent<size?(extent-size)/2:Compat.Clamp(p-size/2,0,extent-size);
+            int left=Origin(center.X,bitmap.Width),top=Origin(center.Y,bitmap.Height);
+            return new(Tool.Party,[new(left,top),new(left+size,top+size)],D.Color.Empty,size,Art:art);
+        }
         int w=Math.Min(bitmap.Width,size);
         int h=Math.Min(bitmap.Height,Math.Max(1,art.Kind==PartyKind.Drama && art.Variant==7?w/2:w));
         int x=Compat.Clamp(center.X-w/2,0,bitmap.Width-w),y=Compat.Clamp(center.Y-h/2,0,bitmap.Height-h);
@@ -212,10 +205,7 @@ internal sealed partial class Editor
     }
     PartyArt StyleForParty()=>new(partyKind,PartyVariant,seed,Flip:partyKind==PartyKind.Cat && mirror,
         Sign:partySign?.Text??"",Density:density);
-    void Drink(){
-        doc.Add(new(Tool.Party,[Point.Empty],D.Color.Empty,PartySize,Art:new(PartyKind.Drink,0,dice.Next())));
-        UpdateImage();
-    }
+    void Drink()=>SetCups(Math.Min(5,Cups+1));
     Mark SingleEye(Point p)
     {
         var center=eyeAnchor!.Value;
@@ -240,7 +230,6 @@ internal sealed partial class Editor
     }
     void BeginParty(Point start)
     {
-        seed=dice.Next();
         if(partyKind==PartyKind.Drink){Drink();return;}
         if(partyKind==PartyKind.Eyes){
             if(eyeAnchor==null){
@@ -249,7 +238,7 @@ internal sealed partial class Editor
             doc.Add(SingleEye(start));ClearEyes();UpdateImage();return;
         }
         if(partyKind==PartyKind.Cat){
-            selected=doc.Add(Sticker(StyleForParty(),start,PartySize));UpdateImage();return;
+            doc.Add(Sticker(StyleForParty(),start,PartySize));seed=dice.Next();UpdateImage();React();return;
         }
         selected=-1;points.Add(start);
         if(partyKind==PartyKind.Warp && PartyVariant!=0){
@@ -309,35 +298,24 @@ internal sealed partial class Editor
     {
         StopWarp();
         if(partyKind==PartyKind.Warp && PartyVariant==0 && points.Count==1)return;
-        if(partyKind==PartyKind.Drama && Selection.Between(points[0],end) is var r && (r.Width<5||r.Height<5))
+        if(partyKind==PartyKind.Drama && Selection.Between(points[0],end) is var r && (r.Width<5||r.Height<5)){
+            if(doc.Pick(end,0) is {Mark.Art.Sticker:true} item && !PassedThreshold(end)){
+                Select(null);SelectObject(item.Id);return;
+            }
             doc.Add(Sticker(StyleForParty(),end,PartySize));
-        else doc.Add(PartyStroke());
-    }
-    Point RandomPoint()=>new(dice.Next(bitmap.Width),dice.Next(bitmap.Height));
-    internal void RandomParty()
-    {
-        Select(null);
-        var group=new List<Mark>();
-        switch(dice.Next(5)){
-            case 0:
-                group.Add(new(Tool.Party,[Point.Empty],D.Color.Empty,dice.Next(2,7),Art:new(PartyKind.Drink,0,dice.Next())));break;
-            case 1:
-                int w=bitmap.Width-1,h=bitmap.Height-1;
-                group.Add(new(Tool.Party,[new(0,0),new(w,0),new(w,h),new(0,h),new(0,0)],D.Color.Empty,44,
-                    Art:new(PartyKind.Brush,dice.Next(3),dice.Next())));break;
-            default:
-                var kind=(PartyKind)dice.Next(3,6);
-                group.Add(Sticker(new(kind,dice.Next(Choices(kind).Length),dice.Next()),RandomPoint(),dice.Next(80,180)));break;
         }
-        doc.AddGroup(group.ToArray());UpdateImage();
+        else doc.Add(PartyStroke());
+        if(partyKind==PartyKind.Brush && PartyVariant==5)
+            seed=seed==int.MaxValue?0:seed+1;
     }
+
     internal void Stampede()
     {
         Select(null);
-        int size=Compat.Clamp(Math.Min(bitmap.Width/5,bitmap.Height/3),20,144);
-        var cats=Enumerable.Range(0,8).Select(i=>Sticker(new(PartyKind.Cat,i,dice.Next(),Flip:i%2==1,Sign:"!"),
+        const int size=PartySprites.Side;
+        var cats=Enumerable.Range(0,8).Select(i=>Sticker(new(PartyKind.Cat,i,dice.Next(),Flip:i%2==1),
             new((2*(i%4)+1)*bitmap.Width/8+dice.Next(-size/4,size/4),(i/4*2+1)*bitmap.Height/4+dice.Next(-size/3,size/3)),size)).ToArray();
-        doc.AddGroup(cats);
+        doc.AddGroup(cats);React(true);
         if(!SystemParameters.ClientAreaAnimation || !IsVisible || canvas.Width<10){UpdateImage();return;}
         // Only animate the eight small sprites. The document already contains the final group.
         var layer=new Canvas{IsHitTestVisible=false,ClipToBounds=true,Width=canvas.Width,Height=canvas.Height};
@@ -345,8 +323,8 @@ internal sealed partial class Editor
         var revision=doc.Revision;
         for(int i=0;i<cats.Length;i++){
             var cat=cats[i];var area=Selection.Between(cat.Path[0],cat.Path[1]);
-            using var tile=new D.Bitmap(100,100);
-            cat.Art!.Paint(tile,[new(0,0),new(100,100)],100);
+            using var tile=new D.Bitmap(size,size);
+            cat.Art!.Paint(tile,[new(0,0),new(size,size)],size);
             var spin=new RotateTransform();
             var sprite=new Image{Source=Images.Source(tile),Width=area.Width*scale,Height=area.Height*scale,
                 RenderTransformOrigin=new(.5,.5),RenderTransform=spin};

@@ -148,6 +148,8 @@ internal sealed partial class Editor : Window
         image.MouseMove += (_, e) =>
         {
             if(eyeAnchor!=null){LookAt(Coord(e));return;}
+            if(aiming){Aim(Coord(e),false);return;}
+            if(partyMode && !image.IsMouseCaptured)HoverParty(Coord(e));
             BrushPreview(e.GetPosition(image));
             if (image.IsMouseCaptured) DragGesture(Coord(e));
             else if (pointer) image.Cursor = HandleAt(Coord(e)) >= 0 ? Cursors.Hand :
@@ -174,11 +176,17 @@ internal sealed partial class Editor : Window
     }
     void OnEditorKey(object sender, KeyEventArgs e)
     {
-        if(partySign?.IsKeyboardFocusWithin==true || partyVariants?.IsDropDownOpen==true)
+        if(partySign?.IsKeyboardFocusWithin==true)
         {
-            if(e.Key is Key.Enter or Key.Escape && partySign?.IsKeyboardFocusWithin==true){image.Focus();e.Handled=true;}
+            if(e.Key is Key.Enter or Key.Escape){
+                if(e.Key==Key.Escape && doc.GetObject(editSticker)?.Mark.Art is {} art)partySign.Text=art.Sign;
+                image.Focus();if(editSticker>=0)FinishSticker();e.Handled=true;
+            }
             return;
         }
+        if(aiming && e.Key==Key.Escape){CancelAim();e.Handled=true;return;}
+        if(partyMode && !Typing && editSticker<0 && image.IsKeyboardFocused && !e.IsRepeat &&
+            e.Key is Key.LeftShift or Key.RightShift && StartAim()){Aim(CursorPoint(),false);return;}
         if (widthInput.IsKeyboardFocusWithin || edgeInput.IsKeyboardFocusWithin) return;
         if (family.IsDropDownOpen || strokeWidth.IsDropDownOpen) return;
         if (number.IsKeyboardFocusWithin)
@@ -243,6 +251,7 @@ internal sealed partial class Editor : Window
     }
     internal void Select(Tool? t)
     {
+        CancelAim();HideGhost();ReleaseCupPreview();editSticker=-1;
         ClearEyes();
         FinishText(); selected = -1;
         pointer = t == null; UI.SetPrimary(pointerButton, pointer);
@@ -265,11 +274,9 @@ internal sealed partial class Editor : Window
     {
         FinishText();
         handle = -1; moved = false; lastPaint = 0; points.Clear();
+        if(HandlePartyPress(start,clicks))return;
         if(!pointer && tool==Tool.Party){
-            if(eyeAnchor==null && doc.GetObject(selected) is { } sticker && (sticker.Contains(start,0) || HandleAt(start)>=0)){
-                pointer=true;SyncParty();StartPicking(start,clicks);ShowOptions();
-            }
-            else BeginParty(start);
+            BeginParty(start);
             return;
         }
         if (pointer) { StartPicking(start, clicks); return; }
@@ -449,7 +456,10 @@ internal sealed partial class Editor : Window
         ShowSelection(Typing ? null : doc.GetObject(selected));
         objectActions.Visibility = When(selected >= 0 && !Typing);
         if (Typing) PositionInput();
-        status.Text = partyMode && !pointer ? PartyHint() :
+        status.Text = partyMode && editSticker>=0 ? L.T("選造型或改字，按勾號完成") :
+            partyMode && !pointer ? PartyHint() :
+            partyMode && pointer && doc.GetObject(selected)?.Mark.Art?.Sticker==true ? L.T("滾輪縮放 · 拖曳旋轉點 · Ctrl 拖曳複製") :
+            partyMode && pointer && selected<0 && !Typing ? L.T("選工具開始玩 · 按住 Shift 讓眼睛一起看") :
             pointer && selected >= 0 && !Typing ? L.T("拖曳移動　方向鍵微調　Delete 刪除")
             : tool == null ? L.F("{0} × {1}   ·   {2:P0}   ·   選擇工具開始編輯", bitmap.Width, bitmap.Height, scale)
             : Typing ? L.T("Enter 完成　Shift + Enter 換行　Esc 取消")
@@ -466,9 +476,10 @@ internal sealed partial class Editor : Window
         return true;
     }
     void Zoom(double factor) { fit = false; scale = Compat.Clamp(scale * factor, .015, 8); LayoutImage(); }
-    void UpdateImage() { image.Source = Images.Source(bitmap); LayoutImage(); undoButton.IsEnabled = doc.CanUndo; redoButton.IsEnabled = doc.CanRedo; UpdateProtection(); }
+    void UpdateImage() { HideGhost(); image.Source = Images.Source(bitmap); LayoutImage(); UpdateChoices(); undoButton.IsEnabled = doc.CanUndo; redoButton.IsEnabled = doc.CanRedo; UpdateProtection(); }
     void Transform(Action transform)
     {
+        CancelAim();if(editSticker>=0)Select(null);
         ClearEyes();
         FinishText(); transform(); fit = true; selected = -1;
         SelectObject(-1);
@@ -476,6 +487,7 @@ internal sealed partial class Editor : Window
     }
     internal void Move(bool forward)
     {
+        CancelAim();if(editSticker>=0)Select(null);
         ClearEyes();
         FinishText(); doc.MoveHistory(forward);
         SelectObject(selected);

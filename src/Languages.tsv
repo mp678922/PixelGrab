@@ -862,7 +862,7 @@ PixelGrab    /    第一次使用	PixelGrab    /    First run	PixelGrab    /    
 睡覺貓	Sleepy	すやすや
 大笑貓	Laughing	大笑い
 酒醉貓	Tipsy	ほろ酔い
-舉牌貓	Sign holder	看板
+比讚貓	Thumbs up	いいね
 施工貓	Builder	工事中
 升天貓	Angel	天使
 震驚	Shock	集中線
@@ -870,7 +870,7 @@ PixelGrab    /    第一次使用	PixelGrab    /    First run	PixelGrab    /    
 冒火	Flames	炎
 暴怒	Rage	怒り
 皇冠	Crown	王冠
-往生	RIP	お墓
+幽靈	Ghost	おばけ
 戀愛	Love	恋
 頭目	Boss	ボス
 酒醉	Tipsy	酔い
@@ -894,3 +894,28 @@ PixelGrab    /    第一次使用	PixelGrab    /    First run	PixelGrab    /    
 移動滑鼠，再點一下固定視線	Move the mouse and click to set the gaze.	マウスを動かしてクリックで視線を固定
 點一下放貓，選取後可移動或縮放	Click to add a cat. Use Select to move or resize it.	クリックで猫を配置。「選択」で移動・サイズ変更
 拖曳框選特效範圍	Drag to frame the effect.	ドラッグで演出の範囲を指定
+回到一般工具	Back to regular tools	通常ツールに戻る
+血絲眼	Bloodshot	充血
+愛心眼	Heart	ハートの目
+星星眼	Star	星の目
+金錢眼	Money	お金の目
+螺旋眼	Spiral	ぐるぐる
+含淚眼	Teary	涙目
+清除特效	Reset	全解除
+清除所有派對效果，保留一般標註。可按 Ctrl + Z 復原。	Clear all party effects and keep regular annotations. Undo with Ctrl + Z.	パーティーの効果だけを消します。通常の注釈は残ります。Ctrl + Z で元に戻せます。
+上一組	Previous	前へ
+下一組	Next	次へ
+微醺	Tipsy	ほろ酔い
+有點意思	Warming up	いい気分
+開始茫了	Feeling dizzy	ふらふら
+你有兩個頭	Seeing double	二重に見える
+誰幫我叫車	Call me a cab	タクシー呼んで
+清醒	Sober	しらふ
+醒酒	Sober up	酔いをさます
+密度	Density	密度
+點一下放一顆眼睛 · Shift 集體注視	Click to place one eye · Hold Shift to aim all eyes	クリックで目を1つ配置 · Shiftで全ての目を向ける
+更換造型	Change style	スタイルを変更
+調整視線	Change gaze	視線を調整
+選造型或改字，按勾號完成	Choose a style or edit text, then click the check mark	スタイルや文字を変更し、チェックで完了
+滾輪縮放 · 拖曳旋轉點 · Ctrl 拖曳複製	Scroll to resize · Drag ↻ to rotate · Ctrl-drag to copy	ホイールで拡縮 · ↻で回転 · Ctrl＋ドラッグで複製
+選工具開始玩 · 按住 Shift 讓眼睛一起看	Pick a tool · Hold Shift to aim all eyes	ツールを選択 · Shiftで全ての目を向ける

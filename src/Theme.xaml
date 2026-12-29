@@ -15,6 +15,7 @@
         <Path x:Name="Glint" Visibility="Collapsed" Data="M6 12H9L7 15H5ZM19 12H22L20 15H18Z" Fill="#61F0EE"/>
         <Path Data="M12 18H18V21H12Z" Fill="#322450"/>
         <Path Data="M6 18H9V21H6ZM21 18H24V21H21Z" Fill="#F38F91"/>
+        <Path x:Name="Mood" Fill="#FF6183" IsHitTestVisible="False"/>
       </Canvas>
     </Viewbox>
   </ControlTemplate>

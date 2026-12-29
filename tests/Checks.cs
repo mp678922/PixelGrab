@@ -197,7 +197,7 @@ internal static partial class Checks
                 using var cut = overlay.Extract(new Rectangle(8, 30, 50, 60));
                 Check(cut.Size == new Size(50, 60) && cut.GetPixel(0, 0) == page.GetPixel(8, 30), "frozen crop at negative desktop origin");
             }
-            CheckParty();
+            CheckParty(args.Contains("--focus"),root);
             foreach (Tool t in Compat.Values<Tool>().Except(new[] { Tool.Crop, Tool.Eraser, Tool.Party }))
             {
                 using var img = new Bitmap(one);

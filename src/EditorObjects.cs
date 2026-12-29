@@ -62,12 +62,13 @@ internal sealed partial class Editor
             Canvas.SetTop(handles[i], coords[i].Y * scale - 5);
         }
     }
-    int HandleAt(Point p) => doc.GetObject(selected) is { } obj
+    int HandleAt(Point p) => SpinAt(p)?8:doc.GetObject(selected) is { } obj
         ? BoxHandles.Near(obj.Handles, p, (int)Math.Ceiling(9 / scale)) : -1;
     void ShowSelection(SelectionItem? obj)
     {
         ShowGuide(obj?.Mark.Tool is Tool.Arrow or Tool.Line ? null : obj?.Bounds);
         ShowHandles(obj);
+        ShowStickerActions(obj);
     }
     void SelectObject(int id)
     {
@@ -82,7 +83,7 @@ internal sealed partial class Editor
         var mark = doc.GetObject(selected)?.Mark;
         objectActions.Visibility = When(mark != null && !Typing);
         editTextButton.Visibility = When(tool == Tool.Text);
-        if(flipCat!=null)flipCat.Visibility=When(mark?.Art?.Kind==PartyKind.Cat);
+        if(flipCat!=null)flipCat.Visibility=When(mark?.Art?.Sticker==true);
         numberPanel.Visibility = When(tool == Tool.Number);
         filled.Visibility = When(tool is Tool.Box or Tool.Ellipse);
         if (mark == null)
@@ -148,6 +149,7 @@ internal sealed partial class Editor
         dragging = clicks >= 2 && doc.GetLabel(selected) is { } previous ? previous
             : handle >= 0 ? doc.GetObject(selected) : doc.Pick(p, (int)Math.Ceiling(4 / scale));
         if (dragging == null) { SelectObject(-1); return; }
+        copyDrag=partyMode && dragging.Mark.Art?.Sticker==true && handle<0 && Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         selected = dragging.Id;
         if (clicks >= 2 && dragging.Mark.Tool == Tool.Text)
         {
@@ -160,7 +162,8 @@ internal sealed partial class Editor
         if (dragging != null && (moved || PassedThreshold(end)))
         {
             var next = Shifted(end);
-            if (!next.Path.SequenceEqual(dragging.Mark.Path)) doc.ChangeLabel(selected, next);
+            if(copyDrag)selected=doc.Duplicate(selected,next);
+            else if (next.Art!=dragging.Mark.Art || !next.Path.SequenceEqual(dragging.Mark.Path)) doc.ChangeLabel(selected, next);
         }
         SelectObject(selected);
         image.Cursor = Cursors.Arrow;

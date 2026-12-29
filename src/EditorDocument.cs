@@ -65,6 +65,12 @@ internal sealed class EditorDocument : IDisposable
         public Mark Drag(int handle, Point start, Point end, Size size)
         {
             if (handle < 0) return Moved(new(end.X - start.X, end.Y - start.Y), size);
+            if (Mark.Art is {Sticker:true} art && handle==8)
+            {
+                var center=Center;
+                double Angle(Point p)=>Math.Atan2(p.Y-center.Y,p.X-center.X);
+                return Mark with {Art=art with {Angle=(float)((art.Angle+(Angle(end)-Angle(start))*180/Math.PI)%360)}};
+            }
             if (Mark.Tool is Tool.Arrow or Tool.Line)
             {
                 var path = new[] { Mark.Origin, Mark.Path[Mark.Path.Length - 1] };
@@ -72,10 +78,29 @@ internal sealed class EditorDocument : IDisposable
                 return path[0] == path[1] ? Mark : Mark with { Path = path };
             }
             var bounds = BoxHandles.Resize(Bounds, handle, end);
+            if(Mark.Art?.Sticker==true && Bounds.Width>0 && Bounds.Height>0){
+                double f=handle is 1 or 5 ? bounds.Height/(double)Bounds.Height : bounds.Width/(double)Bounds.Width;
+                if(handle is 0 or 2 or 4 or 6)f=Math.Max(f,bounds.Height/(double)Bounds.Height);
+                return Scaled(f,handle);
+            }
             return Mark with { Path = [Map(bounds.Location, true), Map(new(bounds.Right, bounds.Bottom), true)] };
+        }
+        public Point Center=>new(Bounds.Left+Bounds.Width/2,Bounds.Top+Bounds.Height/2);
+        public Mark Scaled(double factor,int handle=-1)
+        {
+            int w=Math.Max(1,Bounds.Width),h=Math.Max(1,Bounds.Height);
+            factor=Compat.Clamp(factor,Math.Min(1,8d/Math.Min(w,h)),Math.Max(1,8192d/Math.Max(w,h)));
+            int nw=(int)Math.Round(w*factor),nh=(int)Math.Round(h*factor);
+            int x=handle is 0 or 6 or 7?Bounds.Right-nw:handle is 2 or 3 or 4?Bounds.Left:Center.X-nw/2;
+            int y=handle is 0 or 1 or 2?Bounds.Bottom-nh:handle is 4 or 5 or 6?Bounds.Top:Center.Y-nh/2;
+            return Mark with {Path=[Map(new(x,y),true),Map(new(x+nw,y+nh),true)]};
         }
         public bool Contains(Point p, int tolerance)
         {
+            if(Mark.Art is {Sticker:true,Angle:not 0} art){
+                double a=art.Angle*Math.PI/180,dx=p.X-Center.X,dy=p.Y-Center.Y;
+                p=new(Center.X+(int)Math.Round(dx*Math.Cos(a)+dy*Math.Sin(a)),Center.Y+(int)Math.Round(dy*Math.Cos(a)-dx*Math.Sin(a)));
+            }
             var test = Bounds; test.Inflate(tolerance, tolerance);
             if (!test.Contains(p)) return false;
             if (Mark.Tool is Tool.Arrow or Tool.Line or Tool.Pen or Tool.Highlight || Mark.Art?.Kind==PartyKind.Brush)
@@ -159,10 +184,10 @@ internal sealed class EditorDocument : IDisposable
             if (GetObject(i) is Label item && item.Contains(p, tolerance)) return item;
         return null;
     }
-    public int Duplicate(int id)
+    public int Duplicate(int id,Mark? placed=null)
     {
         var item = GetObject(id) ?? throw new ArgumentException(L.T("請先選取物件"));
-        var clone = item.Moved(new(16,16), Image.Size);
+        var clone = placed ?? item.Moved(new(16,16), Image.Size);
         if (clone == item.Mark) clone = item.Moved(new(-16,-16), Image.Size);
         if (clone.Tool == Tool.Number) clone = clone with { Index = NextNumber };
         Edit[] next = [..edits.Take(id+1), clone, ..edits.Skip(id+1)];
@@ -252,6 +277,14 @@ internal sealed class EditorDocument : IDisposable
         var (result, basis) = Render(next);
         Push(next, result, basis);
     }
+    internal void ApplyParty(Edit[] next)
+    {
+        if(edits.SequenceEqual(next))return;
+        var (result,basis)=Render(next);
+        Push(next,result,basis);
+    }
+    internal void ClearParty(bool drinksOnly=false)=>ApplyParty(edits.Where(e=>
+        e is not Mark {Art:{} art} || (drinksOnly && art.Kind!=PartyKind.Drink)).ToArray());
     void TransformImage(Transform change)
     {
         var result = change.Apply(Image);
