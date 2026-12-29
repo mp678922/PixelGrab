@@ -86,5 +86,6 @@ For sensitive content, choose **Settings → Capture → Redact** before capture
 - **Focus** — Choose Notification to keep typing in your app or Focus history to act on the shot immediately.
 - **Language** — Settings → General → Language follows Windows by default, with English as the fallback. Reopen existing tools after switching.
 - **Missing window** — Click the tray icon to restore history. Right-click for settings or to quit.
+- **Moving PixelGrab** — Quit, move the whole folder and launch it manually once. If startup is enabled and the previous copy is missing from a connected local fixed drive, PixelGrab repairs the shortcut. If both copies exist, it asks first. For unavailable locations, use Settings → General → Use this version.
 - **Updates** — Settings → General → About PixelGrab → Check now. Versions before 0.86 need one manual ZIP upgrade.
 - **Privacy** — History and settings are stored locally in `%LOCALAPPDATA%\PixelGrab` without extra encryption. Clipboard sync may copy data to other devices. Private mode hides notification details.

@@ -9,7 +9,7 @@ internal sealed class LoginStartup
     const string Description = "PixelGrab · 登入後在系統匣待命";
     readonly string path;
     readonly string executable;
-    readonly string? original;
+    string? original;
     public string? Error { get; }
     public string? Target { get; private set; }
     public bool Enabled
@@ -18,6 +18,34 @@ internal sealed class LoginStartup
         set => Target = value ? executable : null;
     }
     public bool OtherVersion => Enabled && !Same(Target, executable);
+
+    // Only a missing file on an available local disk is evidence of a move.
+    // An unmounted share, unplugged drive or denied access must not redirect login.
+    static bool? PreviousCopyExists(string file)
+    {
+        if (file.StartsWith(@"\\")) return null;
+        var drive = new DriveInfo(Path.GetPathRoot(file)!);
+        if (!drive.IsReady || drive.DriveType == DriveType.Network) return null;
+        try
+        {
+            return (File.GetAttributes(file) & FileAttributes.Directory) == 0 ? true : null;
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return drive.DriveType == DriveType.Fixed && drive.IsReady ? false : null;
+        }
+    }
+
+    internal bool RepairOnLaunch(Func<string,string,bool> confirm)
+    {
+        if (Error != null || !OtherVersion || original == null || !File.Exists(executable)) return false;
+        var exists = PreviousCopyExists(original);
+        if (exists == null || (exists.Value && !confirm(original, executable))) return false;
+        // Change re-reads the shortcut in case it was removed or changed during the prompt.
+        Change(original, executable);
+        original = Target = executable;
+        return true;
+    }
 
     public static LoginStartup CurrentUser() => new(
         Environment.GetFolderPath(Environment.SpecialFolder.Startup, Environment.SpecialFolderOption.DoNotVerify),

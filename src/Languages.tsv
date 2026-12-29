@@ -834,3 +834,5 @@ PixelGrab    /    第一次使用	PixelGrab    /    First run	PixelGrab    /    
 套用所選設定	Apply settings	設定を適用
 請至少選擇複製或保留圖片，避免截圖遺失。	Choose copy or history to keep your screenshots.	コピーまたは履歴を選択してください。
 {0}，{1}失敗	{0} · {1} failed	{0}・{1}失敗
+登入 Windows 時要改用目前的 PixelGrab 嗎？\n\n原本的位置\n{0}\n\n目前的位置\n{1}	Use this copy of PixelGrab at Windows sign-in?\n\nPrevious location\n{0}\n\nCurrent location\n{1}	Windows サインイン時に現在の PixelGrab を起動しますか？\n\n以前の場所\n{0}\n\n現在の場所\n{1}
+已更新開機啟動捷徑。下次登入時會從目前的位置啟動 PixelGrab。	Startup shortcut updated. PixelGrab will start here next time you sign in.	起動ショートカットを更新しました。次回のサインイン時は現在の場所から起動します。

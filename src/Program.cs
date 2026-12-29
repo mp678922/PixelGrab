@@ -65,7 +65,7 @@ internal static class Program
             instance.ExitRequested=controller.ExitForMaintenance;
             app.DispatcherUnhandledException += (_, e) => { controller.Warn(e.Exception.Message); e.Handled = true; };
             app.Startup += (_, _) =>{
-                controller.Start(atLogin, guide: !atLogin);
+                controller.Start(atLogin, guide: !atLogin, manualLaunch: !args.Contains("--updated"));
                 controller.StartUpdates();
             };
             return app.Run();
@@ -185,10 +185,24 @@ internal sealed partial class Controller : IDisposable
         };
         var old = tray.ContextMenuStrip; tray.ContextMenuStrip = menu; old?.Dispose();
     }
-    public async void Start(bool atLogin, bool guide = false)
+    void CheckStartupLocation()
+    {
+        try
+        {
+            var startup=Startup();
+            if (startup.RepairOnLaunch((oldPath,newPath)=>MessageBox.Show(
+                L.F("登入 Windows 時要改用目前的 PixelGrab 嗎？\n\n原本的位置\n{0}\n\n目前的位置\n{1}",oldPath,newPath),
+                L.T("開機自動啟動"),MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes))
+                Notice(L.T("已更新開機啟動捷徑。下次登入時會從目前的位置啟動 PixelGrab。"));
+        }
+        catch (Exception ex) { Warn(L.T("無法更新登入啟動設定。")+ex.Message); }
+    }
+
+    public async void Start(bool atLogin, bool guide = false, bool manualLaunch = false)
     {
         bool enablePrint = false;
-        if (guide && !atLogin && store.FirstRun)
+        bool firstRun = guide && !atLogin && store.FirstRun;
+        if (firstRun)
         {
             var welcome = new Welcome(p, Startup(), next => { store.Write(next); p = next; });
             if(trial)
@@ -208,6 +222,7 @@ internal sealed partial class Controller : IDisposable
             return;
         }
         tray.Visible = true;
+        if (manualLaunch && !atLogin && !firstRun) CheckStartupLocation();
         var before=(p.Keys.GetValueOrDefault(Mode.Gif,""),p.Keys.GetValueOrDefault(Mode.RepeatGif,""));
         string error = keys.Apply(p,true);
         if(before!=(p.Keys.GetValueOrDefault(Mode.Gif,""),p.Keys.GetValueOrDefault(Mode.RepeatGif,"")))

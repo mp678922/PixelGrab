@@ -79,6 +79,8 @@ internal static partial class Checks
             if(args.Contains("--languages")) { CheckLanguages(root,true); return 0; }
             CheckUpdates(root);
             if(args.Contains("--media")) CheckLanguages(root,args.Contains("--ui"));
+            if(args.Contains("--media") || args.Contains("--ui"))
+                CheckLoginStartup(Directory.CreateDirectory(Path.Combine(root,"startup-tests")).FullName);
             if (args.Contains("--print-input"))
             {
                 CheckPrintInput(root, args.Contains("--register-print"));
@@ -270,7 +272,6 @@ internal static partial class Checks
                 p.Compact = true; shelf.RefreshList("十宮格");
                 Capture(shelf,root,"shelf-compact");
                 p.Compact = false; shelf.RefreshList("已複製");
-                CheckLoginStartup(root);
                 var settings = new Settings(p, _ => "", () => { }, TestStartup(root));
                 Capture(settings, root, "settings");
                 settings.ShowAppearance();
