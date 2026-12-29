@@ -70,6 +70,7 @@ internal sealed class Preferences
     public int Corner {get;set;}
     public bool PrivateTips {get;set;}
     public bool HidePins {get;set;}
+    public int UpdateMode {get;set;} // 0 notify, 1 idle, 2 manual
     public bool PauseTips {get;set;}=true;
     public bool GroupTips {get;set;}=true;
     public int TipsSeen {get;set;}

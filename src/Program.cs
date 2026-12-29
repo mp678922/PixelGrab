@@ -28,6 +28,7 @@ internal static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        if(args.Length==2 && args[0]=="--apply-update" && int.TryParse(args[1],out int owner))return Updates.Apply(owner);
         if (args.Contains("--verify"))
         {
             try
@@ -63,7 +64,10 @@ internal static class Program
             using var controller = new Controller(new Storage(Storage.DefaultRoot));
             instance.ExitRequested=controller.ExitForMaintenance;
             app.DispatcherUnhandledException += (_, e) => { controller.Warn(e.Exception.Message); e.Handled = true; };
-            app.Startup += (_, _) => controller.Start(atLogin, guide: !atLogin);
+            app.Startup += (_, _) =>{
+                controller.Start(atLogin, guide: !atLogin);
+                controller.StartUpdates();
+            };
             return app.Run();
         }
         catch (Exception ex) { UI.Error(ex.Message); return 1; }
@@ -112,7 +116,7 @@ internal sealed partial class Controller : IDisposable
         this.playShutter = playShutter ?? Shutter.Play;
         saveTimer.Tick += (_, _) => { saveTimer.Stop(); store.Write(p); };
         UI.ApplyPalette(p.PixelColor);
-        tray = new F.NotifyIcon { Text = trial?"PixelGrab  首次啟動測試":"PixelGrab  0.85.0", Icon = Icon.ExtractAssociatedIcon(F.Application.ExecutablePath!) ?? SystemIcons.Application };
+        tray = new F.NotifyIcon { Text = trial?"PixelGrab  首次啟動測試":"PixelGrab  0.86.0", Icon = Icon.ExtractAssociatedIcon(F.Application.ExecutablePath!) ?? SystemIcons.Application };
         printScreen = new PrintScreenControl(store.Root, new WindowsPrintScreen(keys));
         printScreen.CaptureRequested += mode => Application.Current.Dispatcher.BeginInvoke(() => Run(mode));
         keys.PrintScreenPressed += source => printScreen.OnPressed(Desktop.OtherAppInForeground(), source);
@@ -125,7 +129,7 @@ internal sealed partial class Controller : IDisposable
     internal bool ExitForMaintenance()
     {
         var app=Application.Current;
-        if(busy || shelf?.Combining==true || printScreen.Busy || app.Dispatcher.HasShutdownStarted ||
+        if(updating || busy || shelf?.Combining==true || printScreen.Busy || app.Dispatcher.HasShutdownStarted ||
             app.Windows.OfType<Window>().Any(w=>w.IsVisible && w is not (PixelGrab.Shelf or CaptureTip or PinWindow)))return false;
         ExitApplication();
         return true;
@@ -157,10 +161,12 @@ internal sealed partial class Controller : IDisposable
             saveTimer.Stop();saveTimer.Start();
         };
         menu.Items.Add(privacy);
+        if(available!=null)menu.Items.Add("更新至 "+available.version+"…",null,(_,_)=>CheckUpdate(true));
         menu.Items.Add("設定…", null, (_, _) => OpenSettings());
         menu.Items.Add(new F.ToolStripSeparator());
         menu.Items.Add(trial?"結束首次啟動測試":"結束 PixelGrab", null, (_, _) =>
         {
+            if(updating){Warn("正在更新，請稍候。");return;}
             if(shelf?.Combining==true){Warn("請等圖片處理完成。");return;}
             if (busy) { Warn("請先完成擷取，或按 Esc 取消。"); return; }
             if (printScreen.Busy) { Warn("正在處理 Print Screen，請稍後再結束。"); return; }
@@ -265,7 +271,7 @@ internal sealed partial class Controller : IDisposable
             ClearTip();p = next;
             if (shelf != null) shelf.Apply(p); else UI.ApplyPalette(p.PixelColor);
             SetMenu(); return "";
-        }, OpenWizard, startup);
+        }, OpenWizard, startup,trial?null:()=>CheckUpdate(true));
         if (appearance) settings.ShowAppearance();
         settings.Closed += (_, _) => settings = null; settings.Show();
     }
@@ -539,6 +545,7 @@ internal sealed partial class Controller : IDisposable
     }
     public void Dispose()
     {
+        updateTimer?.Stop();disposed=true;
         ClearTip();undoGif?.Close(); saveTimer.Stop(); store.Recognized=null;
         try { if(!trial)printScreen.Shutdown(); }
         catch (Exception ex) { UI.Error("Print Screen 尚未完全還原，請重新啟動 PixelGrab 並開啟 Print Screen 設定。" + ex.Message); }

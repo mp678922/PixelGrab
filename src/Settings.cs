@@ -14,7 +14,7 @@ internal sealed partial class Settings : Window
     readonly TextBlock sample = UI.Text("", 13, UI.Accent);
     readonly TextBox path = new(), pattern = new();
     readonly Func<Preferences, string> apply;
-    public Settings(Preferences source, Func<Preferences, string> apply, Action openWizard, LoginStartup startup)
+    public Settings(Preferences source, Func<Preferences, string> apply, Action openWizard, LoginStartup startup, Action? checkUpdate=null)
     {
         this.apply = apply; value = source.Clone();
         UI.Surface(this, "PixelGrab    /    設定", 674, 626); MinWidth = 490; MinHeight = 430;
@@ -86,7 +86,13 @@ internal sealed partial class Settings : Window
             System.Diagnostics.Process.Start(Path.Combine(Environment.SystemDirectory,"notepad.exe"),"\""+file+"\"")?.Dispose();
         }));
         about.Children.Add(UI.Btn("授權文件",()=>UI.OpenLocation(Path.Combine(resources,"Licenses","NOTICE.txt"))).Space(8,0,0,0));
-        Details(keys,"關於 PixelGrab "+typeof(Settings).Assembly.GetName().Version.ToString(3),about);
+        var aboutPage=new StackPanel();
+        string[] modesUpdate=["自動檢查，有新版時提醒","閒置時自動更新","只手動檢查"];
+        Row(aboutPage,"軟體更新",Picker(modesUpdate,modesUpdate[Compat.Clamp(value.UpdateMode,0,2)],s=>value.UpdateMode=Array.IndexOf(modesUpdate,s)));
+        if(checkUpdate!=null)about.Children.Insert(0,UI.Btn("檢查更新",checkUpdate,true).Space(0,0,8,0));
+        about.Children.Add(UI.Btn("更新日誌",()=>UI.ShowFile(Updates.Releases)).Space(8,0,0,0));
+        aboutPage.Children.Add(about);
+        Details(keys,"關於 PixelGrab "+Updates.Current,aboutPage);
         extraKeys.Children.Add(UI.Btn("恢復預設快捷鍵", () =>
         {
             var defaults = new Preferences(); value.GifDefaults=true;
@@ -327,7 +333,7 @@ internal sealed partial class Settings : Window
         try { sample.Text = Path.Combine(Storage.ExportFolder(value, "Chrome", DateTime.Now), Storage.Name(value, "Chrome", Mode.Region, DateTime.Now, 1) + "." + value.Format.ToLowerInvariant()); }
         catch { sample.Text = "請輸入有效路徑"; }
     }
-    void Save()
+    internal void Save()
     {
         Preview(); value.Keys = hotkeys.ToDictionary(k => k.Key, k => k.Value.Text);
         if (!Compat.FullPath(value.Folder) || string.IsNullOrWhiteSpace(value.Pattern))
