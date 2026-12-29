@@ -17,7 +17,7 @@
 
 ## 先截一張試試
 
-1. [下載免安裝版](https://github.com/mp678922/PixelGrab/releases/latest)，選 `win-x64.zip`，完整解壓後執行 **PixelGrab.exe**。第一次可選「先試用看看」。
+1. [下載免安裝版](https://github.com/mp678922/PixelGrab/releases/latest/download/PixelGrab-win-x64.zip)，完整解壓後執行 **PixelGrab.exe**。第一次可選「先試用看看」。
 2. 讓 PixelGrab 在背景執行。畫面上出現想截的內容時，按全域快捷鍵 **Ctrl + Shift + A**，用滑鼠框選範圍。
 3. 放開滑鼠後，預設會自動複製截圖。到支援貼上圖片的程式按 **Ctrl + V**，或按 **Ctrl + Shift + X** 開啟歷史小窗，編輯或另存圖片。
 
@@ -254,7 +254,7 @@
 <details>
 <summary>更新方式與搬移程式</summary>
 
-下載名稱結尾為 win-x64.zip 的壓縮檔。update.json 與 update.sig 是軟體更新用的驗證檔，不需要手動下載。
+最新版的兩個 ZIP 內容相同，下載其中一個即可。需要舊版時，請到 https://github.com/mp678922/PixelGrab/releases 選擇對應版本。update.json 與 update.sig 由程式自動讀取。
 
 Windows 11 x64 免安裝版，使用系統內建的 .NET Framework 4.8 或更新版本。完整解壓後執行 **PixelGrab.exe**，請保留同層的 PixelGrab.exe.config 和 Resources 資料夾。在「設定 → 一般 → 關於 PixelGrab」可開啟使用說明與授權文件。
 

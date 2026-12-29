@@ -17,7 +17,7 @@ Run **PixelGrab.exe** and drag an image or GIF into history. Press **Ctrl + Shif
 
 ## Take your first screenshot
 
-1. [Download the Windows 11 x64 ZIP](https://github.com/mp678922/PixelGrab/releases/latest). Extract the whole folder and run **PixelGrab.exe**. Choose **Try first** to leave startup and Print Screen unchanged.
+1. [Download the Windows 11 x64 ZIP](https://github.com/mp678922/PixelGrab/releases/latest/download/PixelGrab-win-x64.zip). Extract the whole folder and run **PixelGrab.exe**. Choose **Try first** to leave startup and Print Screen unchanged.
 2. With PixelGrab running in the background, press the global shortcut **Ctrl + Shift + A** and drag over the part of your screen you want to capture.
 3. Release to copy the image by default. Press **Ctrl + V** in any app that accepts images, or **Ctrl + Shift + X** to edit or save it from history.
 

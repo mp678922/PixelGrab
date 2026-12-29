@@ -4,7 +4,7 @@
 
 PixelGrab 是一套免安裝的 Windows 桌面工具。除了截圖，還能幫你比對畫面、整理配色、擷取圖片裡的文字，以及製作教學 GIF。
 
-**[下載 PixelGrab｜Windows 11 64 位元免安裝版](https://github.com/mp678922/PixelGrab/releases/latest)**
+**[直接下載最新版｜Windows 11 64 位元免安裝版](https://github.com/mp678922/PixelGrab/releases/latest/download/PixelGrab-win-x64.zip)** · [歷史版本](https://github.com/mp678922/PixelGrab/releases)
 
 ![點選下方縮圖，就能在上方預覽、複製或編輯](docs/preview-zh-TW.png)
 

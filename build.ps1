@@ -56,7 +56,7 @@ $guides = foreach ($file in 'GUIDE.md','GUIDE.ja.md','GUIDE.zh-TW.md') {
     $guide = $guide -replace '(?m)^\[English\].*$', 'https://github.com/mp678922/PixelGrab'
     $guide = $guide -replace '(?m)^(?:<a id=.*|</?details>|\|[-|]+\|)\r?\n', ''
     $guide = $guide -replace '<summary>(.*?)</summary>', '### $1'
-    $guide = $guide -replace '\[([^\]]+)\]\(https://github.com/mp678922/PixelGrab/releases/latest\)', '$1 (https://github.com/mp678922/PixelGrab/releases/latest)'
+    $guide = $guide -replace '\[([^\]]+)\]\((https://github\.com/mp678922/PixelGrab/releases[^)]*)\)', '$1 ($2)'
     $guide = $guide -replace '\[([^\]]+)\]\(#[^)]+\)', '$1'
     $guide -replace '\*\*|`', ''
 }

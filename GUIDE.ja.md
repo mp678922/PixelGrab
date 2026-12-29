@@ -17,7 +17,7 @@
 
 ## まずは1枚撮ってみる
 
-1. [Windows 11 x64 版の ZIP](https://github.com/mp678922/PixelGrab/releases/latest) を丸ごと展開して **PixelGrab.exe** を起動します。「試してみる」なら自動起動や Print Screen の設定は変わりません。
+1. [Windows 11 x64 版の ZIP](https://github.com/mp678922/PixelGrab/releases/latest/download/PixelGrab-win-x64.zip) を丸ごと展開して **PixelGrab.exe** を起動します。「試してみる」なら自動起動や Print Screen の設定は変わりません。
 2. PixelGrab を起動したまま、撮りたい画面でグローバルショートカット **Ctrl + Shift + A** を押し、範囲をドラッグします。
 3. マウスを離すと、既定では画像がコピーされます。画像の貼り付けに対応したアプリで **Ctrl + V** を押すか、**Ctrl + Shift + X** で履歴を開いて編集・保存します。
 

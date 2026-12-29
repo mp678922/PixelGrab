@@ -49,6 +49,11 @@ internal static partial class Checks
             var stage=Updates.Stage(latest,Path.Combine(work,"public")).GetAwaiter().GetResult();
             Console.WriteLine(stage);
             Check(File.Exists(Path.Combine(stage,"PixelGrab.exe")),"public signature, SHA256, ZIP and startup verified");
+            using var client=new System.Net.Http.HttpClient { Timeout=TimeSpan.FromSeconds(45), MaxResponseContentBufferSize=latest.size };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("PixelGrab-Checks/"+Updates.Current);
+            var direct=client.GetByteArrayAsync(Updates.Releases+"/latest/download/PixelGrab-win-x64.zip").GetAwaiter().GetResult();
+            Updates.VerifyZip(latest,direct);
+            Check(System.Linq.Enumerable.SequenceEqual(direct,File.ReadAllBytes(Path.Combine(stage,"package.zip"))),"public stable ZIP matches the signed versioned ZIP byte for byte");
             return 0;
         }
         catch(Exception ex){Console.WriteLine(ex);return 1;}

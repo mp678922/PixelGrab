@@ -27,6 +27,9 @@ foreach($group in '新增','改善','修正','其他'){
 if(!$notes.Count){$notes=@('- 例行維護與發行流程更新。')}
 $summary=($notes -join [Environment]::NewLine).Trim()
 $sha=(Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash
+if ((Get-FileHash -LiteralPath 'publish/PixelGrab-win-x64.zip' -Algorithm SHA256).Hash -ne $sha) {
+    throw 'Stable download differs from the versioned package'
+}
 $doc=[ordered]@{version=$version;size=$zip.Length;sha256=$sha;notes=$summary}
 $bytes=[Text.Encoding]::UTF8.GetBytes(($doc|ConvertTo-Json -Compress))
 if($bytes.Length -gt 65536){throw 'Release notes too large'}
@@ -44,7 +47,7 @@ $link="https://github.com/mp678922/PixelGrab/releases/download/v$version/$file"
 @"
 **[下載 Windows x64 免安裝版]($link)**
 
-解壓縮完整資料夾後，執行 PixelGrab.exe。一般使用者只需下載 ZIP。update.json 和 update.sig 供程式驗證更新。
+兩個 ZIP 內容相同，下載其中一個即可。完整解壓後執行 PixelGrab.exe。update.json 和 update.sig 供程式驗證更新。
 
 ## 更新日誌
 

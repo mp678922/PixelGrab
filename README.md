@@ -4,7 +4,7 @@
 
 PixelGrab is a portable Windows toolkit for comparing images, collecting palettes, cleaning up text from screenshots and editing GIFs.
 
-**[Download for Windows 11 x64 · No installation](https://github.com/mp678922/PixelGrab/releases/latest)**
+**[Download latest ZIP for Windows 11 x64](https://github.com/mp678922/PixelGrab/releases/latest/download/PixelGrab-win-x64.zip)** · [Release history](https://github.com/mp678922/PixelGrab/releases)
 
 ![PixelGrab preview with the last ten screenshots](docs/preview-en.png)
 

@@ -26,6 +26,9 @@ jobs:
       - name: Build, test and verify extracted ZIP
         shell: pwsh
         run: ./build.ps1 -CI
+      - name: Prepare and verify stable download
+        shell: pwsh
+        run: ./prepare-download.ps1
       - name: Verify official tag and main history
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
@@ -48,5 +51,16 @@ jobs:
         run: |
           $tag=$env:GITHUB_REF_NAME
           $zip="publish/PixelGrab-$($tag.Substring(1))-win-x64.zip"
-          gh release create $tag $zip publish/update.json publish/update.sig --repo "$env:GITHUB_REPOSITORY" --verify-tag --title "PixelGrab $tag" --notes-file publish/changes.md
+          gh release create $tag $zip publish/PixelGrab-win-x64.zip publish/update.json publish/update.sig --repo "$env:GITHUB_REPOSITORY" --verify-tag --title "PixelGrab $tag" --notes-file publish/changes.md
           if ($LASTEXITCODE) { throw 'Release was not published' }
+      - name: Verify public update and direct download
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          # Allow time for GitHub's latest redirects to refresh.
+          foreach ($delay in 0, 15, 45) {
+            Start-Sleep -Seconds $delay
+            & ./tests/bin/Release/net48/PixelGrab.Checks.exe --live-update
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+          }
+          throw 'Release already published. Inspect the public downloads before taking further action.'

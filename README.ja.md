@@ -4,7 +4,7 @@
 
 PixelGrab は、画像の比較、配色の収集、画像から読み取った文字の整形、GIF 編集ができる Windows 用ツールです。インストールは不要です。
 
-**[Windows 11 x64 版をダウンロード（インストール不要）](https://github.com/mp678922/PixelGrab/releases/latest)**
+**[Windows 11 x64 最新版をダウンロード（インストール不要）](https://github.com/mp678922/PixelGrab/releases/latest/download/PixelGrab-win-x64.zip)** · [過去のバージョン](https://github.com/mp678922/PixelGrab/releases)
 
 ![PixelGrab のプレビューと直近のスクリーンショット10枚](docs/preview-ja.png)
 
