@@ -22,6 +22,23 @@ internal sealed partial class Selection : Form
     bool homeBound, confirmHome;
     internal bool HomeRequested { get; private set; }
     int hintKeys;
+    bool altDown, moreHints;
+    internal void UpdateHintKeys()
+    {
+        bool ctrl=Held(17),alt=Held(18);
+        ctrlReady|=!ctrl;altReady|=!alt;
+        if(!drawing && !adjusting && ink==null && altReady && alt && !altDown && !ctrl)
+        {
+            moreHints=!moreHints;
+            Invalidate();
+        }
+        altDown=alt;
+        if(drawing)
+        {
+            int state=(ctrl?1:0)+(alt?2:0)+(Held(32)?4:0);
+            if(state!=hintKeys){hintKeys=state;Invalidate();}
+        }
+    }
     Point lastEdge;
     internal Func<int,bool> Held {get;init;}=key=>Desktop.GetAsyncKeyState(key)<0;
     internal bool DirectEdit {get;private set;}
@@ -80,16 +97,7 @@ internal sealed partial class Selection : Form
         MoveTo(mouse);
         cancel.Tick += (_, _) =>
         {
-            if(mode==Mode.Region)
-            {
-                bool ctrl=Held(17),alt=Held(18);
-                ctrlReady|=!ctrl;altReady|=!alt;
-                if(drawing)
-                {
-                    int state=(ctrl?1:0)+(alt?2:0)+(Held(32)?4:0);
-                    if(state!=hintKeys){hintKeys=state;Invalidate();}
-                }
-            }
+            if(mode==Mode.Region) UpdateHintKeys();
             bool down = !escapeBound && Desktop.GetAsyncKeyState(27) < 0;
             if (down && !escHeld) RequestCancel();
             escHeld = down;
@@ -102,7 +110,7 @@ internal sealed partial class Selection : Form
     {
         if(mode==Mode.Region)
         {
-            ctrlReady=!Held(17);altReady=!Held(18);
+            ctrlReady=!Held(17);altDown=Held(18);altReady=!altDown;
         }
         Show(); Desktop.SetWindowPos(Handle, new IntPtr(-1), desktop.X, desktop.Y, desktop.Width, desktop.Height, 0x10);
         escapeBound = Desktop.RegisterHotKey(Handle, 88, 0x4000, 27);
@@ -211,6 +219,7 @@ internal sealed partial class Selection : Form
         }
         if(mode==Mode.Region)
         {
+            moreHints=false;
             ctrlReady|=!Held(17);altReady|=!Held(18);
             spaceBound=Desktop.RegisterHotKey(Handle,89,0x4000,32);
         }

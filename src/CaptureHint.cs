@@ -41,7 +41,8 @@ internal sealed partial class Selection
         var skin=UI.Skin;
         Color chip=Highlight,ink=Rgb(skin.OnPrimary);
         string title=Preferences.Label(mode);
-        string k1="Esc",s1=L.T("取消"),k2="",s2="",k3="",s3="",k4="",s4="";
+        string k1="Esc",s1=L.T("取消"),k2="",s2="",k3="",s3="";
+        bool idleRegion=mode==Mode.Region && !adjusting && !drawing;
         bool dimensions=box.Width>0 && box.Height>0;
         string size=dimensions?$"{box.Width} × {box.Height} px":"";
         if(mode==Mode.Region && !adjusting)
@@ -61,10 +62,7 @@ internal sealed partial class Selection
             else
             {
                 title=L.T("拖曳截圖");
-                k1=L.T("中鍵");s1=L.T("截視窗");
-                k2=ScreenShortcut;s2=k2.Length>0?L.T("截此螢幕"):"";
-                if(repeatBound){k3="R";s3=L.T("重截上次範圍");}
-                k4="Esc";s4=L.T("取消");
+                k2="Alt";s2=moreHints?L.T("收合 ▴"):L.T("更多 ▾");
             }
         }
         else if(mode==Mode.Color)
@@ -88,16 +86,38 @@ internal sealed partial class Selection
             }
         }
         int Length(string text)=>text.Length==0?0:Measure(text,capFont);
-        int len1=Length(s1),len2=Length(s2),len3=Length(s3),len4=Length(s4);
+        int len1=Length(s1),len2=Length(s2),len3=Length(s3);
         int Group(string key,int len)=>len==0?0:CapWidth(key)+(key.Length>0?5:0)+len+12;
         int lead=Measure(title,label)+20;
-        int width=lead+15+Group(k1,len1)+Group(k2,len2)+Group(k3,len3)+Group(k4,len4);
-        int homeLength=homeBound && !drawing ? Length("PixelGrab") : 0;
+        int width=lead+15+Group(k1,len1)+Group(k2,len2)+Group(k3,len3);
+        int homeLength=homeBound && !drawing && !idleRegion ? Length("PixelGrab") : 0;
         int homeWidth=Group("Home",homeLength);
         bool showHome=homeLength>0 && width+homeWidth<=limits.Width;
         if(showHome)width+=homeWidth;
         int height=Math.Max(38,label.Height+19);
-        var plate=HintPosition(mouse,limits,box,width,height);
+        List<(string key,string text,int len,int left,int row)>? extra=null;
+        int rows=0;
+        if(idleRegion && moreHints)
+        {
+            extra=new(4);
+            int left=10;
+            void Add(string key,string text)
+            {
+                if(key.Length==0)return;
+                int len=Length(text),span=Group(key,len);
+                if(left!=10 && (extra.Count%2==0 || left+span>limits.Width))left=10;
+                if(left==10)rows++;
+                extra.Add((key,text,len,left,rows));
+                left+=span;
+                width=Math.Max(width,left);
+            }
+            Add(ScreenShortcut,L.T("截此螢幕"));
+            Add(L.T("中鍵"),L.T("截視窗"));
+            if(repeatBound)Add("R",L.T("重截上次範圍"));
+            if(homeBound)Add("Home","PixelGrab");
+        }
+        int total=height+rows*(height-4);
+        var plate=HintPosition(mouse,limits,box,width,total);
         int x=plate.Left,y=plate.Top;
         var state=g.Save();g.SetClip(plate,System.Drawing.Drawing2D.CombineMode.Intersect);
         using var outline=new SolidBrush(Line);
@@ -109,8 +129,8 @@ internal sealed partial class Selection
             g.FillRectangle(fill,left+cut,top,w-cut*2,h);
             g.FillRectangle(fill,left,top+cut,w,h-cut*2);
         }
-        PixelBox(outline,x,y,width,height,4);
-        PixelBox(paper,x+2,y+2,width-4,height-6,3);
+        PixelBox(outline,x,y,width,total,4);
+        PixelBox(paper,x+2,y+2,width-4,total-6,3);
         PixelBox(accent,x+5,y+5,lead,height-12,2);
         void Text(string value,Font font,int left,int w,Color color)
             =>TextRenderer.DrawText(g,value,font,new Rectangle(left,y,w,height-3),color,
@@ -131,7 +151,16 @@ internal sealed partial class Selection
         }
         KeyHint(k1,s1,len1);KeyHint(k2,s2,len2);KeyHint(k3,s3,len3);
         if(showHome)KeyHint("Home","PixelGrab",homeLength);
-        KeyHint(k4,s4,len4);
+        if(extra!=null)
+        {
+            g.FillRectangle(outline,plate.Left+7,plate.Top+height-4,width-14,1);
+            foreach(var item in extra)
+            {
+                x=plate.Left+item.left;
+                y=plate.Top+item.row*(height-4);
+                KeyHint(item.key,item.text,item.len);
+            }
+        }
         g.Restore(state);
         if(magnify)Magnify(g,limits,plate);
         return plate;

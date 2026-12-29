@@ -44,6 +44,25 @@ internal static partial class Checks
             var prefs=new Preferences { Language=lang, Folder=folder };
             store.Write(prefs);
             L.Use(store.Read().Language);
+            using(var canvas=new Bitmap(540,220))
+            using(var graphics=Graphics.FromImage(canvas))
+            {
+                bool alt=false;
+                using var hint=new Selection(Mode.Region,image,new Rectangle(-15000,-15000,430,200))
+                    {ScreenShortcut="PrtSc",Held=key=>alt && key==18};
+                var bounds=new Rectangle(Point.Empty,canvas.Size);
+                var compact=hint.PaintHint(graphics,bounds);
+                alt=true;hint.UpdateHintKeys();
+                Check(hint.PaintHint(graphics,bounds)==compact,"Ignore Alt held at capture start "+lang);
+                alt=false;hint.UpdateHintKeys();
+                alt=true;hint.UpdateHintKeys();hint.UpdateHintKeys();
+                alt=false;hint.UpdateHintKeys();
+                var expanded=hint.PaintHint(graphics,bounds);
+                Check(compact.Width<440 && expanded.Height>compact.Height && bounds.Contains(expanded)
+                    && expanded.Width<canvas.Width,$"Compact and expanded capture hints {lang} {compact} {expanded}");
+                alt=true;hint.UpdateHintKeys();
+                Check(hint.PaintHint(graphics,bounds)==compact,"Second Alt collapses capture hints "+lang);
+            }
             Check(L.Language==lang && L.T("截圖")==(lang=="en"?"Capture":lang=="ja"?"撮影":"截圖"),"Language saved "+lang);
             void Render(W.Window w,string name)
             {
@@ -92,7 +111,14 @@ internal static partial class Checks
             settings.Save();
             Check(store.Read().Language=="auto","Return to Windows language "+lang);
             var editor=new Editor(new Bitmap(image),prefs);
-            Render(editor,"edit");editor.Width=editor.MinWidth;Render(editor,"narrow");editor.Close();
+            Render(editor,"edit");editor.Width=editor.MinWidth;Render(editor,"narrow");
+            editor.ChooseParty(PartyKind.Cat);
+            editor.Stampede();
+            editor.ChooseParty(PartyKind.Cat);
+            Render(editor,"party");
+            editor.ChooseParty(PartyKind.Brush);
+            Render(editor,"brush");
+            editor.Discard();
             System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() =>
             {
                 var movie=new GifEditor(clip,prefs,store,_=>{});

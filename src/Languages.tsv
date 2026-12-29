@@ -19,6 +19,8 @@
 編輯	Edit	編集
 釘選	Pin	固定
 拖曳截圖	Drag to capture	ドラッグで撮影
+更多 ▾	More ▾	その他 ▾
+收合 ▴	Less ▴	閉じる ▴
 中鍵	Middle click	中クリック
 截視窗	Window	ウィンドウ
 截此螢幕	This screen	この画面
@@ -837,3 +839,58 @@ PixelGrab    /    第一次使用	PixelGrab    /    First run	PixelGrab    /    
 登入 Windows 時要改用目前的 PixelGrab 嗎？\n\n原本的位置\n{0}\n\n目前的位置\n{1}	Use this copy of PixelGrab at Windows sign-in?\n\nPrevious location\n{0}\n\nCurrent location\n{1}	Windows サインイン時に現在の PixelGrab を起動しますか？\n\n以前の場所\n{0}\n\n現在の場所\n{1}
 已更新開機啟動捷徑。下次登入時會從目前的位置啟動 PixelGrab。	Startup shortcut updated. PixelGrab will start here next time you sign in.	起動ショートカットを更新しました。次回のサインイン時は現在の場所から起動します。
 再按 Home 捨棄標註並開啟 PixelGrab	Press Home again to discard annotations and open PixelGrab	再度 Home で書き込みを破棄して PixelGrab を開く
+瘋狂派對模式	Crazy Party Mode	クレイジーパーティー
+恢復理智	Back to normal	通常モードに戻る
+花朵	Flowers	花
+愛心	Hearts	ハート
+星星	Stars	星
+彩虹	Rainbow	虹
+貓腳印	Paw prints	肉球
+鈔票	Cash	お札
+推拉	Push	押す
+膨脹	Inflate	膨らます
+收縮	Shrink	縮める
+漩渦	Swirl	渦巻き
+呆滯	Blank stare	きょとん
+鄙視	Side-eye	ジト目
+驚恐	Panic	びっくり
+水汪汪	Puppy eyes	うるうる
+死魚眼	Deadpan	虚無
+雷射眼	Laser eyes	レーザー
+探頭貓	Peekaboo	ひょっこり
+指指貓	Pointing	指さし
+睡覺貓	Sleepy	すやすや
+大笑貓	Laughing	大笑い
+酒醉貓	Tipsy	ほろ酔い
+舉牌貓	Sign holder	看板
+施工貓	Builder	工事中
+升天貓	Angel	天使
+震驚	Shock	集中線
+聖光	Holy light	後光
+冒火	Flames	炎
+暴怒	Rage	怒り
+皇冠	Crown	王冠
+往生	RIP	お墓
+戀愛	Love	恋
+頭目	Boss	ボス
+酒醉	Tipsy	酔い
+歡樂筆	Sprinkle	デコペン
+變形	Warp	変形
+眼睛	Eyes	目
+放貓	Cats	猫
+特效	Drama	演出
+再瘋一點	Go wild	おまかせ
+左右翻轉	Flip	左右反転
+輸入文字	Enter text	文字を入力
+再來一杯	One more!	もう一杯
+稀疏	Sparse	少なめ
+適中	Medium	ふつう
+密集	Dense	多め
+貓咪暴動	Cat rush	猫まつり
+醉度 {0}/10	Tipsy {0}/10	酔い度 {0}/10
+滾輪調整醉度，點圖片喝一杯	Scroll for strength. Click the image for a drink.	ホイールで酔い度を調整。画像をクリックして一杯
+拖曳變形，滾輪調整範圍	Drag to warp. Scroll to resize the brush.	ドラッグで変形。ホイールでサイズを調整
+點一下放一顆眼睛，再點一下固定視線	Click to place one eye. Click again to set its gaze.	クリックで目を1つ置き、もう一度クリックで視線を固定
+移動滑鼠，再點一下固定視線	Move the mouse and click to set the gaze.	マウスを動かしてクリックで視線を固定
+點一下放貓，選取後可移動或縮放	Click to add a cat. Use Select to move or resize it.	クリックで猫を配置。「選択」で移動・サイズ変更
+拖曳框選特效範圍	Drag to frame the effect.	ドラッグで演出の範囲を指定
