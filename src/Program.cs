@@ -117,7 +117,7 @@ internal sealed partial class Controller : IDisposable
         this.playShutter = playShutter ?? Shutter.Play;
         saveTimer.Tick += (_, _) => { saveTimer.Stop(); store.Write(p); };
         UI.ApplyPalette(p.PixelColor);
-        tray = new F.NotifyIcon { Text = trial?L.T("PixelGrab  首次啟動測試"):"PixelGrab  0.87.0", Icon = Icon.ExtractAssociatedIcon(F.Application.ExecutablePath!) ?? SystemIcons.Application };
+        tray = new F.NotifyIcon { Text = trial?L.T("PixelGrab  首次啟動測試"):"PixelGrab  "+Updates.Current, Icon = Icon.ExtractAssociatedIcon(F.Application.ExecutablePath!) ?? SystemIcons.Application };
         printScreen = new PrintScreenControl(store.Root, new WindowsPrintScreen(keys));
         printScreen.CaptureRequested += mode => Application.Current.Dispatcher.BeginInvoke(() => Run(mode));
         keys.PrintScreenPressed += source => printScreen.OnPressed(Desktop.OtherAppInForeground(), source);

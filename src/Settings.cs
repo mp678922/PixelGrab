@@ -91,6 +91,10 @@ internal sealed partial class Settings : Window
         }));
         about.Children.Add(UI.Btn(L.T("授權文件"),()=>UI.OpenLocation(Path.Combine(resources,"Licenses","NOTICE.txt"))).Space(8,0,0,0));
         var aboutPage=new StackPanel();
+        var credit=new WrapPanel { VerticalAlignment=VerticalAlignment.Center };
+        credit.Children.Add(UI.Text("Hikari Yun",16,UI.Ink,true).Space(0,0,14,0));
+        credit.Children.Add(UI.Btn("GitHub · mp678922/PixelGrab",()=>UI.ShowFile(Updates.Repository),tip:Updates.Repository));
+        aboutPage.Children.Add(credit);
         string[] modesUpdate=[L.T("自動檢查，有新版時提醒"),L.T("閒置時自動更新"),L.T("只手動檢查")];
         Row(aboutPage,L.T("軟體更新"),Picker(modesUpdate,modesUpdate[Compat.Clamp(value.UpdateMode,0,2)],s=>value.UpdateMode=Array.IndexOf(modesUpdate,s)));
         if(checkUpdate!=null)about.Children.Insert(0,UI.Btn(L.T("檢查更新"),checkUpdate,true).Space(0,0,8,0));

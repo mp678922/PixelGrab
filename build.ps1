@@ -50,7 +50,17 @@ foreach ($ref in $libs.Include.Split(';')) {
     Copy-Item -LiteralPath "src\bin\Release\net48\$([IO.Path]::GetFileName($ref))" -Destination "$resources\Runtime"
 }
 # Keep one documentation file so existing updaters can verify the package.
-Get-Content -LiteralPath README.md, README.ja.md, GUIDE.zh-TW.md -Raw -Encoding utf8 |
+$guides = foreach ($file in 'GUIDE.md','GUIDE.ja.md','GUIDE.zh-TW.md') {
+    $guide = Get-Content -LiteralPath $file -Raw -Encoding utf8
+    # Help opens in Notepad. Keep the navigation readable without a Markdown renderer.
+    $guide = $guide -replace '(?m)^\[English\].*$', 'https://github.com/mp678922/PixelGrab'
+    $guide = $guide -replace '(?m)^(?:<a id=.*|</?details>|\|[-|]+\|)\r?\n', ''
+    $guide = $guide -replace '<summary>(.*?)</summary>', '### $1'
+    $guide = $guide -replace '\[([^\]]+)\]\(https://github.com/mp678922/PixelGrab/releases/latest\)', '$1 (https://github.com/mp678922/PixelGrab/releases/latest)'
+    $guide = $guide -replace '\[([^\]]+)\]\(#[^)]+\)', '$1'
+    $guide -replace '\*\*|`', ''
+}
+@('English  /  日本語  /  繁體中文', '') + $guides |
     Set-Content -LiteralPath "$resources\Documentation\README.md" -Encoding utf8
 Copy-Item -LiteralPath NOTICE.txt,"$runtime\LICENSE.txt","$runtime\ThirdPartyNotices.txt" -Destination "$resources\Licenses"
 $tools = [IO.Directory]::CreateDirectory("$work\$name-tools").FullName

@@ -29,6 +29,16 @@ internal static partial class Checks
             writer.Add(image,100);writer.Finish(200);
         }
         var clip=new Library(store).Add(Kind.Gif,gif,false);
+        var photos=new Storage(Path.Combine(folder,"sample-history"));
+        using var asset=W.Application.GetResourceStream(new Uri("pack://application:,,,/PixelGrab;component/ShelfSample.png")).Stream;
+        using var poster=new Bitmap(asset);
+        for(int i=8;i>=0;i--)
+        {
+            using var tile=poster.Clone(new Rectangle(i*90,365,90,90),poster.PixelFormat);
+            photos.Add(tile);
+        }
+        using var scene=poster.Clone(new Rectangle(0,0,810,365),poster.PixelFormat);
+        photos.Add(scene);
         foreach (string lang in new[]{"en","ja","zh-TW"})
         {
             var prefs=new Preferences { Language=lang, Folder=folder };
@@ -52,11 +62,15 @@ internal static partial class Checks
             var shelf=new Shelf(store,prefs,_=>{},()=>{},_=>{});
             Render(shelf,"shelf");shelf.Width=shelf.MinWidth;shelf.Height=shelf.MinHeight;Render(shelf,"small");
             shelf.Exiting=true;shelf.Close();
+            var preview=new Shelf(photos,prefs.Clone(),_=>{},()=>{},_=>{});
+            preview.RefreshList(L.T("已複製截圖"));
+            Render(preview,"preview");
+            preview.Exiting=true;preview.Close();
             var wizard=new PrintScreenWizard(new PrintScreenControl(folder,new FakeKeyboard(SnippingSetting.SystemDefault)));
             Render(wizard,"wizard");wizard.Close();
             var setup=new RecordingSetup(new RecordingOptions{Last=new(55,30,810,365)},()=>{},true);
             Render(setup,"record");setup.Close();
-            var settings=new Settings(prefs,p=>{store.Write(p);return "";},()=>{},TestStartup(folder));
+            var settings=new Settings(prefs,p=>{store.Write(p);return "";},()=>{},TestStartup(folder),()=>{});
             var tabs=((C.DockPanel)settings.Content).Children.OfType<C.TabControl>().Single();
             foreach(var width in new[]{settings.Width,settings.MinWidth})
             {
@@ -64,6 +78,14 @@ internal static partial class Checks
                 for(int i=0;i<3;i++) { tabs.SelectedIndex=i; Render(settings,"settings"+width+"-"+i); }
             }
             var general=(C.StackPanel)((C.ScrollViewer)((C.TabItem)tabs.Items[0]).Content).Content;
+            tabs.SelectedIndex=0;
+            var about=general.Children.OfType<C.Expander>().Last();
+            about.IsExpanded=true;
+            var credit=(C.WrapPanel)((C.StackPanel)about.Content).Children[0];
+            Check(credit.Children.OfType<C.TextBlock>().Single().Text=="Hikari Yun" &&
+                (string)credit.Children.OfType<C.Button>().Single().ToolTip=="https://github.com/mp678922/PixelGrab","About credit "+lang);
+            ((C.ScrollViewer)((C.TabItem)tabs.Items[0]).Content).ScrollToEnd();
+            Render(settings,"about");
             var languages=((C.DockPanel)general.Children[0]).Children.OfType<C.ComboBox>().Single();
             Check((string)languages.SelectedItem==(lang=="en"?"English":lang=="ja"?"日本語":"繁體中文"),"Current language name "+lang);
             languages.SelectedIndex=0;

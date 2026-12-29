@@ -17,7 +17,8 @@ internal sealed record ReleaseInfo(string version,int size,string sha256,string 
 
 internal static class Updates
 {
-    internal const string Releases="https://github.com/mp678922/PixelGrab/releases";
+    internal const string Repository="https://github.com/mp678922/PixelGrab";
+    internal const string Releases=Repository+"/releases";
     internal static readonly Version Current=Version.Parse(typeof(Updates).Assembly.GetName().Version.ToString(3));
     static readonly string root=Path.Combine(Storage.DefaultRoot,"Updates");
     static readonly string stamp=Path.Combine(root,"last-check.txt");
