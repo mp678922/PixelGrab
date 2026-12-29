@@ -13,7 +13,7 @@
     <WinMetadata>$(MSBuildProgramFiles32)\Windows Kits\10\UnionMetadata\10.0.26100.0\Windows.winmd</WinMetadata>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Microsoft.CSharp;System.Numerics;System.Drawing" />
+    <Reference Include="Microsoft.CSharp;System.Numerics;System.Drawing;System.Net.Http;System.IO.Compression;System.IO.Compression.FileSystem" />
     <Reference Include="$(FrameworkTools)\System.Text.Json.dll;$(FrameworkTools)\System.Memory.dll;$(FrameworkTools)\System.Numerics.Vectors.dll;$(FrameworkTools)\System.Buffers.dll;$(FrameworkTools)\System.Runtime.CompilerServices.Unsafe.dll;$(FrameworkTools)\System.Threading.Tasks.Extensions.dll;$(FrameworkTools)\System.Text.Encodings.Web.dll;$(FrameworkTools)\System.IO.Pipelines.dll;$(FrameworkTools)\Microsoft.Bcl.AsyncInterfaces.dll" Private="true"/>
     <Reference Include="$(WinMetadata)" Private="false"/>
     <Reference Include="$(SystemRoot)\Microsoft.NET\assembly\GAC_MSIL\System.Runtime.WindowsRuntime\v4.0_4.0.0.0__b77a5c561934e089\System.Runtime.WindowsRuntime.dll" Private="false"/>

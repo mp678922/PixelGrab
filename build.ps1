@@ -1,4 +1,4 @@
-param([switch]$Offline, [switch]$VerifyFocus, [string]$Previous)
+param([switch]$CI, [switch]$Offline, [switch]$VerifyFocus, [string]$Previous)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
@@ -22,6 +22,7 @@ if ($Offline) {
 & $dotnet @buildArgs
 if ($LASTEXITCODE) { throw "Build failed" }
 $checks = @('--ui','--ocr','--media')
+if ($CI) { $checks = @('--media') } # Hosted runners lack a user desktop and OCR language packs.
 if ($VerifyFocus) { $checks += '--focus' }
 & .\tests\bin\Release\net48\PixelGrab.Checks.exe @checks
 if ($LASTEXITCODE) { throw "Checks failed" }
