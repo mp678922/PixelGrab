@@ -47,6 +47,53 @@ internal static partial class Checks
                 if(a.GetPixel(x,y)!=b.GetPixel(x,y))return false;
             return true;
         }
+        using(var proof=new Bitmap(8*132,3*132)){
+            int[] hues=[0xffae00,0xffcc00,0xff6316,0xff273e,0xffbd00,0x3294ff,0xff387d,0xfa2444];
+            for(int row=0;row<3;row++)for(int i=0;i<8;i++){
+                int x=i*132,y=row*132;
+                using(var g=Graphics.FromImage(proof)){
+                    using var bg=new SolidBrush(row==0?Color.White:row==1?Color.Black:Color.FromArgb(hues[i]|unchecked((int)0xff000000)));
+                    g.FillRectangle(bg,x,y,132,132);
+                }
+                int inset=i==7?34:0;
+                var mark=new Mark(Tool.Party,[new(x+6,y+6+inset),new(x+126,y+126-inset)],Color.Empty,120,Art:new(PartyKind.Drama,i,0));
+                mark.Adapt(proof).Paint(proof,proof);
+            }
+            var gold=proof.GetPixel(132,264);
+            int visible=0;
+            for(int y=280;y<375;y++)for(int x=132+58;x<132+74;x++){
+                var ray=proof.GetPixel(x,y);
+                if(gold.G-ray.G>18)visible++;
+            }
+            Check(visible>125,"warm gradient keeps light rays visible against yellow");
+            proof.Save(System.IO.Path.Combine(root,"adaptive.png"),System.Drawing.Imaging.ImageFormat.Png);
+        }
+        using(var bg=new Bitmap(240,120)){
+            using(var g=Graphics.FromImage(bg)){g.Clear(Color.White);g.FillRectangle(Brushes.Black,120,0,120,120);}
+            using var doc=new EditorDocument((Bitmap)bg.Clone());
+            Mark crown=new(Tool.Party,[new(0,0),new(120,120)],Color.Empty,120,Art:new(PartyKind.Drama,4,0));
+            doc.Add(crown);
+            var first=doc.GetObject(0)!.Mark;
+            var moved=first with {Path=[new(120,0),new(240,120)]};
+            using var preview=doc.PreviewLabel(0,moved);
+            doc.ChangeLabel(0,moved);
+            var second=doc.GetObject(0)!.Mark;
+            Check(first.Art?.Tone!=null && second.Art?.Tone!=first.Art.Tone && Same(preview,doc.Image),"moving a sticker resamples underlay before committing");
+            using var white=new Bitmap(120,120);using var black=new Bitmap(120,120);
+            first.Paint(white,white);(second with {Path=crown.Path}).Paint(black,black);
+            Check(!Same(white,black),"light and dark backgrounds produce different colors");
+            var levels=new System.Collections.Generic.HashSet<byte>();
+            for(int y=0;y<120;y++)for(int x=0;x<120;x++)levels.Add(white.GetPixel(x,y).A);
+            Check(levels.Count>30,"smooth halo on white");
+            using var frame=new EditorDocument(new Bitmap(120,120));
+            using var replay=frame.Replay([first]);
+            Check(Same(white,replay),"GIF replay retains sampled color over a different background");
+            doc.Duplicate(0,crown);
+            Check(doc.GetObject(1)!.Mark.Art!.Tone!=null,"copied sticker adapts independently");
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            for(int i=0;i<128;i++)crown.Adapt(bg).Paint(white,white);
+            Console.WriteLine("128 adapt and render passes (ms): "+timer.ElapsedMilliseconds);
+        }
         foreach(var kind in new[]{PartyKind.Drink,PartyKind.Brush,PartyKind.Warp,PartyKind.Eyes,PartyKind.Cat,PartyKind.Drama})
         {
             int variants=kind switch{PartyKind.Drink=>1,PartyKind.Warp=>4,PartyKind.Eyes=>12,PartyKind.Brush=>6,_=>8};

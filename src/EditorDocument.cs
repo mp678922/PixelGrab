@@ -12,6 +12,8 @@ internal sealed class EditorDocument : IDisposable
         TextStyle? Style = null, int Feather = 0, bool Filled = false, PartyArt? Art = null) : Edit
     {
         public Point Origin => Path[0];
+        internal Mark Adapt(Bitmap image)=>Art is {Kind:PartyKind.Drama} art
+            ?this with {Art=art with {Tone=new EffectTone(image,Selection.Between(Path[0],Path[1]),art)}}:this;
         public TextStyle Lettering => Style ?? TextStyle.FromLegacy(Width, Color);
         public void Paint(Bitmap target, Bitmap clean)
         {
@@ -191,7 +193,7 @@ internal sealed class EditorDocument : IDisposable
         if (clone == item.Mark) clone = item.Moved(new(-16,-16), Image.Size);
         if (clone.Tool == Tool.Number) clone = clone with { Index = NextNumber };
         Edit[] next = [..edits.Take(id+1), clone, ..edits.Skip(id+1)];
-        var (result, basis) = Render(next);
+        var (result, basis) = Render(next, adapt:id+1);
         Push(next, result, basis);
         return id + 1;
     }
@@ -205,7 +207,7 @@ internal sealed class EditorDocument : IDisposable
 
     // The only persistent bitmaps are the original, transformed clean pixels and
     // current composite. Undo/redo snapshots share immutable edit records.
-    (Bitmap image, Bitmap basis) Render(Edit[] history, int replace = -1, Mark? replacement = null)
+    (Bitmap image, Bitmap basis) Render(Edit[] history, int replace = -1, Mark? replacement = null, int adapt = -1)
     {
         Bitmap basis = original, result = (Bitmap)original.Clone();
         try
@@ -213,7 +215,12 @@ internal sealed class EditorDocument : IDisposable
             for (int i = 0; i < history.Length; i++)
             {
                 var action = i == replace ? replacement : history[i];
-                if (action is Mark mark) mark.Paint(result, basis);
+                if (action is Mark mark){
+                    // Sample the composite before this edit, never the sticker being moved.
+                    if(i==adapt)history[i]=mark=mark.Adapt(result);
+                    else if(i==replace)mark=mark.Adapt(result);
+                    mark.Paint(result,basis);
+                }
                 if (action is Transform change)
                 {
                     var output = change.Apply(result);
@@ -259,13 +266,19 @@ internal sealed class EditorDocument : IDisposable
     }
     public int Add(Mark mark)
     {
+        mark=mark.Adapt(Image);
         Push([.. edits, mark], Preview(mark), clean);
         return edits.Length - 1;
     }
     internal void AddGroup(Mark[] group)
     {
         var result=(Bitmap)Image.Clone();
-        try { foreach(var mark in group) mark.Paint(result,clean); }
+        try {
+            for(int i=0;i<group.Length;i++){
+                group[i]=group[i].Adapt(result);
+                group[i].Paint(result,clean);
+            }
+        }
         catch { result.Dispose(); throw; }
         Push([..edits,..group],result,clean);
     }
@@ -274,7 +287,7 @@ internal sealed class EditorDocument : IDisposable
         if (GetObject(id) == null) throw new ArgumentException(L.T("找不到標註"));
         Edit[] next = mark == null ? [.. edits.Take(id), .. edits.Skip(id+1)] : (Edit[])edits.Clone();
         if (mark != null) next[id] = mark;
-        var (result, basis) = Render(next);
+        var (result, basis) = Render(next,adapt:mark==null?-1:id);
         Push(next, result, basis);
     }
     internal void ApplyParty(Edit[] next)

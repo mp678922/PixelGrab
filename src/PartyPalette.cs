@@ -180,6 +180,8 @@ internal sealed partial class Editor
     }
     readonly Image ghost=new(){IsHitTestVisible=false,Stretch=Stretch.Fill,Visibility=Visibility.Collapsed};
     (PartyArt,int)? ghostKey;
+    Point toneOrigin;
+    long toneTime;
     void Ghost(BitmapSource source,D.Rectangle at,double opacity)
     {
         ghost.Opacity=opacity;ghost.Source=source;
@@ -208,12 +210,16 @@ internal sealed partial class Editor
             }
             return;
         }
-        if(ghostKey!=(art,PartySize)){
-            ghost.Source=Tile(art,art.Kind==PartyKind.Cat?Math.Min(256,PartySize):Compat.Clamp(PartySize,48,256));
-            ghostKey=(art,PartySize);
-        }
         var mark=Sticker(art,p,PartySize);
         var r=art.Kind==PartyKind.Brush?new D.Rectangle(p.X-PartySize/2,p.Y-PartySize/2,PartySize,PartySize):Selection.Between(mark.Path[0],mark.Path[1]);
-        Ghost((BitmapSource)ghost.Source,r,.72);
+        bool drama=art.Kind==PartyKind.Drama;
+        long now=Compat.Milliseconds;
+        if(ghostKey!=(art,PartySize) || drama && (r.X!=toneOrigin.X || r.Y!=toneOrigin.Y) &&
+            (now-toneTime>=24 || Math.Abs(r.X-toneOrigin.X)+Math.Abs(r.Y-toneOrigin.Y)>=8)){
+            var display=drama?mark.Adapt(bitmap).Art!:art;
+            ghost.Source=Tile(display,art.Kind==PartyKind.Cat?Math.Min(256,PartySize):Compat.Clamp(PartySize,48,256));
+            ghostKey=(art,PartySize);toneOrigin=new(r.X,r.Y);toneTime=now;
+        }
+        Ghost((BitmapSource)ghost.Source,r,drama?1:.72);
     }
 }

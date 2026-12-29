@@ -11,6 +11,7 @@ internal enum PartyKind { Drink, Brush, Warp, Eyes, Cat, Drama }
 internal sealed record PartyArt(PartyKind Kind,int Variant,int Seed,int GazeX=0,int GazeY=0,
     bool Flip=false,string Sign="",int Density=2,float Angle=0)
 {
+    internal EffectTone? Tone {get;init;}
     internal bool Sticker=>Kind is PartyKind.Cat or PartyKind.Eyes or PartyKind.Drama;
     internal PartyArt Facing(double dx,double dy,double radius)
     {
@@ -108,12 +109,14 @@ internal sealed record PartyArt(PartyKind Kind,int Variant,int Seed,int GazeX=0,
     void Drama(Graphics g)
     {
         int index=PartySprites.Effects+Variant;
-        if(index==PartySprites.Boss && !string.IsNullOrWhiteSpace(Sign)){
+        bool caption=index==PartySprites.Boss && !string.IsNullOrWhiteSpace(Sign);
+        if(caption){
             Rect(g,Color.FromArgb(164,dark),4,6,92,36);
             Caption(g,Sign,Color.White,5,6,90,36);
-            PartySprites.Draw(g,index,0,44,100,56);
         }
-        else PartySprites.Draw(g,index);
+        int y=caption?44:0;
+        if(Tone!=null)Tone.Draw(g,new Rectangle(0,y,100,100-y));
+        else PartySprites.Draw(g,index,0,y,100,100-y);
     }
     void Trail(Graphics g,Point[] path,int size)
     {

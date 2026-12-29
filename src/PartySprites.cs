@@ -10,6 +10,18 @@ internal static class PartySprites
     internal const int Side=32, Effects=8, Boss=15, Bills=16, BillCount=5;
     static readonly Bitmap[] tiles=Load();
 
+    static readonly Color[]?[] sources=new Color[Boss-Effects+1][];
+    internal static Color[] EffectPixels(int id)
+    {
+        var tile=tiles[Effects+id];
+        lock(tile){
+            if(sources[id] is {} cached)return cached;
+            var pixels=new Color[Side*tile.Height];
+            for(int i=0;i<pixels.Length;i++)pixels[i]=tile.GetPixel(i%Side,i/Side);
+            return sources[id]=pixels;
+        }
+    }
+
     static Bitmap[] Load()
     {
         using var stream=typeof(PartySprites).Assembly.GetManifestResourceStream("PixelGrab.PartySprites.png")!;
