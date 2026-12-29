@@ -43,6 +43,8 @@ Turn the option off to give the key back. Quitting releases it until the next la
 <a id="area"></a>
 ## Capture the right area
 
+Press **Home** during selection to cancel and focus PixelGrab. If you have annotations, press Home again to discard them.
+
 - **Region** — Hold Space while dragging to move the selection. Esc cancels.
 - **Current screen** — Start a region capture, move the pointer to the screen you want and press the same shortcut again.
 - **Window** — Middle-click the window before dragging. Press R instead to reuse the previous region when prompted.

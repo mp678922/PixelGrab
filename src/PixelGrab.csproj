@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.87.2</Version>
+    <Version>0.87.3</Version>
     <ApplicationIcon Condition="Exists('PixelGrab.ico')">PixelGrab.ico</ApplicationIcon>
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>

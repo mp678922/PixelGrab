@@ -532,6 +532,33 @@ internal static partial class Checks
                         }
                         focused.Shelf.Hide();
                     }
+                    using(var home=new Controller(regionStore,()=>throw new Exception("Home must not trigger shutter"))
+                        { GrabFrame=(r,_)=>new Bitmap(r.Width,r.Height) })
+                    {
+                        var priorShots=regionStore.History();
+                        SimulateCaptureHotkey();
+                        home.Run(Mode.Region);
+                        Dispatcher.CurrentDispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
+                        var overlay=System.Windows.Forms.Application.OpenForms.OfType<Selection>().Single();
+                        SendMessage(overlay.Handle,0x312,Selection.HomeId,0);
+                        Dispatcher.CurrentDispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
+                        Check(home.Shelf.IsActive && home.Shelf.IsVisible && home.Shelf.Latest?.IsKeyboardFocused==true &&
+                            priorShots.SequenceEqual(regionStore.History()), "Home opens and focuses PixelGrab without adding a capture");
+                        var handle=new W.Interop.WindowInteropHelper(home.Shelf).Handle;
+                        Check(Desktop.RegisterHotKey(handle,Selection.HomeId,0x4000,0x24),"Home released after overlay closes");
+                        Desktop.UnregisterHotKey(handle,Selection.HomeId);
+                        home.Shelf.Hide();
+                    }
+                    using(var marked=new Selection(Mode.Mark,sample,new Rectangle(-15000,-15000,540,168)))
+                    {
+                        var task=marked.Choose();
+                        Drag(marked.Handle,20,10,510,106);
+                        Drag(marked.Handle,50,26,270,65);
+                        SendMessage(marked.Handle,0x312,Selection.HomeId,0);
+                        Check(!task.IsCompleted && marked.PendingMarks.Length==1,"Home protects unsaved annotations");
+                        SendMessage(marked.Handle,0x312,Selection.HomeId,0);
+                        Check(task.IsCompleted && task.Result==null && marked.HomeRequested,"second Home confirms without output");
+                    }
                     CheckEditorFocus();
                     CheckCloseProtection(root);
                     CheckThemedWindows(root);

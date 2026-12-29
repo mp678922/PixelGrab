@@ -18,6 +18,9 @@ internal sealed partial class Selection : Form
     Rectangle box;
     Point start, mouse;
     bool drawing, escapeBound,spaceBound,repeatBound,ctrlReady,altReady;
+    internal const int HomeId = 96;
+    bool homeBound, confirmHome;
+    internal bool HomeRequested { get; private set; }
     int hintKeys;
     Point lastEdge;
     internal Func<int,bool> Held {get;init;}=key=>Desktop.GetAsyncKeyState(key)<0;
@@ -103,6 +106,8 @@ internal sealed partial class Selection : Form
         }
         Show(); Desktop.SetWindowPos(Handle, new IntPtr(-1), desktop.X, desktop.Y, desktop.Width, desktop.Height, 0x10);
         escapeBound = Desktop.RegisterHotKey(Handle, 88, 0x4000, 27);
+        if (mode is Mode.Region or Mode.Window or Mode.Free or Mode.Mark or Mode.Scroll or Mode.Ocr)
+            homeBound = Desktop.RegisterHotKey(Handle, HomeId, 0x4000, (uint)Keys.Home);
         if(mode==Mode.Region && desktop.Contains(PreviousArea) && PreviousArea.Width>=3 && PreviousArea.Height>=3)
             repeatBound=Desktop.RegisterHotKey(Handle,90,0x4000,82);
         if(mode==Mode.Color) BindAdjust();
@@ -123,7 +128,11 @@ internal sealed partial class Selection : Form
         if(m.Msg==0x312)
         {
             int key=(int)m.WParam;
-            if(key==88)RequestCancel();
+            if(key==HomeId)
+            {
+                if(homeBound && !result.Task.IsCompleted) RequestCancel(home:true);
+            }
+            else if(key==88)RequestCancel();
             else if(key==90)RepeatArea();
             else if(key!=89)AdjustKey(key);
             return;
@@ -133,6 +142,7 @@ internal sealed partial class Selection : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         cancel.Stop(); ReleaseSpace();if(repeatBound)Desktop.UnregisterHotKey(Handle,90); StopAdjust(); if (escapeBound) Desktop.UnregisterHotKey(Handle, 88);
+        if(homeBound) Desktop.UnregisterHotKey(Handle,HomeId);
         result.TrySetResult(null); base.OnFormClosed(e);
     }
     protected override void Dispose(bool disposing)
@@ -166,14 +176,16 @@ internal sealed partial class Selection : Form
         else if (ink == null) MoveTo(e.Location);
         else if (ink.Drawing) { ink.Move(e.Location, false); Invalidate(box); }
     }
-    void RequestCancel()
+    void RequestCancel(bool home=false)
     {
-        if (adjustingDrag) { adjustingDrag = false; Capture = false; box = original; PlaceBar(); return; }
+        if (!home && adjustingDrag) { adjustingDrag = false; Capture = false; box = original; PlaceBar(); return; }
         if (ink?.Drawing == true) { ink.CancelStroke(); Capture = false; Invalidate(); return; }
-        if (ink?.HasWork == true && Compat.Milliseconds > cancelUntil)
+        if (ink?.HasWork == true && (Compat.Milliseconds > cancelUntil || confirmHome != home))
         {
+            confirmHome = home;
             cancelUntil = Compat.Milliseconds + 3500; Invalidate(); return;
         }
+        HomeRequested = home;
         Close();
     }
     protected override void OnMouseDown(MouseEventArgs e)
@@ -270,7 +282,7 @@ internal sealed partial class Selection : Form
         {
             ink.Paint(g, label);
             if (cancelUntil > 0)
-                TextRenderer.DrawText(g, L.T("已有標註，再按一次 Esc 或右鍵才會捨棄"), label,
+                TextRenderer.DrawText(g, confirmHome ? L.T("再按 Home 捨棄標註並開啟 PixelGrab") : L.T("已有標註，再按一次 Esc 或右鍵才會捨棄"), label,
                     new Point(box.Left, Math.Max(0, box.Top - 28)), PixelOverlay.Rgb(UI.Skin.OnPrimary), PixelOverlay.Highlight);
             return;
         }

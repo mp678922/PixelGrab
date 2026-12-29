@@ -350,6 +350,7 @@ internal sealed partial class Controller : IDisposable
         preparingRegion=mode==Mode.Region;
         bool wasVisible = shelf?.IsVisible == true;
         bool restore = wasVisible;
+        bool openHome = false;
         wasOpen=wasVisible;TipWindow?.Suspend();
         shelf?.PrepareCapture();
         var hidden=PinWindow.Conceal(p.HidePins);
@@ -391,6 +392,7 @@ internal sealed partial class Controller : IDisposable
                 }
                 var chosen = await overlay.Choose();
                 regionOverlay=null;
+                if(overlay.HomeRequested) { openHome=true; restore=false; return; }
                 if(overlay.SelectedScreen)mode=Mode.Screen;
                 if(overlay.WindowPicked)mode=Mode.Window;
                 if(mode==Mode.Color)
@@ -481,6 +483,7 @@ internal sealed partial class Controller : IDisposable
             shelf?.EndCapture();
             if(restore && undoGif==null)TipWindow?.Resume();
             else if(TipWindow is {IsVisible:false})TipWindow.Dismiss();
+            if(openHome && !disposed && (!Shelf.Exiting || trial)) Shelf.OpenFromTip();
         }
     }
     static void DesktopFlush() { Desktop.DwmFlush(); }

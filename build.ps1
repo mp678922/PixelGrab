@@ -86,3 +86,36 @@ Move-Item -LiteralPath "$work\$name.zip" -Destination "$dest.zip" -Force
 Write-Host "$($items.Count) files verified, $(($items | Measure-Object Length -Sum).Sum) bytes, ZIP $((Get-Item "$dest.zip").Length) bytes"
 Get-FileHash -LiteralPath "$dest.zip" | Format-List
 if ($Previous) { & "$PSScriptRoot\pack-update.ps1" -Previous $Previous -Current $dest }
+
+# Local launch path, independent of versioned packages and their update tests.
+if (!$CI) {
+    $latest = Join-Path $PSScriptRoot 'publish\latest'
+    $exe = Join-Path $latest 'PixelGrab.exe'
+    if ((Get-Process -Name PixelGrab -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })) {
+        Write-Warning "PixelGrab is running from $latest. Close it and rebuild to refresh this copy."
+        return
+    }
+    if (Test-Path -LiteralPath $latest) {
+        if ((Get-Item -LiteralPath $latest -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw 'publish\latest must be a local directory.'
+        }
+        if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Unexpected folder: $latest" }
+        if ((Get-Item -LiteralPath $exe).VersionInfo.FileVersionRaw -gt [version]"$release.0") {
+            Write-Warning "Keeping the newer version in $latest"
+            return
+        }
+    }
+    $candidate = Join-Path $work 'latest'
+    $backup = Join-Path $work 'previous-latest'
+    Copy-Item -LiteralPath $dest -Destination $candidate -Recurse
+    Test-PixelGrabPackage $candidate
+    if (Test-Path -LiteralPath $latest) { [IO.Directory]::Move($latest,$backup) }
+    try { [IO.Directory]::Move($candidate,$latest) }
+    catch {
+        if ([IO.Directory]::Exists($backup) -and ![IO.Directory]::Exists($latest)) {
+            [IO.Directory]::Move($backup,$latest)
+        }
+        throw
+    }
+    Write-Host "Latest: $exe"
+}

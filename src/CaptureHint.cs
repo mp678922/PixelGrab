@@ -92,6 +92,10 @@ internal sealed partial class Selection
         int Group(string key,int len)=>len==0?0:CapWidth(key)+(key.Length>0?5:0)+len+12;
         int lead=Measure(title,label)+20;
         int width=lead+15+Group(k1,len1)+Group(k2,len2)+Group(k3,len3)+Group(k4,len4);
+        int homeLength=homeBound && !drawing ? Length("PixelGrab") : 0;
+        int homeWidth=Group("Home",homeLength);
+        bool showHome=homeLength>0 && width+homeWidth<=limits.Width;
+        if(showHome)width+=homeWidth;
         int height=Math.Max(38,label.Height+19);
         var plate=HintPosition(mouse,limits,box,width,height);
         int x=plate.Left,y=plate.Top;
@@ -125,7 +129,9 @@ internal sealed partial class Selection
             }
             Text(text,capFont,x,len,Title);x+=len+12;
         }
-        KeyHint(k1,s1,len1);KeyHint(k2,s2,len2);KeyHint(k3,s3,len3);KeyHint(k4,s4,len4);
+        KeyHint(k1,s1,len1);KeyHint(k2,s2,len2);KeyHint(k3,s3,len3);
+        if(showHome)KeyHint("Home","PixelGrab",homeLength);
+        KeyHint(k4,s4,len4);
         g.Restore(state);
         if(magnify)Magnify(g,limits,plate);
         return plate;
