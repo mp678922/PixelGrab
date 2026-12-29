@@ -47,36 +47,36 @@ internal sealed partial class Controller
             if(found.Number<=Updates.Current)
             {
                 if(available!=null){available=null;SetMenu();}
-                if(manual)MessageBox.Show("目前已是最新版本 "+Updates.Current,"PixelGrab");
+                if(manual)MessageBox.Show(L.T("目前已是最新版本 ")+Updates.Current,"PixelGrab");
                 return;
             }
             bool changed=available?.version!=found.version;
             available=found;
             if(changed)
             {
-                SetMenu();Updates.Log("發現新版 "+found.version);
-                if(!manual)Notice($"可更新至 {found.version}，請從系統匣右鍵選單查看。");
+                SetMenu();Updates.Log(L.T("發現新版 ")+found.version);
+                if(!manual)Notice(L.F("可更新至 {0}，請從系統匣右鍵選單查看。", found.version));
             }
             if(manual)
             {
-                string save=settings==null?"":"將一併套用目前設定。";
+                string save=settings==null?"":L.T("將一併套用目前設定。");
                 string notes=found.notes.Replace("### ","").Trim();
                 if(notes.Length>700)notes=notes.Substring(0,700)+"…";
-                if(MessageBox.Show($"PixelGrab {Updates.Current} → {found.version}   ·   {found.size/1024} KiB\n\n{notes}\n\n{save}現在更新並重新啟動嗎？",
-                    "PixelGrab 更新",MessageBoxButton.YesNo,MessageBoxImage.Information,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+                if(MessageBox.Show(L.F("PixelGrab {0} → {1}   ·   {2} KiB\n\n{3}\n\n{4}現在更新並重新啟動嗎？", Updates.Current, found.version, found.size/1024, notes, save),
+                    L.T("PixelGrab 更新"),MessageBoxButton.YesNo,MessageBoxImage.Information,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
                 settings?.Save();
             }
             else if(p.UpdateMode!=1 || !Idle() || shelf?.IsVisible==true)return;
             if(!CanUpdate())
             {
-                if(manual)UI.Error("請先完成擷取或編輯，關閉釘圖和其他視窗後再更新。");
+                if(manual)UI.Error(L.T("請先完成擷取或編輯，關閉釘圖和其他視窗後再更新。"));
                 return;
             }
-            if(manual)Notice("正在下載並驗證 PixelGrab "+found.version);
+            if(manual)Notice(L.T("正在下載並驗證 PixelGrab ")+found.version);
             string folder=await Task.Run(()=>Updates.Prepare(found));
             if(!CanUpdate() || !manual && (p.UpdateMode!=1 || !Idle() || shelf?.IsVisible==true))
             {
-                if(manual && !disposed)Notice("仍有工作進行中。完成後可從系統匣重新更新。");
+                if(manual && !disposed)Notice(L.T("仍有工作進行中。完成後可從系統匣重新更新。"));
                 return;
             }
             Updates.Handoff(folder);
@@ -85,8 +85,8 @@ internal sealed partial class Controller
         catch(Exception ex)
         {
             retryAfter=DateTime.UtcNow.AddHours(3);
-            Updates.Log("更新未完成 "+ex.Message);
-            if(manual && !disposed && MessageBox.Show("更新未完成，現有版本可繼續使用。\n"+ex.Message+"\n\n開啟 GitHub 下載頁？",
+            Updates.Log(L.T("更新未完成 ")+ex.Message);
+            if(manual && !disposed && MessageBox.Show(L.T("更新未完成，現有版本可繼續使用。\n")+ex.Message+L.T("\n\n開啟 GitHub 下載頁？"),
                 "PixelGrab",MessageBoxButton.YesNo,MessageBoxImage.Warning)==MessageBoxResult.Yes)
                 try{UI.ShowFile(Updates.Releases);}catch(Exception e){UI.Error(e.Message);}
         }

@@ -49,9 +49,9 @@ internal sealed partial class Editor
             buttons[t] = b; tools.Children.Add(b);
         }
         Place(Tool.Pen); Place(Tool.Highlight); Place(Tool.Eraser); Place(Tool.Arrow);
-        ToolMenu(tools,"圖形", Tool.Box,Tool.Ellipse,Tool.Line);
+        ToolMenu(tools,L.T("圖形"), Tool.Box,Tool.Ellipse,Tool.Line);
         Place(Tool.Text); Place(Tool.Number);
-        ToolMenu(tools,"隱私",Tool.Mask,Tool.Pixelate,Tool.Blur);
+        ToolMenu(tools,L.T("隱私"),Tool.Mask,Tool.Pixelate,Tool.Blur);
         Place(Tool.Crop);
         foreach(var key in tools.Children.OfType<Button>())
         {
@@ -93,7 +93,7 @@ internal sealed partial class Editor
             var caption = active ? names[(int)t!.Value] : label;
             var panel = (StackPanel)b.Content;
             panel.Children.RemoveAt(0);
-            panel.Children.Insert(0,EditorIcons.Icon(active ? caption : label == "圖形" ? "矩形" : "遮蔽",b,22));
+            panel.Children.Insert(0,EditorIcons.Icon(active ? caption : label == L.T("圖形") ? L.T("矩形") : L.T("遮蔽"),b,22));
             ((TextBlock)panel.Children[1]).Text = caption + " ▾";
             System.Windows.Automation.AutomationProperties.SetName(b,caption);
             foreach (MenuItem item in b.ContextMenu.Items) item.IsChecked = t == (Tool)item.Tag;
@@ -131,6 +131,6 @@ internal sealed partial class Editor
             store.WriteTools(merged); pending.Clear();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        { UI.Error("工具偏好無法儲存。" + e.Message); }
+        { UI.Error(L.T("工具偏好無法儲存。") + e.Message); }
     }
 }

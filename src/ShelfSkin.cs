@@ -22,7 +22,8 @@ internal sealed class ShelfSkin
     ];
     public static ShelfSkin Get(PixelColor color) => Pixels[Compat.Defined(color) ? (int)color : (int)PixelColor.Matcha];
 
-    public readonly string Name;
+    readonly string key;
+    public string Name => L.T(key);
     public readonly SolidColorBrush Header, Paper, Primary, Capture, ButtonFace, Line, Cat;
     public readonly SolidColorBrush Text, Title, OnPrimary, OnCapture, Footer, Check;
     public readonly SolidColorBrush Muted, Accent, Danger;
@@ -50,7 +51,7 @@ internal sealed class ShelfSkin
 
     ShelfSkin(string name, string header, string paper, string primary, string capture, string button, string line, string cat)
     {
-        Name = name;
+        key = name;
         Header = Hex(header); Paper = Hex(paper); Primary = Hex(primary); Capture = Hex(capture);
         ButtonFace = Hex(button); Line = Hex(line); Cat = Hex(cat);
         Text = Ink(Paper); Title = Ink(Header); OnPrimary = Ink(Primary); OnCapture = Ink(Capture);

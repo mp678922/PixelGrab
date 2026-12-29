@@ -57,6 +57,7 @@ internal static partial class Checks
     [STAThread]
     static int Main(string[] args)
     {
+        System.Threading.Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo("zh-TW");
         if(args.Length==1 && args[0]=="--live-update")return LiveUpdate();
         if(args.Length==2 && args[0]=="--maintenance-child")return MaintenanceChild(args[1]);
         if (!args.Contains("--bench")) return RunTests(args);
@@ -75,7 +76,9 @@ internal static partial class Checks
             string root = Path.GetFullPath(Path.Combine("artifacts", Guid.NewGuid().ToString("N")));
             Directory.CreateDirectory(root);
             Console.WriteLine(root);
+            if(args.Contains("--languages")) { CheckLanguages(root,true); return 0; }
             CheckUpdates(root);
+            if(args.Contains("--media")) CheckLanguages(root,args.Contains("--ui"));
             if (args.Contains("--print-input"))
             {
                 CheckPrintInput(root, args.Contains("--register-print"));
@@ -132,10 +135,10 @@ internal static partial class Checks
             }
             using (var ink = new InkLayer(page, new Rectangle(20, 10, 400, 210), new Rectangle(0, 0, 600, 500)))
             {
-                ink.Down(new Point(200, 245)); ink.Down(new Point(55, 50)); ink.Move(new Point(150, 120), true);
+                ink.Down(new Point(ink.Toolbar.Left + ink.Toolbar.Width / 2, 245)); ink.Down(new Point(55, 50)); ink.Move(new Point(150, 120), true);
                 using var hidden = ink.Extract();
                 Check(hidden.GetPixel(75, 62).ToArgb() == Color.Black.ToArgb(), "in-place redaction");
-                ink.Down(new Point(274, 245)); using var original = ink.Extract();
+                ink.Down(new Point(ink.Toolbar.Left + ink.Toolbar.Width * 9 / 14, 245)); using var original = ink.Extract();
                 Check(original.GetPixel(75, 62) == page.GetPixel(95, 72), "in-place undo");
             }
             store.History();

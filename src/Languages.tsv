@@ -1,0 +1,836 @@
+最小化	Minimize	最小化
+最大化	Maximize	最大化
+關閉	Close	閉じる
+還原	Restore	元に戻す
+已存檔	Saved	保存しました
+已複製	Copied	コピーしました
+已複製、存檔	Copied and saved	コピーして保存しました
+套用後，編輯器、截圖工具和其他視窗會一起換色。	Apply to change colors across all windows.	適用するとすべての画面の配色が変わります。
+恢復預設外觀	Reset theme	配色をリセット
+像素小舖配色	Pixel Shop colors	ピクセルショップの配色
+已選取	Selected	選択中
+810 × 365 px  ·  已複製	810 × 365 px  ·  Copied	810 × 365 px  ·  コピーしました
+取消	Cancel	キャンセル
+框選中	Selecting	選択中
+放開滑鼠，開始編輯	Release to edit	離して編集
+放開滑鼠，釘到桌面	Release to pin	離して固定
+放開空白鍵，繼續框選	Release Space to resume	スペースを離して選択を続行
+移動選框	Move selection	選択範囲を移動
+編輯	Edit	編集
+釘選	Pin	固定
+拖曳截圖	Drag to capture	ドラッグで撮影
+中鍵	Middle click	中クリック
+截視窗	Window	ウィンドウ
+截此螢幕	This screen	この画面
+重截上次範圍	Last area	前回の範囲
+連續取色	Pick colors	連続で色を取得
+已取 {0} 色	Picked {0}	{0} 色取得
+點選視窗	Click a window	ウィンドウをクリック
+框選要辨識的文字	Select text to read	文字を囲む
+圈選截圖範圍	Outline an area	範囲を囲む
+框選捲動範圍	Select scrolling area	スクロール範囲を選択
+框選後標註	Select to annotate	範囲を選んで書き込む
+放開滑鼠，開始錄製	Release to record	離して録画
+拖曳選擇錄製範圍	Drag to set the recording area	ドラッグで録画範囲を選択
+點一下截圖	Click to capture	クリックで撮影
+放開辨識文字	Release to read text	離して文字認識
+放開開始標註	Release to annotate	離して書き込む
+放開開始捲動截圖	Release to scroll	離してスクロール撮影
+調整錄製範圍	Adjust recording area	録画範囲を調整
+調整截圖範圍	Adjust capture area	撮影範囲を調整
+關閉通知	Dismiss	通知を閉じる
+連拍 {0} 張	{0} shots	連写 {0} 枚
+開啟歷史小窗	Open history	履歴を開く
+開啟小窗   	Open history   	履歴を開く\s\s\s
+在小窗查看這張圖	Show this image in history	履歴でこの画像を表示
+加入歷史並查看…	Add to history and view…	履歴に追加して表示…
+ · 拖曳分享	 · Drag to share	 · ドラッグで共有
+ · 中鍵釘到桌面	 · Middle-click to pin	 · 中クリックで固定
+釘在桌面	Pin to desktop	デスクトップに固定
+辨識並複製文字	Read and copy text	文字を認識してコピー
+請使用含 Ctrl、Shift 或 Alt 的組合鍵，保留單按 Print Screen 與 F12。	Include Ctrl, Shift or Alt. Print Screen and F12 alone are reserved.	Ctrl、Shift、Alt のいずれかを追加してください。Print Screen と F12 の単独使用は予約済みです。
+粗細	Width	太さ
+畫筆	Pen	ペン
+螢光筆	Marker	マーカー
+橡皮擦	Eraser	消しゴム
+箭頭	Arrow	矢印
+直線	Line	直線
+矩形	Box	四角
+橢圓	Oval	楕円
+文字	Text	文字
+編號	Number	番号
+遮蔽	Mask	目隠し
+馬賽克	Pixelate	モザイク
+模糊	Blur	ぼかし
+裁切	Crop	切り抜き
+PixelGrab    /    編輯圖片	PixelGrab    /    Image editor	PixelGrab    /    画像編集
+PixelGrab    /    直接標註	PixelGrab    /    Annotate	PixelGrab    /    書き込み
+選取	Select	選択
+復原	Undo	元に戻す
+復原  Ctrl + Z	Undo  Ctrl + Z	元に戻す  Ctrl + Z
+重做	Redo	やり直す
+重做  Ctrl + Y	Redo  Ctrl + Y	やり直す  Ctrl + Y
+完成標註	Finish	完了する
+另存	Save as	別名保存
+複製	Copy	コピー
+縮小	Zoom out	縮小
+適合視窗	Fit window	全体表示
+放大	Zoom in	拡大
+順轉 90°	Rotate 90°	右に90°回転
+調整尺寸	Resize	サイズ変更
+辨識文字	Read text	文字認識
+按「完成標註」才能輸出，請先檢查圖片內容。	Check the image, then select Finish to export.	画像を確認し「完了する」で出力します。
+{0}   ·   {1} × {2} px   ·   Esc 取消	{0}   ·   {1} × {2} px   ·   Esc to cancel	{0}   ·   {1} × {2} px   ·   Esc でキャンセル
+拖曳移動　方向鍵微調　Delete 刪除	Drag to move · Arrows to nudge · Delete to remove	ドラッグで移動　矢印で微調整　Delete で削除
+{0} × {1}   ·   {2:P0}   ·   選擇工具開始編輯	{0} × {1}   ·   {2:P0}   ·   Choose a tool	{0} × {1}   ·   {2:P0}   ·   ツールを選択
+Enter 完成　Shift + Enter 換行　Esc 取消	Enter to finish · Shift + Enter for a new line · Esc to cancel	Enter で完了　Shift + Enter で改行　Esc でキャンセル
+下一個編號 {0}　·　連續點擊自動遞增	Next number {0} · Click to count up	次の番号 {0}　·　クリックで連番
+滾輪調整筆刷大小　·　拖曳繪製	Scroll to resize brush · Drag to draw	ホイールで太さを調整　·　ドラッグで描画
+點一下新增　拖曳移動　雙擊改字　Delete 刪除	Click to add · Drag to move · Double-click to edit · Delete to remove	クリックで追加　ドラッグで移動　ダブルクリックで編集　Delete で削除
+拖曳選取範圍，機密資訊請用實色遮蔽	Drag to select · Use a solid mask for sensitive data	ドラッグで選択　機密情報は単色で隠してください
+等比例縮放	Keep proportions	縦横比を固定
+輸入新的寬度（像素）	New width in pixels	新しい幅（ピクセル）
+套用	Apply	適用
+請輸入 1 至 32767	Enter 1 to 32767	1～32767 を入力
+請先選取物件	Select an object first	先に対象を選択してください
+找不到標註	Annotation missing	注釈が見つかりません
+填色	Fill	塗り
+輸入編號，按 Enter 套用	Enter a number and press Enter	番号を入力して Enter
+從 1 開始	Start at 1	1 から
+下一個點從 1 重新編號	Restart numbering at 1	次の番号を 1 に戻す
+編輯文字	Edit text	文字を編集
+建立副本	Duplicate	複製
+刪除	Delete	削除
+選擇已安裝的字型	Choose an installed font	フォントを選択
+8 到 200 像素，按 Enter 套用	8–200 px · Enter to apply	8～200 px　Enter で適用
+描邊	Outline	縁取り
+描邊寬度（像素）	Outline width in pixels	縁の太さ（px）
+輸入像素，Enter 套用，Esc 取消	Enter pixels · Enter to apply · Esc to cancel	ピクセル数を入力　Enter で適用　Esc で取消
+減少一格	Decrease	減らす
+增加一格	Increase	増やす
+其他色	Custom	他の色
+選擇顏色，右鍵使用最近的自訂色	Pick a color or right-click for recent colors	色を選択　右クリックで最近の色
+小	S	小
+中	M	中
+大	L	大
+邊緣柔化	Feather	境界ぼかし
+字型	Font	書体
+字級	Size	サイズ
+描邊顏色	Outline color	縁の色
+{0}–{1} px，每格 {2} px。Enter 套用，Esc 取消	{0}–{1} px in {2} px steps. Enter to apply, Esc to cancel	{0}～{1} px、{2} px 刻み。Enter で適用、Esc で取消
+輕	Low	弱
+強	High	強
+模糊強度	Strength	強さ
+色塊大小	Block size	ブロック幅
+直徑	Diameter	直径
+尚無自訂色	No custom colors yet	カスタム色はありません
+文字樣式無法儲存，請檢查本機資料夾。	Could not save text style. Check the local folder.	文字設定を保存できません。保存先を確認してください。
+保留新版本	Keep version	履歴に追加
+加入最近十張，保留原圖，超過十張會移除最舊暫存	Keep both versions. Only the last 10 are cached.	元画像を残し履歴に追加。10件を超えると最古の一時画像を削除します。
+重新複製	Copy now	再コピー
+PixelGrab    /    保留修改	PixelGrab    /    Keep changes	PixelGrab    /    変更を保持
+這張圖片尚未保留	Unsaved image	未保存の画像
+直接捨棄會失去這次的內容。	Discarding will lose these changes.	破棄すると変更が失われます。
+捨棄	Discard	破棄
+繼續編輯	Keep editing	編集を続ける
+複製並關閉	Copy & close	コピーして閉じる
+完成並關閉	Finish & close	完了して閉じる
+已保留新版本	Version kept	履歴に追加しました
+已複製最新圖片	Latest image copied	最新の画像をコピーしました
+複製失敗，圖片仍在這裡。請重新複製。	Copy failed. Your image is safe here. Try again.	コピーできません。画像は残っています。再試行してください。
+尚未輸出，按「完成標註」後才會套用截圖流程。	Select Finish to run capture actions.	「完了する」で撮影後の処理を実行します。
+這張圖片尚未保留。請複製或另存。	Unsaved image. Copy or save it first.	未保存です。コピーまたは保存してください。
+已保留圖片。貼上前請重新複製。	Image kept. Copy again before pasting.	保持しました。貼り付ける前に再コピーしてください。
+圖片已修改。貼上前請複製最新圖片。	Image changed. Copy again before pasting.	変更しました。貼り付ける前に再コピーしてください。
+部分輸出失敗，圖片仍在這裡。請檢查後再按完成。	Some actions failed. Check the image and try Finish again.	一部失敗しました。画像を確認し再度完了してください。
+已另存圖片	Image saved	画像を保存しました
+圖形	Shapes	図形
+隱私	Privacy	保護
+工具偏好無法儲存。	Could not save tool settings.	ツール設定を保存できません。
+已複製並存檔	Copied & saved	コピー・保存済み
+已複製截圖	Screenshot copied	画像をコピーしました
+已儲存圖片	Image saved	画像を保存しました
+已加入歷史	Added to history	履歴に追加しました
+尚未輸出	No output yet	未出力
+開啟	Open	開く
+開啟位置	Show in folder	場所を開く
+這張圖未保留。要將它加入本機最近 10 張並開啟嗎？	Add this image to local history (last 10) and open it?	この画像を履歴（最新10件）に追加して開きますか？
+  ·  Ctrl + V 貼上	  · Ctrl + V to paste	  · Ctrl + V で貼り付け
+存檔	Save	保存
+保留	Keep	保持
+失敗	 failed	失敗
+可只重試失敗項目	Retry failed actions only	失敗した処理のみ再試行
+重試	Retry	再試行
+已複製色碼	Color copied	色をコピーしました
+已複製辨識文字	Text copied	文字をコピーしました
+已保留，複製失敗	Kept, copy failed	保持済み、コピー失敗
+剪貼簿忙碌	Clipboard busy	クリップボード使用中
+查看	View	表示
+{0:0.0} 秒  ·  {1:0.00} MB	{0:0.0} s  ·  {1:0.00} MB	{0:0.0} 秒  ·  {1:0.00} MB
+剪輯	Trim	トリム
+複製 RGB	Copy RGB	RGB コピー
+收藏	Favorite	お気に入り
+查看文字	View text	文字を表示
+再複製	Copy again	再コピー
+停留秒數	Duration	秒数
+PixelGrab    /    編輯動圖	PixelGrab    /    GIF editor	PixelGrab    /    GIF 編集
+匯出 GIF	Export GIF	GIF 出力
+A 起點	A Start	A 開始
+B 終點	B End	B 終了
+整段	All	全体
+目前格	Frame	このコマ
+拖曳選取　·　雙擊選片段	Drag to select · Double-click a clip	ドラッグで選択　·　ダブルクリックで区間選択
+拖曳選一段，拖動金色端點微調。雙擊選取分割片段，按住 Shift 拖動選取內容可重新排序。	Drag to select. Adjust the gold handles, double-click a clip to select it or Shift-drag to reorder.	ドラッグで選択。金色の端で微調整、ダブルクリックで区間選択、Shift＋ドラッグで並べ替え。
+游標	Cursor	カーソル
+聚光	Spotlight	強調
+點擊	Clicks	クリック
+插入檔案	Insert file	ファイル挿入
+在目前格後加入 GIF 或靜態圖片	Insert a GIF or image after this frame	このコマの後に GIF または画像を挿入
+在選取的時間內加入文字	Add text to the selection	選択範囲に文字を追加
+標註與裁切	Annotate & crop	書き込み・切り抜き
+套用到 A–B。裁切、縮放和旋轉請先選整段。	Applies to A–B. Select all to crop, resize or rotate.	A–B に適用。切り抜き、サイズ変更、回転は全体を選択してください。
+更多工具 ▾	More tools ▾	その他 ▾
+插入、放大、單格擷取、片段順序、速度和停留秒數	Insert, zoom, extract, reorder, change speed or duration	挿入、拡大、コマ抽出、並べ替え、速度・秒数の変更
+拖曳選取　·　Shift 拖移片段	Drag to select · Shift-drag to move	ドラッグで選択　·　Shift＋ドラッグで移動
+收合工具 ▴	Less ▴	閉じる ▴
+局部放大	Zoom area	部分拡大
+拖曳框選放大範圍，Esc 取消	Drag to zoom · Esc to cancel	ドラッグで拡大　Esc で取消
+擷取單格	Extract frame	コマを抽出
+複製目前畫格	Copy frame	コマをコピー
+加到圖片歷史	Add to history	画像履歴に追加
+這一格已加入圖片歷史。	Frame added to history.	履歴に追加しました。
+另存單格	Save frame	コマを保存
+已另存單格	Frame saved	コマを保存しました
+用圖片編輯器開啟	Open in image editor	画像編集で開く
+保留選取	Keep selection	選択部を残す
+刪除選取	Cut selection	選択部を削除
+分割	Split	分割
+只保留 A–B，移除前後片段	Keep A–B only	A–B のみ残す
+刪除 A–B，保留前後片段  Delete	Remove A–B  Delete	A–B を削除  Delete
+從播放位置分割，雙擊時間軸選取片段	Split here. Double-click the timeline to select a clip.	現在位置で分割。時間軸をダブルクリックして区間選択。
+來回	Ping-pong	往復
+正放後倒放選取的片段	Play the selection forward and back	選択範囲を往復再生
+倒轉	Reverse	逆再生
+反轉選取片段的順序	Reverse frame order	選択範囲を逆順にする
+複製片段	Copy clip	区間をコピー
+移到開頭	Move to start	先頭へ
+移到結尾	Move to end	末尾へ
+調速	Speed	速度
+直接調整選取片段的速度，可復原	Change selection speed. You can undo this.	選択範囲の速度を変更。元に戻せます。
+慢放	Slower	低速
+加速	Faster	高速
+設定目前畫格停留多久	Set how long to show this frame	このコマの表示時間を設定
+目前格停留 	Hold frame 	表示時間\s
+ 秒  	 s  	 秒\s\s
+請輸入 0.02 至 600 秒。	Enter 0.02 to 600 seconds.	0.02～600 秒を入力してください。
+修改尚未匯出，確定捨棄？	Discard unexported changes?	未出力の変更を破棄しますか？
+編輯動圖	Edit GIF	GIF を編集
+第 {0} / {1} 格    A–B   {2} – {3}	Frame {0}/{1}    A–B   {2} – {3}	{0}/{1} コマ    A–B   {2} – {3}
+{0} × {1}   ·   {2}   ·   {3} 格  	{0} × {1}   ·   {2}   ·   {3} frames  	{0} × {1}   ·   {2}   ·   {3} コマ\s\s
+ 游標	 Cursor	 カーソル
+ 聚光	 Spotlight	 強調
+ 點擊	 Clicks	 クリック
+移除	Remove	削除
+套用 A–B	Apply A–B	A–B に適用
+GIF    /    標註 A–B　·　裁切與旋轉請先選整段	GIF    /    Annotate A–B · Select all to crop or rotate	GIF    /    A–B に書き込み　·　切り抜きや回転は全体を選択
+動圖或圖片|*.gif;*.png;*.jpg;*.jpeg;*.bmp	GIF or image|*.gif;*.png;*.jpg;*.jpeg;*.bmp	GIF または画像|*.gif;*.png;*.jpg;*.jpeg;*.bmp
+GIF 動圖|*.gif	GIF image|*.gif	GIF 画像|*.gif
+-編輯.gif	-edited.gif	-編集.gif
+請指定新檔名，避免覆蓋剪輯來源。	Choose a new name to keep the source file.	元のファイルを残すため別名を指定してください。
+正在編碼   {0}%	Encoding   {0}%	変換中   {0}%
+取消匯出	Cancel export	出力を中止
+已匯出   {0} px   ·   {1} 格   ·   {2:0.000} MB	Exported   {0} px   ·   {1} frames   ·   {2:0.000} MB	出力済み   {0} px   ·   {1} コマ   ·   {2:0.000} MB
+已取消，編輯內容仍在。	Canceled. Edits kept.	中止しました。編集内容は残っています。
+PixelGrab    /    匯出 GIF	PixelGrab    /    Export GIF	PixelGrab    /    GIF 出力
+{0} × {1}    ·    {2}    ·    {3} 格	{0} × {1}    ·    {2}    ·    {3} frames	{0} × {1}    ·    {2}    ·    {3} コマ
+輸出寬度 px（等比例）	Width in px (proportional)	幅 px（比率を維持）
+FPS 上限（0 維持原始時間）	Max FPS (0 keeps timing)	最大 FPS（0 で維持）
+播放次數（0 無限循環）	Plays (0 loops forever)	再生回数（0 で無限）
+容量上限 MB（0 不限）	Max MB (0 for no limit)	上限 MB（0 で無制限）
+不限	Unlimited	無制限
+使用精簡色盤	Use fewer colors	色数を減らす
+原尺寸	Original	原寸
+平衡	Balanced	標準
+輕量	Small	軽量
+設定上限後會視需要縮小尺寸、精簡色盤及降低幀率。匯出前會驗證容量。透明區域以白色合成。	A size limit may reduce resolution, colors and FPS. Size is checked before export. Transparency becomes white.	容量制限に合わせて解像度、色数、FPS を調整し、出力前に容量を確認します。透明部分は白になります。
+請輸入 {0} 至 {1} 的整數。	Enter an integer from {0} to {1}.	{0}～{1} の整数を入力してください。
+可先試算輸出容量，不會修改原檔。	Estimate size without changing the original.	元画像を変えずに容量を試算できます。
+選擇儲存位置	Choose location	保存先を選択
+試算容量	Estimate	容量を試算
+停止試算	Stop	試算を停止
+正在試算，會使用暫存空間…	Estimating using temporary storage…	一時領域で試算中…
+預估 {0:0.000} MB   ·   {1} px   ·   {2} 格	About {0:0.000} MB   ·   {1} px   ·   {2} frames	約 {0:0.000} MB   ·   {1} px   ·   {2} コマ
+設定已變更，請重新試算。	Settings changed. Estimate again.	設定が変わりました。再試算してください。
+已停止試算。	Estimate stopped.	試算を停止しました。
+設定已變更，可重新試算。	Settings changed. You can estimate again.	設定変更済み。再試算できます。
+播放或暫停	Play or pause	再生・一時停止
+跳到第一格	First frame	先頭
+上一格	Previous frame	前のコマ
+下一格	Next frame	次のコマ
+跳到最後一格	Last frame	末尾
+預覽速度，不更改成品	Preview speed only	プレビュー速度のみ
+GIF 格式損壞或尺寸過大。	Invalid or oversized GIF.	GIF が壊れているか大きすぎます。
+GIF 畫面過大，請縮小尺寸。	Reduce GIF dimensions.	GIF のサイズを小さくしてください。
+GIF 畫格尺寸不同。	Frame sizes differ.	コマのサイズが異なります。
+未錄到畫面。	No frames captured.	録画できませんでした。
+找不到 Windows 文字辨識語言。請在語言選項安裝繁體中文或英文 OCR。	Install a Windows OCR language pack in Language settings.	Windows の言語設定で OCR をインストールしてください。
+尺寸超出 8,000 萬像素限制	Over 80 million pixels	8000万画素を超えています
+完成	Done	完了
+正在執行的版本尚未支援自動交接或正在啟動。請先從系統匣結束 PixelGrab，再開啟此版本。	The running version is starting or cannot hand over. Quit PixelGrab from the tray and try again.	起動中または引き継ぎ非対応のため、トレイから終了して再度開いてください。
+無法確認執行中的 PixelGrab 位置。	Cannot locate the running PixelGrab.	実行中の PixelGrab が見つかりません。
+PixelGrab 未回應，請確認程式狀態後再試。	PixelGrab is not responding. Check it and try again.	PixelGrab が応答しません。状態を確認してください。
+PixelGrab 尚有工作進行中。請先完成擷取、錄製或編輯，關閉設定與對話框後再試。	Finish capturing, recording or editing and close any dialogs first.	撮影、録画、編集を終え、設定やダイアログを閉じてください。
+PixelGrab 仍在結束中，請稍後再試。	PixelGrab is closing. Try again shortly.	終了中です。しばらくお待ちください。
+色票	Colors	色
+圖片	Images	画像
+HEX 無 #	HEX without #	HEX（# なし）
+PixelGrab · 登入後在系統匣待命	PixelGrab · Start in tray	PixelGrab · トレイに常駐
+找不到啟動資料夾或 PixelGrab.exe。	Startup folder or PixelGrab.exe missing.	スタートアップフォルダーまたは PixelGrab.exe がありません。
+無法讀取啟動捷徑。	Cannot read startup shortcut. 	起動ショートカットを読み取れません。
+啟動資料夾已有其他同名捷徑，PixelGrab 會保留它。	A different startup shortcut has that name. It was left intact.	同名の起動ショートカットがあるため変更しませんでした。
+啟動捷徑已變更，請重新開啟設定。	Shortcut changed. Reopen settings.	ショートカットが変わりました。設定を開き直してください。
+捷徑目標無法驗證。	Cannot verify shortcut target.	リンク先を確認できません。
+無法更新登入啟動設定。	Cannot update startup settings. 	起動設定を更新できません。
+請至少留下一格。	Keep at least one frame.	1 コマ以上残してください。
+時間軸太長，請縮短片段。	Timeline too long. Trim the clip.	長すぎます。短くしてください。
+畫面尺寸過大，請縮小。	Reduce the frame size.	画面を小さくしてください。
+插圖尺寸太大。	Image too large.	挿入画像が大きすぎます。
+裁切、旋轉及調整尺寸需先選取整段，以保持畫格尺寸一致。	Select all before cropping, rotating or resizing to keep frames aligned.	切り抜き、回転、サイズ変更は全体を選択してください。
+畫面變換	Transform	変形
+標註	Annotate	書き込み
+需要可定位的輸出檔。	A seekable output file is required.	シーク可能な出力先が必要です。
+寬度不符。	Width mismatch.	幅が一致しません。
+輸出尺寸過大。	Output too large.	出力が大きすぎます。
+無法在指定容量內匯出，請縮短片段或提高容量。	Trim the clip or raise the size limit.	区間を短くするか容量上限を上げてください。
+Ctrl＋點其他圖片加入多選	Ctrl-click more images	Ctrl＋クリックで複数選択
+已取消多選	Selection cleared	複数選択を解除
+已選 {0} 張 · Esc 取消	{0} selected · Esc to clear	{0} 枚選択 · Esc で解除
+複製選取範圍	Copy selection	範囲をコピー
+已釘選局部圖片	Area pinned	範囲を固定しました
+已複製局部圖片	Area copied	範囲をコピーしました
+拼接後的圖片過大，請減少張數。	Combined image too large. Select fewer images.	結合画像が大きすぎます。枚数を減らしてください。
+不分類	No grouping	分類なし
+已儲存 {0} / {1} 張。	Saved {0} of {1}.	{0} / {1} 枚保存しました。
+選擇批次另存 PNG 的資料夾	Choose a folder for PNG files	PNG の一括保存先を選択
+正在另存…	Saving…	保存中…
+已另存 {0} 張	Saved {0}	{0} 枚保存
+正在拼接…	Joining…	結合中…
+已拼接 {0} 張 · {1} × {2}	Joined {0} · {1} × {2}	{0} 枚結合 · {1} × {2}
+操作未完成	Action incomplete	未完了
+PixelGrab    /    圖片比較	PixelGrab    /    Compare images	PixelGrab    /    画像比較
+交換左右	Swap	左右交換
+置中	Center	中央
+左右拖曳比較	Drag to compare	左右にドラッグして比較
+PixelGrab    /    提醒	PixelGrab    /    Notice	PixelGrab    /    お知らせ
+知道了	OK	了解
+錄製範圍	Recording area	録画範囲
+鎖定比例	Lock ratio	比率固定
+套用尺寸	Apply size	サイズ適用
+請輸入桌面範圍內的有效尺寸。	Enter dimensions that fit on the desktop.	画面内に収まるサイズを入力してください。
+重選	Reselect	再選択
+尺寸	Size	寸法
+   方向鍵微調   Enter 確認	   Arrows to adjust · Enter to confirm	   矢印で調整　Enter で確定
+   拖曳控制點微調	   Drag handles to adjust	   ハンドルで調整
+滑過預覽文字 · 點擊放大選取	Hover to preview text · Click to select	ホバーで文字を確認 · クリックで拡大
+點選複製 · 右鍵翻譯	Click to copy · Right-click to translate	クリックでコピー · 右クリックで翻訳
+辨識到 {0} 個區塊	{0} text regions	{0} 件検出
+複製失敗，請再點一次	Copy failed. Click again	コピー失敗。再度クリック
+已複製這段文字	Text copied	文字をコピーしました
+複製並開啟 Google 翻譯（自行貼上）	Copy and open Google Translate (paste manually)	コピーして Google 翻訳を開く（手動で貼り付け）
+已複製，請到翻譯頁貼上	Copied. Paste on the translation page	コピーしました。翻訳ページに貼り付けてください
+已複製，無法開啟瀏覽器	Copied. Browser unavailable	コピー済み。ブラウザーを開けません
+Windows 剪取設定格式無法辨識，已停止變更。	Unknown Windows snipping setting. No changes made.	切り取り設定を判別できないため変更しませんでした。
+讀不到目前使用者的鍵盤設定。	Cannot read your keyboard settings.	キーボード設定を読み取れません。
+無法寫入目前使用者的鍵盤設定。	Cannot write your keyboard settings.	キーボード設定を書き込めません。
+鍵盤設定已變更，請重新確認。	Keyboard settings changed. Check again.	キーボード設定を再確認してください。
+無法確認 Windows 已套用鍵盤設定。	Could not confirm Windows keyboard settings.	設定の反映を確認できません。
+已啟用單鍵接收及 Windows 快捷鍵	Key listener and Windows shortcut active	単独キーと Windows ショートカットが有効です
+單鍵接收無法啟動（{0}），僅使用 Windows 快捷鍵	Key listener failed ({0}). Using Windows shortcut only	単独キーを開始できません（{0}）。Windows ショートカットのみ有効
+無法解除 Print Screen 註冊，請再試一次。	Could not release Print Screen. Try again.	Print Screen の解除に失敗しました。再試行してください。
+Print Screen 還原記錄無法辨識。未變更 Windows 設定。	Invalid recovery record. Windows settings unchanged.	復元記録を読めません。Windows 設定は変更していません。
+已保留你在 Windows 做的變更。需要時請重新啟用 Print Screen。	Your Windows changes were kept. Enable Print Screen again if needed.	Windows での変更を維持しました。必要に応じて再度有効にしてください。
+有尚未處理的還原記錄，請先重新啟動 PixelGrab。	Restart PixelGrab to finish restoring settings.	復元のため PixelGrab を再起動してください。
+正在註冊 Print Screen…	Registering Print Screen…	Print Screen を登録中…
+Windows 或其他程式仍占用 Print Screen。請關閉衝突的快捷鍵後再試。	Print Screen is in use. Disable the conflicting shortcut and try again.	Print Screen は使用中です。競合する設定を解除してください。
+Print Screen 註冊失敗（Windows 錯誤 {0}）。	Print Screen registration failed (Windows error {0}).	Print Screen 登録失敗（Windows エラー {0}）。
+切到其他程式，按 Print Screen 就能開始截圖。	Switch apps and press Print Screen to capture.	別のアプリで Print Screen を押して撮影します。
+ 原有截圖功能仍可使用。	 Original capture still works.	 元の撮影機能は使えます。
+ 還原未完成，請關閉「使用 PixelGrab 截圖」重試。	 Restore incomplete. Turn off PixelGrab capture and retry.	 復元未完了。PixelGrab での撮影をオフにして再試行してください。
+復原未完成，請重試。	Restore incomplete. Try again.	復元未完了。再試行してください。
+已解除註冊，保留在其他地方修改的鍵盤設定。	Released. External keyboard changes kept.	解除しました。他のキーボード設定は維持しました。
+已恢復 Print Screen 原本的功能。	Print Screen restored.	Print Screen を元に戻しました。
+已切換為	Switched to 	切り替え先
+請切到另一個程式，單按 Print Screen。測試時 PixelGrab 不截圖。	Press Print Screen alone in another app. No image will be taken.	別のアプリで Print Screen のみ押してください。テスト中は撮影しません。
+測試已結束，按鍵恢復正常擷取。	Test ended. Capture resumed.	テスト終了。撮影を再開しました。
+只在 PixelGrab 視窗收到按鍵。請再測試，先切到其他程式再按。	Key detected only in PixelGrab. Retry from another app.	別のアプリに切り替えて再度お試しください。
+只收到組合鍵。請放開 Ctrl、Alt、Shift 和 Windows 鍵後再測試。	Release Ctrl, Alt, Shift and Windows, then retry.	Ctrl、Alt、Shift、Windows を離して再試行してください。
+未收到 Print Screen。請再測試鍵盤的 Fn + PrtSc，或檢查鍵盤是否已改鍵。可先用一般截圖快捷鍵。	No signal. Try Fn + PrtSc or check key mapping. Other capture shortcuts still work.	信号なし。Fn + PrtSc またはキー割り当てを確認してください。他の撮影キーは使えます。
+收到組合鍵，已交由原程式處理	Key combination passed to the app	組み合わせキーをアプリに渡しました
+請放開 Ctrl、Alt、Shift 和 Windows 鍵，單按 Print Screen。	Release Ctrl, Alt, Shift and Windows. Press Print Screen alone.	Ctrl、Alt、Shift、Windows を離し、Print Screen だけを押してください。
+單鍵接收	Key listener	単独キー
+Windows 快捷鍵	Windows shortcut	Windows キー設定
+  ·  背景	  · Background	  · バックグラウンド
+  ·  前景	  · Foreground	  · 前面
+測試通過。下次按 Print Screen 就會擷取。	Test passed. Press Print Screen again to capture.	テスト成功。次回から Print Screen で撮影できます。
+已收到按鍵。請切到其他程式再按一次，確認背景也能使用。	Key detected. Try again from another app to test background capture.	検出しました。別のアプリでもう一度押してください。
+已收到 Print Screen，擷取方式為	Print Screen detected. Mode 	Print Screen 検出。撮影方法
+使用 PixelGrab 截圖	Capture with PixelGrab	PixelGrab で撮影
+PixelGrab    /    Print Screen 設定	PixelGrab    /    Print Screen settings	PixelGrab    /    Print Screen 設定
+變更立即生效，不影響 Win + Shift + S。	Applies immediately. Win + Shift + S stays available.	即時反映。Win + Shift + S も使えます。
+單按 Print Screen 時	Print Screen action	撮影方法
+只在 PixelGrab 執行期間生效。關閉上方選項或結束程式，就會恢復原本的功能。	Active while PixelGrab is running. Disable it or quit to restore the original action.	実行中のみ有効。オフにするか終了すると元に戻ります。
+測試快捷鍵	Test shortcut	キーテスト
+視窗會暫時隱藏，請在其他程式按 Print Screen。	The window hides briefly. Press Print Screen in another app.	画面が隠れたら別のアプリで Print Screen を押してください。
+重新啟用	Re-enable	再度有効にする
+開啟 Windows 鍵盤設定	Windows keyboard settings	Windows キーボード設定
+截圖鍵沒反應？  疑難排解	Key not working? Troubleshoot	反応しない場合
+等候背景按鍵  ·  剩餘 {0} 秒	Waiting for key · {0} s left	キー待機中 · 残り {0} 秒
+停止測試	Stop test	テストを停止
+尚未收到按鍵	No signal yet	未検出
+最近訊號　	Last signal　	最後の信号　
+正在處理…	Working…	処理中…
+運作正常	Working	正常
+等待第一次在其他程式使用	Waiting for use in another app	別のアプリでの初回使用待ち
+還原尚未完成	Restore pending	復元待ち
+維持原本的截圖功能	Keep original action	元の撮影機能を維持
+開啟後將使用上方選擇的擷取方式。	Enable to use the selected mode.	オンにすると選択した方法で撮影します。
+ 測試會暫時隱藏視窗，請在其他程式中於 30 秒內單按 Print Screen。	 The window will hide. Press Print Screen alone in another app within 30 seconds.	 画面が隠れたら30秒以内に別のアプリで Print Screen のみ押してください。
+Windows 剪取設定　	Windows snipping　	Windows 切り取り　
+系統預設	System default	既定
+無法讀取鍵盤設定	Cannot read keyboard settings	キー設定を読み取れません
+找不到快門音效。	Shutter sound missing.	シャッター音がありません。
+PixelGrab 仍在右下角待命。點系統匣圖示可再開啟小窗。	PixelGrab is in the system tray. Click its icon to reopen history.	トレイに常駐中です。アイコンをクリックすると履歴が開きます。
+測試輸出	Test output	テスト出力
+已辨識文字	Text detected	文字認識済み
+PixelGrab  首次啟動測試	PixelGrab  First-run test	PixelGrab  初回テスト
+開啟 PixelGrab	Open PixelGrab	PixelGrab を開く
+截圖	Capture	撮影
+錄製 GIF	Record GIF	GIF 録画
+開啟輸出資料夾	Open output folder	保存先を開く
+隱私模式  ✓	Private mode  ✓	プライベート  ✓
+隱私模式	Private mode	プライベート
+更新至 	Update to 	更新先\s
+設定…	Settings…	設定…
+結束首次啟動測試	Exit first-run test	初回テストを終了
+結束 PixelGrab	Quit PixelGrab	PixelGrab を終了
+正在更新，請稍候。	Updating. Please wait.	更新中です。
+請等圖片處理完成。	Wait for image processing.	画像処理中です。
+請先完成擷取，或按 Esc 取消。	Finish capturing or press Esc.	撮影を完了するか Esc を押してください。
+正在處理 Print Screen，請稍後再結束。	Wait for Print Screen to finish before quitting.	Print Screen の処理後に終了してください。
+首次啟動測試  ·  不接管快捷鍵或登入啟動	First-run test · Shortcuts and startup unchanged	初回テスト · キーや起動設定は変更しません
+模擬 Print Screen（不改系統）	Simulate Print Screen	Print Screen を試す（変更なし）
+模擬登入啟動（不改系統）	Simulate launch at login	自動起動を試す（変更なし）
+GIF 快捷鍵衝突，改用 {0} 框選、{1} 原地重錄。	GIF shortcut busy. Use {0} to select or {1} to repeat.	GIF キー競合。{0} で選択、{1} で再録画。
+快捷鍵無法使用，請至設定變更。	Shortcut unavailable. Change it in settings.	設定でキーを変更してください。
+首次啟動測試不會接管鍵盤。請按小窗的「截圖」體驗。	Test mode leaves shortcuts alone. Click Capture in history.	テスト中は履歴の「撮影」を押してください。
+快捷鍵衝突或無效，未套用。	Invalid or busy shortcut. Nothing applied. 	キーが無効または使用中です。未適用。
+PixelGrab  ·  注意	PixelGrab  ·  Attention	PixelGrab  ·  注意
+已取消錄製   ·   復原 GIF（8）	Canceled · Recover GIF (8)	中止 · GIF 復元（8）
+已復原 GIF	GIF recovered	GIF 復元済み
+已取消錄製   ·   復原 GIF（{0}）	Canceled · Recover GIF ({0})	中止 · GIF 復元（{0}）
+依程式	By app	アプリ別
+下一步	Next	次へ
+確認截圖	Capture now	撮影を確定
+進入編輯	Open editor	編集を開始
+已取色	Color picked	色を取得
+找不到文字	No text found	文字なし
+請放大範圍後再試	Try a larger area	範囲を広げてください
+重新框選	Select again	再選択
+GIF 已存檔，無法記住範圍。	GIF saved. Area not saved.	GIF 保存済み。範囲の記録に失敗。
+容量已滿，已存 GIF	Limit reached · GIF saved	上限到達 · GIF 保存済み
+已儲存 GIF	GIF saved	GIF 保存済み
+擷取未完成	Capture incomplete	撮影未完了
+重新擷取	Try again	再撮影
+設定	Settings	設定
+失敗，	 failed, 	失敗、
+快門音效無法播放，	Sound unavailable, 	音声再生失敗、
+部分輸出未完成	Some actions failed	一部失敗
+Print Screen 尚未完全還原，請重新啟動 PixelGrab 並開啟 Print Screen 設定。	Restart PixelGrab and open Print Screen settings to finish restoring.	復元のため再起動し Print Screen 設定を開いてください。
+第一格已超出容量，請降低寬度或提高上限。	First frame exceeds the limit. Reduce width or raise the limit.	最初のコマが上限を超えます。幅を縮めるか上限を上げてください。
+請選取更大的錄製範圍。	Select a larger recording area.	録画範囲を広げてください。
+停止儲存	Stop & save	停止・保存
+Ⅱ  已暫停	Ⅱ Paused	Ⅱ 一時停止
+{0} 秒後錄製   {1} × {2}	Recording in {0} s   {1} × {2}	録画まで {0} 秒   {1} × {2}
+容量將滿	Near limit	上限間近
+PixelGrab   /   GIF 錄製	PixelGrab   /   GIF recording	PixelGrab   /   GIF 録画
+錄製範圍    {0} × {1} px	Area    {0} × {1} px	録画範囲    {0} × {1} px
+回到設定後按「套用設定」生效	Click Apply in Settings to save	設定に戻り「適用」を押してください
+每秒畫格數   1–30	Frames per second   1–30	毎秒コマ数   1～30
+輸出寬度上限   0 原尺寸	Max width   0 for original	最大幅   0 で原寸
+精準錄製倒數   0–10 秒	Precision timer   0–10 s	精密録画の秒読み   0～10 秒
+自動停止秒數   0 手動，最多 1 小時	Stop after (s)   0 manual, max 1 h	自動停止（秒）   0 手動、最長1時間
+檔案上限 MB   0 不限，接近時停止	Max MB   0 off, stops near limit	上限 MB   0 無制限、上限直前で停止
+播放次數   0 無限循環	Plays   0 for infinite	再生回数   0 無限
+精簡色盤（128 色）	Reduced palette (128 colors)	減色（128 色）
+錄入系統游標	Record cursor	カーソルを録画
+記住區域內的游標位置與點擊，供剪輯加效果	Track cursor and clicks in the area for effects	効果用に範囲内のカーソルとクリックを記録
+快速錄製與原地重錄會直接開始，只有精準錄製使用倒數。	Only precision mode counts down. Quick and repeat start immediately.	通常と再録画は即時開始。精密録画のみ秒読みします。
+進階設定  ·  尺寸、倒數、循環與上限	Advanced · Size, timer, loops and limits	詳細 · サイズ、秒読み、ループ、上限
+最寬 	Max 	最大幅\s
+{0} FPS　·　{1}　·　{2} 色　·　精準倒數 {3} 秒	{0} FPS · {1} · {2} colors · Timer {3} s	{0} FPS · {1} · {2} 色 · 秒読み {3} 秒
+標準	Standard	標準
+流暢	Smooth	滑らか
+請輸入 {0} 到 {1} 之間的整數。	Enter a whole number from {0} to {1}.	{0}～{1} の整数を入力してください。
+開始錄製	Record	録画開始
+確定	OK	決定
+全部	All	すべて
+已選取通知中的圖片	Notification image selected	通知の画像を選択
+這張圖已從歷史移除。	Image removed from history.	履歴から削除済みです。
+最新擷取	Latest capture	最新の撮影
+已加入收藏	Added to favorites	お気に入りに追加
+尚未選取顏色	No color selected	色が未選択です
+已複製 {0}	Copied {0}	{0} をコピー
+沒有辨識到文字，請擴大範圍或確認語言套件。	No text found. Try a larger area or check OCR languages.	範囲を広げるか認識言語を確認してください。
+已複製辨識結果	Text copied	文字をコピー
+上一頁	Previous	前のページ
+下一頁	Next page	次のページ
+複製收藏色票 CSS	Copy favorites as CSS	お気に入りの色を CSS でコピー
+已複製 CSS	CSS copied	CSS をコピー
+已開啟動圖	GIF opened	GIF を開きました
+已匯出 GIF	GIF exported	GIF 出力済み
+找不到 GIF，檔案可能已移動。	GIF missing. It may have moved.	GIF が見つかりません。移動した可能性があります。
+壓縮多餘空格	Collapse spaces	空白を詰める
+合併斷行	Join lines	行を結合
+移除空白行	Remove blank lines	空行を削除
+全形轉半形	Convert to half-width	半角に変換
+還原辨識結果	Restore original text	認識結果に戻す
+已整理文字	Text cleaned	文字を整理
+收藏會將文字和來源預覽保存在本機，是否繼續？	Save text and its preview locally?	文字と元画像のプレビューを端末に保存しますか？
+收藏文字	Favorite text	文字をお気に入りに追加
+已取消收藏	Favorite removed	お気に入り解除
+文字檔|*.txt	Text file|*.txt	テキスト|*.txt
+PixelGrab-文字.txt	PixelGrab-text.txt	PixelGrab-文字.txt
+已另存檔案	File saved	保存しました
+展開 {0} 個版本（圖片分類）	Show {0} versions in Images	画像で {0} 件の版を表示
+圖片 · 已展開版本	Images · Versions shown	画像 · 各版を表示中
+放大檢視	Enlarge	拡大表示
+  ·  拖出分享，雙擊編輯	  · Drag to share, double-click to edit	  · ドラッグで共有、ダブルクリックで編集
+  ·  單擊選取	  · Click to select	  · クリックで選択
+整理文字	Clean up	整理
+調整顏色	Adjust	色を調整
+另存新檔	Save as…	名前を付けて保存
+重新指定 GIF…	Locate GIF…	GIF を再指定…
+複製第一格	Copy first frame	最初のコマをコピー
+取消收藏	Unfavorite	お気に入り解除
+從歷史移除	Remove from history	履歴から削除
+找不到 GIF，重新指定…	GIF missing. Locate…	GIF がありません。再指定…
+無法讀取，請確認來源檔案。	Cannot read source file.	元ファイルを確認してください。
+開啟暫存圖片	Open cached image	一時画像を開く
+開啟檔案	Open file	ファイルを開く
+開啟暫存位置	Open cache folder	一時フォルダーを開く
+開啟檔案位置	Show in folder	保存場所を開く
+儲存一組色票…	Save palette…	配色を保存…
+加入收藏	Add to favorites	お気に入りに追加
+PixelGrab   /   收藏一組色票	PixelGrab   /   Save palette	PixelGrab   /   配色を保存
+我的配色	My palette	マイカラー
+請輸入名稱並勾選色票。	Enter a name and select colors.	名前を入力し色を選択してください。
+已收藏 	Favorited 	登録済み\s
+預設複製格式	Default copy format	コピー形式
+已選色	Color selected	色を選択
+已複製 	Copied 	コピー済み\s
+按一下複製	Click to copy	クリックでコピー
+預設複製 	Copy as 	コピー形式\s
+{0} 字   ·   {1} 行	{0} chars · {1} lines	{0} 文字 · {1} 行
+來源預覽	Source	元画像
+PixelGrab    /    放大檢視	PixelGrab    /    Large view	PixelGrab    /    拡大表示
+拖曳快速導覽	Drag to navigate	ドラッグで移動
+完整	Fit	全体
+適寬	Fit width	幅に合わせる
+暫停	Pause	一時停止
+捨棄錄製  Esc	Discard recording  Esc	録画を破棄  Esc
+停止	Stop	停止
+停止並儲存 GIF，再按錄製快捷鍵也可以停止	Stop and save GIF, or press the recording shortcut again	停止して GIF を保存。録画キーの再入力でも停止
+繼續	Resume	再開
+無法排除控制列，請縮小錄製範圍。	Reduce the area to exclude controls.	操作バーが映るため録画範囲を狭めてください。
+請選擇至少 64 × 80 像素的捲動內容區。	Select a scrolling area of at least 64 × 80 px.	64 × 80 px 以上の範囲を選んでください。
+頁面尺寸變更	Page resized	ページサイズ変更
+長圖已達上限，請完成並另開一張。	Length limit reached. Finish and start another capture.	上限です。完了して新たに撮影してください。
+慢慢向下捲動，保留重疊區	Scroll down slowly with overlap	重ねながらゆっくり下へ
+已達長度上限，請按完成	Limit reached · Click Done	上限です。完了を押してください
+無重疊，請往回捲一點	Scroll back slightly to overlap	少し戻して重ねてください
+已接合 {0} 段  ·  {1} px	Joined {0} sections · {1} px	{0} 区間を結合 · {1} px
+沒有可接合的畫面。請排除固定頁首、捲動條，每次往下捲少於半頁並稍作停留。	No overlap found. Exclude fixed headers and scrollbars. Scroll less than half a page and pause.	固定ヘッダーとスクロールバーを除き、半ページ未満ずつ止めながら進めてください。
+已有標註，再按一次 Esc 或右鍵才會捨棄	Press Esc or right-click again to discard annotations	再度 Esc または右クリックで注釈を破棄
+PixelGrab    /    設定	PixelGrab    /    Settings	PixelGrab    /    設定
+套用設定	Apply	適用
+一般	General	一般
+跟隨 Windows	Match Windows	Windows に合わせる
+繁體中文	繁體中文	繁體中文
+日本語	日本語	日本語
+語言 / Language	Language	言語 / Language
+截圖音效	Shutter sound	撮影音
+套用到所有截圖方式。可在「擷取」分別設定。	Applies to all modes. Adjust each under Capture.	すべての撮影方法に適用。「撮影」で個別設定できます。
+試聽	Play	試聴
+截圖音效（部分開啟）	Sound (some modes)	撮影音（一部のみ）
+Print Screen 設定	Print Screen settings	Print Screen 設定
+全域快捷鍵	Global shortcuts	共通ショートカット
+點欄位後按組合鍵，Backspace 清除。再按錄製鍵即可停止。	Click a field and press keys. Backspace clears. Press record again to stop.	欄を選んでキーを入力。Backspace で解除。録画キーの再入力で停止。
+輸入 Ctrl、Shift 或 Alt 加按鍵	Include Ctrl, Shift or Alt	Ctrl、Shift、Alt のいずれかと組み合わせる
+請點右上角的「Print Screen 設定」。	Open Print Screen settings above.	上の Print Screen 設定を開いてください。
+請使用 Ctrl、Shift 或 Alt 組合鍵，保留 F12。	Use Ctrl, Shift or Alt. F12 is reserved.	Ctrl、Shift、Alt を使用。F12 は予約済みです。
+更多快捷鍵	More shortcuts	その他のキー
+使用說明	Help	使い方
+找不到使用說明，請完整解壓縮 PixelGrab。	Help missing. Extract all PixelGrab files.	説明がありません。全ファイルを展開してください。
+授權文件	Licenses	ライセンス
+自動檢查，有新版時提醒	Check and notify	確認して通知
+閒置時自動更新	Update when idle	待機中に自動更新
+只手動檢查	Manual only	手動のみ
+軟體更新	Updates	更新
+檢查更新	Check now	更新を確認
+更新日誌	Release notes	更新履歴
+關於 PixelGrab 	About PixelGrab 	PixelGrab について\s
+恢復預設快捷鍵	Reset shortcuts	キーをリセット
+擷取	Capture	撮影
+截圖後	After capture	撮影後
+擷取方式	Mode	撮影方法
+直接貼圖	Paste	貼付
+先編輯	Edit first	先に編集
+自動存檔	Auto-save	自動保存
+遮蔽資料	Redact	隠す
+自訂	Custom	カスタム
+浮動通知	Notification	通知
+顯示歷史小窗	Show history	履歴を表示
+歷史小窗並取得焦點	Focus history	履歴を前面に
+不顯示	None	表示なし
+完成後顯示	Show after	完了時
+小窗取得焦點時輕震一下	Shake history on focus	履歴が前面に来たら軽く揺らす
+跟隨矩形截圖	Match region capture	範囲撮影に合わせる
+GIF、取色、文字	GIF, color, text	GIF・色・文字
+通知秒數	Seconds	通知秒数
+自動（避開選區）	Auto (avoid selection)	自動（範囲外）
+右下	Bottom right	右下
+左下	Bottom left	左下
+右上	Top right	右上
+左上	Top left	左上
+通知位置	Position	通知位置
+隱私模式（隱藏通知預覽、文字和檔名）	Private mode (hide previews, text and file names)	プライベート（プレビュー、文字、ファイル名を隠す）
+滑鼠移入通知時暫停倒數（按鈕一律暫停）	Pause on hover (always paused over buttons)	通知上で秒読み停止（ボタン上では常に停止）
+合併連續截圖通知	Group consecutive notifications	連続通知をまとめる
+擷取時隱藏桌面釘圖	Hide pins while capturing	撮影中は固定画像を隠す
+更多通知與隱私設定	More notification and privacy settings	通知とプライバシーの詳細
+自動開啟編輯器時不重複顯示通知	Skip notification when opening editor	編集画面を自動で開く場合は通知しない
+截完即可貼上，最近 10 張保留在歷史小窗。	Paste immediately. History keeps the last 10 images.	すぐに貼り付け可能。最新10枚を履歴に保持します。
+先開啟編輯器。按「完成標註」後才複製並加入最近 10 張。	Edit first. Finish copies and keeps the image in history.	編集後「完了する」でコピーし履歴に追加します。
+複製、加入最近 10 張，並依下方設定自動存檔。	Copy, keep in history and save a file below.	コピー、履歴への追加、自動保存を行います。
+先開啟實色遮蔽。確認遮好後按「完成標註」，才會複製並加入最近 10 張。	Mask sensitive details. Select Finish to copy and keep in history.	単色で隠してから「完了する」でコピーし履歴に追加します。
+依照下方選項處理這種截圖。	Use the options below for this mode.	この撮影方法に以下を適用します。
+這種截圖播放音效	Play sound for this mode	この撮影方法で音を鳴らす
+播放一次快門聲，不更改設定	Preview sound without saving	変更せずに試聴
+複製圖片到剪貼簿	Copy to clipboard	クリップボードにコピー
+保留在本機最近 10 張	Keep last 10 images locally	端末に最新10枚を保持
+自動另存一份到輸出資料夾	Save a copy in the output folder	保存先に自動保存
+開啟編輯器（輸出後，優先取得焦點）	Open and focus editor after output	出力後に編集を前面で開く
+預選實色遮蔽	Start with solid mask	目隠しを初期選択
+先編輯，確認後才輸出	Edit before output	編集確定後に出力
+儲存位置	Save location	保存先
+瀏覽	Browse	参照
+開啟欄位中的資料夾，若尚未建立會先建立	Open the folder, creating it if needed	フォルダーを開く（なければ作成）
+資料夾	Folder	フォルダー
+GIF 錄製設定	GIF recording	GIF 録画設定
+最寬 {0} px	Max {0} px	最大 {0} px
+GIF 錄製設定    {0} FPS  ·  {1}	GIF recording    {0} FPS · {1}	GIF 録画設定    {0} FPS · {1}
+檔名與圖片格式	File name and format	ファイル名と形式
+依日期	By date	日付別
+分類	Group by	分類
+檔名範本	Name pattern	命名規則
+可用 {yyyyMMdd}、{HHmmss}、{fff}、{index}、{app}、{mode}	Use {yyyyMMdd}, {HHmmss}, {fff}, {index}, {app}, {mode}	使用可 {yyyyMMdd}、{HHmmss}、{fff}、{index}、{app}、{mode}
+JPEG 品質	JPEG quality	JPEG 品質
+圖片格式	Format	形式
+開啟資料夾	Open folder	フォルダーを開く
+範例子資料夾尚未建立時，開啟輸出資料夾	Open output folder if sample folder is missing	例のフォルダーがなければ保存先を開く
+恢復預設輸出	Reset output	出力をリセット
+進階擷取	Advanced capture	撮影の詳細
+精準框選（放開後可微調或標註）	Precise selection (adjust or annotate after release)	精密選択（離してから調整・書き込み）
+快速框選也顯示放大鏡	Show magnifier for quick capture	通常撮影にも拡大鏡を表示
+包含滑鼠游標	Include cursor	カーソルを含める
+延遲秒數	Delay (s)	遅延（秒）
+關閉編輯器時自動複製修改結果	Copy changes when closing the editor	編集を閉じる時に変更をコピー
+合併連續相同的截圖	Merge consecutive identical captures	連続した同じ画像をまとめる
+離開後仍保留 OCR 文字和來源預覽（本機）	Keep OCR text and previews locally after exit	終了後も認識結果と元画像のプレビューを保持
+恢復這種截圖的預設流程	Reset this mode	この撮影方法をリセット
+恢復擷取預設值	Reset capture	撮影設定をリセット
+保留文字保存偏好和各種截圖流程	Keep text retention and mode settings	文字の保存と各撮影方法の設定を維持
+外觀	Appearance	外観
+小窗自動避開截圖區域（置頂時停用）	Move history away from captures unless always on top	最前面でない時は撮影範囲を避ける
+小窗保持最上層	Keep history on top	履歴を最前面に表示
+不透明度	Opacity	不透明度
+十宮格每列縮圖	Tiles per row	1 行の枚数
+恢復小窗預設值	Reset history view	履歴表示をリセット
+保留視窗位置和大小	Keep window size and position	サイズと位置を維持
+開機自動啟動	Startup	自動起動
+改用目前版本	Use this version	この版を使用
+登入 Windows 後自動啟動 PixelGrab	Start PixelGrab at Windows sign-in	サインイン時に PixelGrab を起動
+在檔案總管顯示啟動捷徑指向的版本	Show startup target in Explorer	起動先をエクスプローラーで表示
+啟動捷徑指向其他版本或位置。\n	Startup points to another version or folder.\n	別の版または場所が起動先です。\n
+僅限目前帳戶。登入後在系統匣待命，不會彈出歷史小窗。	Only for this account. Starts quietly in the system tray.	このアカウントのみ。履歴を開かずトレイで起動します。
+請輸入有效路徑	Enter a valid path	有効なパスを入力
+請填寫輸出資料夾和檔名	Enter a folder and file name	保存先とファイル名を入力
+每個流程需保留至少一種圖片輸出	Choose at least one output per mode	各撮影方法で出力を1つ以上選択
+復原 {0}s	Undo {0}s	戻す {0}秒
+請用右鍵取消收藏	Right-click to unfavorite	右クリックで解除
+已移除紀錄	Removed	削除済み
+剪貼簿忙碌，請再按複製	Clipboard busy. Copy again	使用中。再コピーしてください
+重新指定 GIF	Locate GIF	GIF を再指定
+已重新連結	Relinked	再接続しました
+支援 PNG、JPG、BMP 或 GIF	Use PNG, JPG, BMP or GIF	PNG、JPG、BMP、GIF に対応
+剪貼簿裡沒有圖片	No image on clipboard	画像がありません
+請用下方按鈕操作多張圖片	Use the buttons below for multiple images	複数選択は下のボタンを使用
+已收藏色票	Palette saved	色を登録しました
+桌面釘圖（{0}）	Pins ({0})	固定画像（{0}）
+解除全部滑鼠穿透	Disable click-through on all pins	全てのクリック透過を解除
+關閉全部釘圖	Close all pins	固定画像を全て閉じる
+拖曳調整大小 · 雙擊還原	Drag to resize · Double-click to reset	ドラッグで拡縮 · ダブルクリックで元に戻す
+PixelGrab 釘圖	PixelGrab pin	PixelGrab 固定画像
+回到原尺寸  {0} × {1}	Original size  {0} × {1}	原寸  {0} × {1}
+回到小圖	Small view	縮小表示
+不透明度 {0}%	Opacity {0}%	不透明度 {0}%
+滑鼠穿透（從系統匣解除）	Click through (disable in tray)	クリック透過（トレイで解除）
+關閉釘圖   Esc	Unpin   Esc	固定を解除   Esc
+拖曳靠邊吸附 · Ctrl＋滾輪調整透明度 · 雙擊原尺寸	Drag to snap · Ctrl + wheel for opacity · Double-click for actual size	端に吸着 · Ctrl＋ホイールで不透明度 · ダブルクリックで原寸
+ · 按住 Ctrl＋Shift＋H 暫藏全部	 · Hold Ctrl + Shift + H to hide all	 · Ctrl＋Shift＋H を押している間すべて隠す
+大圖	Preview	表示
+十宮格	Grid	一覧
+切換到大圖預覽	Switch to preview	プレビューに切り替え
+切換到十宮格	Switch to grid	一覧に切り替え
+切換分類、收藏和頁面	Categories, favorites and pages	分類、お気に入り、ページ
+復原移除	Undo removal	削除を取り消す
+比較	Compare	比較
+左右拖曳比較兩張圖片	Drag to compare two images	左右にドラッグして比較
+開始截圖    	Capture    	撮影\s\s\s\s
+這裡還沒有內容　·　切換分類	Empty · Try another category	空です · 分類を変更
+準備好截圖了！	Ready to capture!	撮影できます！
+開始第一張截圖  	Take a screenshot  	最初の撮影\s\s
+已收藏	Favorited	登録済み
+已複製單張	Image copied	画像をコピー
+完成勾	Check mark	完了マーク
+複製 GIF	Copy GIF	GIF コピー
+另存 GIF	Save GIF	GIF 保存
+複製色碼	Copy hex	色コピー
+收藏色票	Favorite	色を登録
+複製文字	Copy text	文字コピー
+另存文字	Save text	文字保存
+直向拼接	Stack	縦に結合
+橫向拼接	Join across	横に結合
+批次另存	Save all	一括保存
+直拼	Stack	縦結合
+橫拼	Side by side	横結合
+最新一筆	Latest	最新
+第 {0} 筆	Item {0}	{0} 件目
+預覽中	Preview	表示中
+預覽中 · 第 {0} 張	Preview · {0}	表示中 · {0} 枚目
+已複製、保留	Copied	コピー済み
+已複製、保留、存檔	Copied and saved	コピーと保存済み
+已保留、存檔	Saved	保存済み
+已保留	Kept	保持済み
+已	Done	済み
+查看最新 +{0}	Latest +{0}	最新 +{0}
+查看最新擷取	Show latest	最新を表示
+切換像素小舖配色	Change Pixel Shop colors	配色を変更
+外觀與配色	Appearance and colors	外観と配色
+隱藏至系統匣	Hide to tray	トレイに隠す
+更多擷取方式	More capture modes	他の撮影方法
+第 {0} 張截圖，按 Enter 編輯	Shot {0}, Enter to edit	画像 {0}、Enter で編集
+多選圖片    Ctrl＋點擊	Ctrl-click to select multiple	Ctrl＋クリックで複数選択
+{0} 版	{0} versions	{0} 版
+{0} 色	{0} colors	{0} 色
+複製這一筆	Copy item	この項目をコピー
+葡萄牛奶	Grape milk	ぶどうミルク
+草莓奶霜	Berry cream	いちごクリーム
+抹茶布丁	Matcha pudding	抹茶プリン
+海鹽蘇打	Sea salt soda	塩ソーダ
+深海冰藍	Deep blue	深海ブルー
+霓虹莓果	Neon berry	ネオンベリー
+黑糖琥珀	Amber	黒糖アンバー
+掌機綠	Retro green	レトログリーン
+矩形截圖	Region	範囲撮影
+視窗截圖	Window capture	ウィンドウ撮影
+所在螢幕	Current screen	現在の画面
+所有螢幕	All screens	全画面
+自由選取	Freehand	自由選択
+直接標註	Annotate now	直接書き込み
+捲動長截圖	Scrolling capture	スクロール撮影
+螢幕取色	Color picker	色を取得
+顯示或隱藏歷史	Toggle history	履歴の表示切替
+原地重錄 GIF	Repeat GIF	GIF 再録画
+精準錄製 GIF	Precise GIF	GIF 精密録画
+請選擇完整的輸出資料夾路徑	Choose an absolute output path	保存先を絶対パスで指定してください
+同名檔案過多，請調整檔名範本。	Too many duplicate names. Change the pattern.	同名ファイルが多すぎます。命名規則を変更してください。
+請選擇完整的資料夾或檔案路徑。	Choose an absolute path.	絶対パスを指定してください。
+這是檔案，請選擇資料夾。	Choose a folder instead of a file.	フォルダーを選んでください。
+找不到檔案，可能已移動或移除。	File missing or moved.	ファイルが見つかりません。
+此格式請使用「開啟檔案位置」查看。	Use Show in folder for this format.	この形式は保存場所を開いてください。
+\n右鍵開啟檔案位置	\nRight-click to show in folder	\n右クリックで保存場所を表示
+PNG 圖片|*.png|JPEG 圖片|*.jpg|BMP 圖片|*.bmp	PNG image|*.png|JPEG image|*.jpg|BMP image|*.bmp	PNG 画像|*.png|JPEG 画像|*.jpg|BMP 画像|*.bmp
+沒有辨識到文字，請擴大範圍或檢查語言套件。	No text found. Enlarge the area or check OCR languages.	文字なし。範囲を広げるか認識言語を確認してください。
+PixelGrab    /    文字辨識	PixelGrab    /    Text recognition	PixelGrab    /    文字認識
+測試模式 · 按 × 結束，測試輸出將清除	Test · × exits and clears test files	テスト · × で終了しデータを削除
+已保留編輯版本	Edited version kept	編集版を保持
+等待擷取	Ready	待機中
+設定已更新	Settings updated	設定を更新
+全螢幕截圖	Full screen	画面全体
+長截圖	Scroll	長い画像
+進階工具	More tools	詳細ツール
+開啟 GIF 剪輯…	Open GIF editor…	GIF 編集を開く…
+截圖鍵沒反應？	Shortcut help	撮影キーのヘルプ
+已移除一張	Removed one	1 枚削除
+此分類已滿，無法復原	Category full. Cannot undo	満杯のため復元できません
+已復原	Restored	復元しました
+歷史已滿，可另存圖片	History full. Save a copy	履歴が満杯です。別名保存できます
+已複製圖片	Image copied	画像をコピー
+已釘在桌面 · 右鍵調整	Pinned · Right-click for options	固定済み · 右クリックで設定
+  ·  單擊選取，雙擊編輯，拖出傳送檔案，右鍵更多	  · Click to select, double-click to edit, drag to share, right-click for more	  · クリックで選択、ダブルクリックで編集、ドラッグで共有、右クリックで詳細
+無法讀取	Cannot read	読込失敗
+複製圖片	Copy image	画像をコピー
+拖曳框選局部 · 雙擊編輯 · Ctrl＋拖曳分享	Drag to select · Double-click to edit · Ctrl-drag to share	ドラッグで選択 · ダブルクリックで編集 · Ctrl＋ドラッグで共有
+ · Ctrl＋點擊多選	 · Ctrl-click to select multiple	 · Ctrl＋クリックで複数選択
+已切換檢視	View changed	表示を変更
+測試模式	Test mode	テスト
+結束測試並清除測試資料	Exit test and clear test data	終了してテストデータを削除
+更新簽章不符，已停止更新。	Invalid update signature. Update stopped.	署名が一致しないため更新を中止しました。
+版本資料格式錯誤。	Invalid version data.	バージョン情報が無効です。
+請使用安全連線。	Use a secure connection.	安全な接続を使用してください。
+更新檔不完整，已停止更新。	Incomplete download. Update stopped.	ファイルが不完全なため更新を中止しました。
+未知的更新目錄。	Unknown update folder.	不明な更新フォルダーです。
+更新包內容不符。	Unexpected package contents.	更新内容が一致しません。
+缺少必要檔案。	Required files missing.	必要なファイルがありません。
+無法啟動 PixelGrab。	Cannot start PixelGrab.	PixelGrab を起動できません。
+執行檔版本不符。	Executable version mismatch.	実行ファイルの版が一致しません。
+新版啟動檢查失敗。	Startup check failed.	新版の起動確認に失敗しました。
+版本已是最新。	Already up to date.	最新版です。
+更新目錄包含連結。	Update folder contains links.	更新フォルダーにリンクがあります。
+還原失敗 	Restore failed 	復元失敗\s
+還原未完成，備份保留於 	Restore incomplete. Backup at 	復元未完了。バックアップ先\s
+更新程序未就緒，請檢查資料夾寫入權限或下載完整 ZIP。	Updater unavailable. Check folder permissions or download the full ZIP.	更新できません。書き込み権限を確認するか ZIP をダウンロードしてください。
+新版未能保持執行。	New version closed unexpectedly.	新版が予期せず終了しました。
+已更新至 	Updated to 	更新済み\s
+更新失敗 	Update failed 	更新失敗\s
+更新未完成，請檢查原版本。	Update incomplete. Check the original version.	更新未完了。元の版を確認してください。
+目前已是最新版本 	Up to date 	最新版です\s
+發現新版 	New version 	新版\s
+可更新至 {0}，請從系統匣右鍵選單查看。	{0} available. Right-click the tray icon for details.	{0} に更新できます。トレイを右クリックしてください。
+將一併套用目前設定。	Current settings will also apply. 	現在の設定も適用します。
+PixelGrab {0} → {1}   ·   {2} KiB\n\n{3}\n\n{4}現在更新並重新啟動嗎？	PixelGrab {0} → {1}   ·   {2} KiB\n\n{3}\n\n{4}Update and restart now?	PixelGrab {0} → {1}   ·   {2} KiB\n\n{3}\n\n{4}更新して再起動しますか？
+PixelGrab 更新	PixelGrab update	PixelGrab 更新
+請先完成擷取或編輯，關閉釘圖和其他視窗後再更新。	Finish capture or editing and close pins and other windows first.	撮影や編集を終え、固定画像と他の画面を閉じてください。
+正在下載並驗證 PixelGrab 	Downloading and checking PixelGrab 	ダウンロードと確認中 PixelGrab\s
+仍有工作進行中。完成後可從系統匣重新更新。	Busy. Retry from the tray when finished.	作業後にトレイから再試行してください。
+更新未完成 	Update incomplete 	更新未完了\s
+更新未完成，現有版本可繼續使用。\n	Update incomplete. You can keep using this version.\n	更新未完了。今の版を引き続き使用できます。\n
+\n\n開啟 GitHub 下載頁？	\n\nOpen downloads on GitHub?	\n\nGitHub のダウンロードページを開きますか？
+用 Print Screen 框選截圖	Select an area with Print Screen	Print Screen で範囲撮影
+登入 Windows 後在背景待命	Start in the tray at sign-in	サインイン時に常駐
+自動複製到剪貼簿	Copy to clipboard	自動コピー
+在本機保留最近 10 張截圖	Keep the last 10 screenshots locally	端末に最新10枚を保持
+播放快門聲	Play shutter sound	撮影音を鳴らす
+截圖後開啟歷史小窗並取得焦點	Open and focus history after capture	撮影後に履歴を前面で開く
+PixelGrab    /    第一次使用	PixelGrab    /    First run	PixelGrab    /    初期設定
+歡迎使用 PixelGrab	Welcome to PixelGrab	PixelGrab へようこそ
+選好習慣，之後也能從設定修改。	You can change these later in Settings.	後から設定で変更できます。
+推薦設定	Recommended	おすすめ
+截圖完成後	After capture	撮影後
+測試時按小窗「截圖」。關閉後會清除測試資料及預設測試輸出。	Click Capture in history. Exiting clears test data and default test files.	履歴の「撮影」を押してください。終了時にテストデータと既定の出力を消去します。
+預設只顯示短暫通知。先試用可按 Ctrl + Shift + A 截圖，不變更登入啟動或 Print Screen。	A brief notification appears by default. Try Ctrl + Shift + A without changing startup or Print Screen.	既定は短い通知のみ。お試しでは自動起動や Print Screen を変更せず Ctrl + Shift + A で撮影できます。
+先試用看看	Try first	試してみる
+套用所選設定	Apply settings	設定を適用
+請至少選擇複製或保留圖片，避免截圖遺失。	Choose copy or history to keep your screenshots.	コピーまたは履歴を選択してください。
+{0}，{1}失敗	{0} · {1} failed	{0}・{1}失敗

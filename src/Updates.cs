@@ -52,11 +52,11 @@ internal static class Updates
     internal static ReleaseInfo Authenticate(byte[] data,byte[] signature,RSA key)
     {
         if(data.Length>65536 || !key.VerifyData(data,signature,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1))
-            throw new InvalidDataException("更新簽章不符，已停止更新。");
+            throw new InvalidDataException(L.T("更新簽章不符，已停止更新。"));
         var release=JsonSerializer.Deserialize<ReleaseInfo>(data);
         if(release==null || !Version.TryParse(release.version,out var v) || v.Revision!=-1 || v.Build<0 ||
             v.ToString(3)!=release.version || release.size is <=0 or >MaxZip || release.sha256?.Length!=64 || release.notes==null)
-            throw new InvalidDataException("版本資料格式錯誤。");
+            throw new InvalidDataException(L.T("版本資料格式錯誤。"));
         return release with {SignedData=data,Signature=signature};
     }
     internal static ReleaseInfo ReadSigned(byte[] data,byte[] signature)
@@ -72,7 +72,7 @@ internal static class Updates
         client.DefaultRequestHeaders.UserAgent.ParseAdd("PixelGrab/"+Current);
         using var response=await client.GetAsync(Releases+path).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
-        if(response.RequestMessage?.RequestUri?.Scheme!="https")throw new IOException("請使用安全連線。");
+        if(response.RequestMessage?.RequestUri?.Scheme!="https")throw new IOException(L.T("請使用安全連線。"));
         return await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
     }
     internal static async Task<ReleaseInfo> Latest()
@@ -85,7 +85,7 @@ internal static class Updates
     {
         using var hash=SHA256.Create();
         if(zip.Length!=release.size || !string.Equals(BitConverter.ToString(hash.ComputeHash(zip)).Replace("-",""),release.sha256,StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("更新檔不完整，已停止更新。");
+            throw new InvalidDataException(L.T("更新檔不完整，已停止更新。"));
     }
     internal static string[] Unpack(byte[] data,ReleaseInfo release,string dest)
     {
@@ -97,30 +97,30 @@ internal static class Updates
         foreach(var item in archive.Entries)
         {
             string name=item.FullName.Replace('\\','/');
-            if(!name.StartsWith(prefix,StringComparison.Ordinal))throw new InvalidDataException("未知的更新目錄。");
+            if(!name.StartsWith(prefix,StringComparison.Ordinal))throw new InvalidDataException(L.T("未知的更新目錄。"));
             string rel=name.Substring(prefix.Length);
             if(!System.Text.RegularExpressions.Regex.IsMatch(rel,@"\A(?:PixelGrab\.exe(?:\.config)?|Resources/(?:Runtime/[\w.-]+\.dll|Licenses/[\w.-]+\.txt|Documentation/README\.md))\z")
-                || !files.Add(rel) || (total+=item.Length)>128L*1024*1024)throw new InvalidDataException("更新包內容不符。");
+                || !files.Add(rel) || (total+=item.Length)>128L*1024*1024)throw new InvalidDataException(L.T("更新包內容不符。"));
             string file=Path.Combine(dest,rel);
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             item.ExtractToFile(file);
         }
         if(!files.Contains("PixelGrab.exe") || !files.Contains("PixelGrab.exe.config") ||
-            !files.Contains("Resources/Runtime/System.Text.Json.dll"))throw new InvalidDataException("缺少必要檔案。");
+            !files.Contains("Resources/Runtime/System.Text.Json.dll"))throw new InvalidDataException(L.T("缺少必要檔案。"));
         return files.OrderBy(f=>f=="PixelGrab.exe").ToArray();
     }
     static Process Launch(string exe,string args)=>Process.Start(new ProcessStartInfo(exe,args){
-        UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(exe)!})??throw new IOException("無法啟動 PixelGrab。");
+        UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(exe)!})??throw new IOException(L.T("無法啟動 PixelGrab。"));
     internal static void Validate(string folder,Version expected)
     {
         string exe=Path.Combine(folder,"PixelGrab.exe");
-        if(System.Reflection.AssemblyName.GetAssemblyName(exe).Version.ToString(3)!=expected.ToString(3))throw new IOException("執行檔版本不符。");
+        if(System.Reflection.AssemblyName.GetAssemblyName(exe).Version.ToString(3)!=expected.ToString(3))throw new IOException(L.T("執行檔版本不符。"));
         using var check=Launch(exe,"--verify --verify-layout");
-        if(!check.WaitForExit(20000) || check.ExitCode!=0)throw new IOException("新版啟動檢查失敗。");
+        if(!check.WaitForExit(20000) || check.ExitCode!=0)throw new IOException(L.T("新版啟動檢查失敗。"));
     }
     internal static async Task<string> Prepare(ReleaseInfo release)
     {
-        if(release.Number<=Current)throw new IOException("版本已是最新。");
+        if(release.Number<=Current)throw new IOException(L.T("版本已是最新。"));
         return await Stage(release,Path.Combine(root,Guid.NewGuid().ToString("N"))).ConfigureAwait(false);
     }
     internal static async Task<string> Stage(ReleaseInfo release,string folder)
@@ -145,7 +145,7 @@ internal static class Updates
                 string to=Path.Combine(target,rel);
                 var parent=Directory.CreateDirectory(Path.GetDirectoryName(to)!);
                 for(var current=parent;current!=null && !string.Equals(current.FullName,target,StringComparison.OrdinalIgnoreCase);current=current.Parent)
-                    if((current.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("更新目錄包含連結。");
+                    if((current.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException(L.T("更新目錄包含連結。"));
                 string tmp=Path.Combine(work,"new");
                 File.Copy(Path.Combine(source,rel),tmp);
                 string? backup=null;
@@ -161,9 +161,9 @@ internal static class Updates
             {
                 var (file,backup)=changed.Pop();
                 try{if(backup==null)File.Delete(file);else File.Replace(backup,file,null);}
-                catch(Exception ex){clean=false;Log("還原失敗 "+ex.Message);}
+                catch(Exception ex){clean=false;Log(L.T("還原失敗 ")+ex.Message);}
             }
-            if(!clean)throw new IOException("還原未完成，備份保留於 "+work);
+            if(!clean)throw new IOException(L.T("還原未完成，備份保留於 ")+work);
             throw;
         }
         finally{if(clean)try{Directory.Delete(work,true);}catch(Exception e){Debug.WriteLine(e.Message);}}
@@ -173,7 +173,7 @@ internal static class Updates
         string id=Path.GetFileName(folder);
         using var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\PixelGrab.Update."+id);
         using var helper=Launch(Path.Combine(folder,"PixelGrab.exe"),"--apply-update "+Compat.ProcessId);
-        if(!signal.WaitOne(8000))throw new IOException("更新程序未就緒，請檢查資料夾寫入權限或下載完整 ZIP。");
+        if(!signal.WaitOne(8000))throw new IOException(L.T("更新程序未就緒，請檢查資料夾寫入權限或下載完整 ZIP。"));
     }
     internal static int Apply(int pid)
     {
@@ -203,17 +203,17 @@ internal static class Updates
             ReplaceFiles(source,target,files,()=>{
                 Validate(target,Current);
                 using var started=Launch(exe,"--updated");
-                if(started.WaitForExit(2500))throw new IOException("新版未能保持執行。");
+                if(started.WaitForExit(2500))throw new IOException(L.T("新版未能保持執行。"));
             });
-            Log("已更新至 "+Current);
+            Log(L.T("已更新至 ")+Current);
             return 0;
         }
         catch(Exception e)
         {
-            Log("更新失敗 "+e.Message);
+            Log(L.T("更新失敗 ")+e.Message);
             if(stopped && exe!=null)
             {
-                UI.Error("更新未完成，請檢查原版本。"+e.Message);
+                UI.Error(L.T("更新未完成，請檢查原版本。")+e.Message);
                 try{Launch(exe,"--updated").Dispose();}catch(Exception ex){Log(ex.Message);}
             }
             return 1;

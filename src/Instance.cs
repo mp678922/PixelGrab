@@ -42,15 +42,15 @@ internal sealed class Instance : F.NativeWindow, IDisposable
             if(login)return null;
             var window=FindWindowEx(MessageOnly,IntPtr.Zero,null,title);
             if(window==IntPtr.Zero || GetWindowThreadProcessId(window,out int pid)==0)
-                throw new InvalidOperationException("正在執行的版本尚未支援自動交接或正在啟動。請先從系統匣結束 PixelGrab，再開啟此版本。");
+                throw new InvalidOperationException(L.T("正在執行的版本尚未支援自動交接或正在啟動。請先從系統匣結束 PixelGrab，再開啟此版本。"));
             using var running=Process.GetProcessById(pid);
-            string path=running.MainModule?.FileName??throw new IOException("無法確認執行中的 PixelGrab 位置。");
+            string path=running.MainModule?.FileName??throw new IOException(L.T("無法確認執行中的 PixelGrab 位置。"));
             bool same=string.Equals(path,executable,StringComparison.OrdinalIgnoreCase);
             if(SendMessageTimeout(window,RequestExit,IntPtr.Zero,IntPtr.Zero,2,3000,out var reply)==IntPtr.Zero)
-                throw new IOException("PixelGrab 未回應，請確認程式狀態後再試。");
+                throw new IOException(L.T("PixelGrab 未回應，請確認程式狀態後再試。"));
             if(reply==IntPtr.Zero)
-                throw new InvalidOperationException("PixelGrab 尚有工作進行中。請先完成擷取、錄製或編輯，關閉設定與對話框後再試。");
-            if(!running.WaitForExit(12000))throw new IOException("PixelGrab 仍在結束中，請稍後再試。");
+                throw new InvalidOperationException(L.T("PixelGrab 尚有工作進行中。請先完成擷取、錄製或編輯，關閉設定與對話框後再試。"));
+            if(!running.WaitForExit(12000))throw new IOException(L.T("PixelGrab 仍在結束中，請稍後再試。"));
             if(same)return null;
             owner=new Mutex(false,name,out first);
             if(!first){owner.Dispose();return null;}

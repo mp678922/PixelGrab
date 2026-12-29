@@ -19,7 +19,7 @@ internal sealed class MonitorBar : Window
         set
         {
             label.Text=value;
-            label.Foreground=value.Contains("暫停") || value.Contains("容量將滿")?UI.Brush("#AC4900"):
+            label.Foreground=value.Contains(L.T("暫停")) || value.Contains(L.T("容量將滿"))?UI.Brush("#AC4900"):
                 value.Contains("REC")?UI.Skin.Danger:UI.Skin.Text;
         }
     }
@@ -32,23 +32,23 @@ internal sealed class MonitorBar : Window
         if(pause==null)
         {
             UI.Dock(host, UI.Btn(action, () => Finish(true), true), Dock.Right);
-            UI.Dock(host, UI.Btn("取消", () => Finish(false)), Dock.Right);
+            UI.Dock(host, UI.Btn(L.T("取消"), () => Finish(false)), Dock.Right);
             UI.Dock(host, UI.Skin.Logo(25).Space(0, 0, 9, 0), Dock.Left);
         }
         else
         {
             UI.Dock(host,UI.Skin.Logo(22).Space(0,0,6,0),Dock.Left);
-            var discard=EditorIcons.Compact("取消",()=>Finish(false),"捨棄錄製  Esc");
+            var discard=EditorIcons.Compact(L.T("取消"),()=>Finish(false),L.T("捨棄錄製  Esc"));
             discard.Margin=new Thickness(12,2,1,2);
             UI.Dock(host,discard,Dock.Right);
-            var stop=EditorIcons.Compact("停止",()=>Finish(true),"停止並儲存 GIF，再按錄製快捷鍵也可以停止",true);
+            var stop=EditorIcons.Compact(L.T("停止"),()=>Finish(true),L.T("停止並儲存 GIF，再按錄製快捷鍵也可以停止"),true);
             UI.SetPrimary(stop,true);
             UI.Dock(host,stop,Dock.Right);
             bool paused=false;
-            var key=EditorIcons.Compact("暫停",()=>{});
+            var key=EditorIcons.Compact(L.T("暫停"),()=>{});
             key.Click+=(_,_)=> {
                 paused=!paused;
-                string name=paused?"繼續":"暫停";
+                string name=paused?L.T("繼續"):L.T("暫停");
                 key.Content=EditorIcons.Icon(name,key,17);
                 key.ToolTip=name;
                 System.Windows.Automation.AutomationProperties.SetName(key,name);
@@ -87,7 +87,7 @@ internal sealed class MonitorBar : Window
                 if(target.Left-size.Width-8>=work.Left) x=target.Left-size.Width-8;
                 else if(target.Right+8+size.Width<=work.Right) x=target.Right+8;
                 else if(!Desktop.SetWindowDisplayAffinity(h,0x11))
-                { Dispatcher.BeginInvoke(new Action(()=> { Finish(false); UI.Error("無法排除控制列，請縮小錄製範圍。"); })); }
+                { Dispatcher.BeginInvoke(new Action(()=> { Finish(false); UI.Error(L.T("無法排除控制列，請縮小錄製範圍。")); })); }
             }
             Desktop.SetWindowPos(h, new IntPtr(-1), x, y, 0, 0, 0x11);
         };
@@ -112,7 +112,7 @@ internal sealed class Stitcher : IDisposable
     public Stitcher(Bitmap first)
     {
         width = first.Width; height = first.Height; Total = height;
-        if (width < 64 || height < 80) throw new ArgumentException("請選擇至少 64 × 80 像素的捲動內容區。");
+        if (width < 64 || height < 80) throw new ArgumentException(L.T("請選擇至少 64 × 80 像素的捲動內容區。"));
         previous = Signature(first); pieces.Add(new Bitmap(first));
     }
     static int[] Signature(Bitmap source)
@@ -134,7 +134,7 @@ internal sealed class Stitcher : IDisposable
     // Match the bottom of the last accepted frame to the top of the next.
     public int Append(Bitmap next)
     {
-        if (next.Width != width || next.Height != height) throw new ArgumentException("頁面尺寸變更");
+        if (next.Width != width || next.Height != height) throw new ArgumentException(L.T("頁面尺寸變更"));
         var sig = Signature(next);
         double best = .028;
         int shift = -1;
@@ -156,7 +156,7 @@ internal sealed class Stitcher : IDisposable
             if (best == 0) break;
         }
         if (shift <= 0) return shift;
-        if (Total + shift > 32000 || (long)(Total + shift) * width > 60000000) throw new InvalidOperationException("長圖已達上限，請完成並另開一張。");
+        if (Total + shift > 32000 || (long)(Total + shift) * width > 60000000) throw new InvalidOperationException(L.T("長圖已達上限，請完成並另開一張。"));
         pieces.Add(next.Clone(new Rectangle(0, height - shift, width, shift), PixelFormat.Format32bppArgb));
         Total += shift; previous = sig; return shift;
     }
@@ -171,7 +171,7 @@ internal sealed class Stitcher : IDisposable
     {
         using var first = Desktop.Grab(bounds);
         using var stitch = new Stitcher(first);
-        var bar = new MonitorBar(bounds, "完成") { Message = "慢慢向下捲動，保留重疊區" };
+        var bar = new MonitorBar(bounds, L.T("完成")) { Message = L.T("慢慢向下捲動，保留重疊區") };
         bar.Show();
         try
         {
@@ -182,11 +182,11 @@ internal sealed class Stitcher : IDisposable
                 using var frame = Desktop.Grab(bounds);
                 int result;
                 try { result = stitch.Append(frame); }
-                catch (InvalidOperationException) { bar.Message = "已達長度上限，請按完成"; break; }
-                bar.Message = result < 0 ? "無重疊，請往回捲一點" : $"已接合 {stitch.Count} 段  ·  {stitch.Total} px";
+                catch (InvalidOperationException) { bar.Message = L.T("已達長度上限，請按完成"); break; }
+                bar.Message = result < 0 ? L.T("無重疊，請往回捲一點") : L.F("已接合 {0} 段  ·  {1} px", stitch.Count, stitch.Total);
             }
             if (!await bar.Finished) return null;
-            if (stitch.Count == 1) throw new InvalidOperationException("沒有可接合的畫面。請排除固定頁首、捲動條，每次往下捲少於半頁並稍作停留。");
+            if (stitch.Count == 1) throw new InvalidOperationException(L.T("沒有可接合的畫面。請排除固定頁首、捲動條，每次往下捲少於半頁並稍作停留。"));
             return stitch.Combine();
         }
         finally { bar.Finish(false); }

@@ -39,7 +39,8 @@ internal sealed partial class Selection
     void PlaceBar()
     {
         var limits = MonitorBounds();
-        int w = Math.Min(302,limits.Width);
+        int needed = Math.Max(TextRenderer.MeasureText(confirmText,label).Width,TextRenderer.MeasureText(L.T("標註"),label).Width);
+        int w = Math.Min(Math.Max(302,3*(needed+14)),limits.Width);
         int x = Compat.Clamp(box.Right-w,limits.Left,limits.Right-w);
         int y = box.Bottom+56 <= limits.Bottom ? box.Bottom+12 : box.Top-56 >= limits.Top ? box.Top-54 : limits.Bottom-48;
         bar = new Rectangle(x,Math.Max(limits.Top,y),w,40);
@@ -92,20 +93,20 @@ internal sealed partial class Selection
         try
         {
             var dialog=new System.Windows.Window { Topmost=true };
-            UI.Surface(dialog,"錄製範圍",355,212);
+            UI.Surface(dialog,L.T("錄製範圍"),355,212);
             var form=new System.Windows.Controls.StackPanel { Margin=new System.Windows.Thickness(18,10,18,10) };
             var row=new System.Windows.Controls.StackPanel { Orientation=System.Windows.Controls.Orientation.Horizontal };
             var w=new System.Windows.Controls.TextBox { Width=108,Text=box.Width.ToString() };
             var h=new System.Windows.Controls.TextBox { Width=108,Text=box.Height.ToString() };
-            var ratio=new System.Windows.Controls.CheckBox { Content="鎖定比例", IsChecked=true };
+            var ratio=new System.Windows.Controls.CheckBox { Content=L.T("鎖定比例"), IsChecked=true };
             w.TextChanged+=(_,_)=> { if(w.IsKeyboardFocused && ratio.IsChecked==true && int.TryParse(w.Text,out int n)) h.Text=Math.Round((double)n*box.Height/box.Width).ToString(); };
             h.TextChanged+=(_,_)=> { if(h.IsKeyboardFocused && ratio.IsChecked==true && int.TryParse(h.Text,out int n)) w.Text=Math.Round((double)n*box.Width/box.Height).ToString(); };
             row.Children.Add(w); row.Children.Add(UI.Text("   ×   ")); row.Children.Add(h);
             form.Children.Add(row); form.Children.Add(ratio);
-            form.Children.Add(UI.Btn("套用尺寸",()=>
+            form.Children.Add(UI.Btn(L.T("套用尺寸"),()=>
             {
                 if(!int.TryParse(w.Text,out var width) || !int.TryParse(h.Text,out var height) ||
-                    width<8 || height<8 || width>desktop.Width || height>desktop.Height) throw new ArgumentException("請輸入桌面範圍內的有效尺寸。");
+                    width<8 || height<8 || width>desktop.Width || height>desktop.Height) throw new ArgumentException(L.T("請輸入桌面範圍內的有效尺寸。"));
                 box=new Rectangle(Math.Min(box.X,desktop.Width-width),Math.Min(box.Y,desktop.Height-height),width,height);
                 dialog.Close();
             },true));
@@ -140,14 +141,14 @@ internal sealed partial class Selection
         }
         if (adjustingDrag) return;
         PixelOverlay.Panel(g,bar);
-        string[] labels = ["重選",mode==Mode.Gif?"尺寸":"標註",confirmText];
+        string[] labels = [L.T("重選"),mode==Mode.Gif?L.T("尺寸"):L.T("標註"),confirmText];
         for (int i=0;i<3;i++)
         {
             var slot = new Rectangle(bar.Left+i*bar.Width/3,bar.Top,bar.Width/3,bar.Height);
             var ink = PixelOverlay.Key(g, slot, false, i == 2);
             TextRenderer.DrawText(g,labels[i],label,slot,ink,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
         }
-        string hint = $"{box.Width} × {box.Height} px" + (bound.Count == 5 ? "   方向鍵微調   Enter 確認" : "   拖曳控制點微調");
+        string hint = $"{box.Width} × {box.Height} px" + (bound.Count == 5 ? L.T("   方向鍵微調   Enter 確認") : L.T("   拖曳控制點微調"));
         var size = TextRenderer.MeasureText(hint,label);
         var view = MonitorBounds();
         int x = Compat.Clamp(bar.Right-size.Width,view.Left,Math.Max(view.Left, view.Right-size.Width));

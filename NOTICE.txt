@@ -1,4 +1,4 @@
-PixelGrab 0.86.0 | Windows x64
+PixelGrab 0.87.0 | Windows x64
 
 The Microsoft .NET libraries distributed in Resources/Runtime include
 System.Text.Json, System.Text.Encodings.Web, System.Memory, System.Buffers,

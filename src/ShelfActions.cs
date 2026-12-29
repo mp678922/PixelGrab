@@ -20,29 +20,29 @@ internal sealed partial class Shelf
     void Countdown()
     {
         if(expire.IsEnabled && Content is ShelfPanel view)
-            view.Undo.Content=$"復原 {Math.Max(1,12-(Environment.TickCount-removedAt)/1000)}s";
+            view.Undo.Content=L.F("復原 {0}s", Math.Max(1,12-(Environment.TickCount-removedAt)/1000));
     }
     void RemoveEntry(Entry entry)
     {
-        if(entry.Star){Panel.SetNote("請用右鍵取消收藏");return;}
+        if(entry.Star){Panel.SetNote(L.T("請用右鍵取消收藏"));return;}
         if(entry.Kind==Kind.Photo){Remove(entry.Value);return;}
         library.Update(entry,null,prefs.SaveOcr);
-        Forget();removedItem=entry;StartUndo();RefreshList("已移除紀錄");
+        Forget();removedItem=entry;StartUndo();RefreshList(L.T("已移除紀錄"));
     }
     void TryCopy(Entry item,int index)
     {
         try { CopyEntry(item);Panel.Copied(index); }
-        catch(ExternalException) {Panel.SetNote("剪貼簿忙碌，請再按複製");}
+        catch(ExternalException) {Panel.SetNote(L.T("剪貼簿忙碌，請再按複製"));}
         catch(FileNotFoundException) when(item.Kind==Kind.Gif){Locate(item);}
     }
     void Locate(Entry entry)
     {
-        var dialog=new Microsoft.Win32.OpenFileDialog {Title="重新指定 GIF",Filter="GIF 動圖|*.gif",FileName=Path.GetFileName(entry.Value)};
+        var dialog=new Microsoft.Win32.OpenFileDialog {Title=L.T("重新指定 GIF"),Filter=L.T("GIF 動圖|*.gif"),FileName=Path.GetFileName(entry.Value)};
         if(dialog.ShowDialog(this)!=true)return;
         using(var check=new GifSource(dialog.FileName))using(check.Frame(0)){}
         library.Update(entry,entry with {Value=dialog.FileName,Pointer=null},prefs.SaveOcr);
         int i=Panel.Selected;
-        RefreshList("已重新連結",dialog.FileName);Panel.SelectPhoto(i);
+        RefreshList(L.T("已重新連結"),dialog.FileName);Panel.SelectPhoto(i);
     }
     void ImportMedia(string file)
     {
@@ -51,7 +51,7 @@ internal sealed partial class Shelf
             case ".gif":ImportGif(file);break;
             case ".png":case ".jpg":case ".jpeg":case ".bmp":
                 new Editor(Storage.Open(file),prefs,store:store,unretained:true).Show();break;
-            default: Panel.SetNote("支援 PNG、JPG、BMP 或 GIF");break;
+            default: Panel.SetNote(L.T("支援 PNG、JPG、BMP 或 GIF"));break;
         }
     }
     void CloseZoom(){if(zoom!=null){zoom.IsOpen=false;zoom.Child=null;zoom=null;}}
@@ -73,7 +73,7 @@ internal sealed partial class Shelf
                     using var image=new D.Bitmap(ms);
                     new Editor(new D.Bitmap(image),prefs,store:store,unretained:true).Show();
                 }
-                else Panel.SetNote("剪貼簿裡沒有圖片");
+                else Panel.SetNote(L.T("剪貼簿裡沒有圖片"));
                 return true;
             }
         }
@@ -83,13 +83,13 @@ internal sealed partial class Shelf
         if(Panel.Multiple && (key==Key.Delete || mods==ModifierKeys.Control && key is Key.C or Key.S))
         {
             if(key==Key.S && !repeat)Multi(ShelfCommand.Batch,Panel.Picks.Select(n=>current[n].Value).ToArray());
-            else Panel.SetNote("請用下方按鈕操作多張圖片");
+            else Panel.SetNote(L.T("請用下方按鈕操作多張圖片"));
             return true;
         }
         if(mods==ModifierKeys.Control && key is Key.C or Key.S)
         {
             Panel.EndPeek();
-            if(key==Key.S && item.Kind==Kind.Color && item.Star){Panel.SetNote("已收藏色票");return true;}
+            if(key==Key.S && item.Kind==Kind.Color && item.Star){Panel.SetNote(L.T("已收藏色票"));return true;}
             if(!repeat){if(key==Key.C) TryCopy(item,i);else SaveEntry(item);}
             return true;
         }
@@ -210,9 +210,9 @@ internal sealed class PinWindow:Window
     }
     internal static F.ToolStripItem Commands(F.ContextMenuStrip menu)
     {
-        var group=new F.ToolStripMenuItem($"桌面釘圖（{pins.Count}）");
-        group.DropDownItems.Add("解除全部滑鼠穿透",null,(_,_)=>{foreach(var w in pins)w.Pass(false);});
-        group.DropDownItems.Add("關閉全部釘圖",null,(_,_)=>{foreach(var w in pins.ToArray())w.Close();});
+        var group=new F.ToolStripMenuItem(L.F("桌面釘圖（{0}）", pins.Count));
+        group.DropDownItems.Add(L.T("解除全部滑鼠穿透"),null,(_,_)=>{foreach(var w in pins)w.Pass(false);});
+        group.DropDownItems.Add(L.T("關閉全部釘圖"),null,(_,_)=>{foreach(var w in pins.ToArray())w.Close();});
         menu.Items.Insert(Math.Min(1,menu.Items.Count),group);return group;
     }
     readonly Image photo=new(){Stretch=Stretch.Fill,Cursor=Cursors.SizeAll};
@@ -229,7 +229,7 @@ internal sealed class PinWindow:Window
         bitmap.Freeze();return bitmap;
     }
     internal readonly Thumb Grip=new(){Width=22,Height=22,VerticalAlignment=VerticalAlignment.Bottom,
-        HorizontalAlignment=HorizontalAlignment.Right,Cursor=Cursors.SizeNWSE,ToolTip="拖曳調整大小 · 雙擊還原"};
+        HorizontalAlignment=HorizontalAlignment.Right,Cursor=Cursors.SizeNWSE,ToolTip=L.T("拖曳調整大小 · 雙擊還原")};
     internal Image Picture=>photo;
     bool original;
     internal void RestoreSize()=>Scale(0,true,true);
@@ -286,7 +286,7 @@ internal sealed class PinWindow:Window
         }
         finally {if(originalFile==null)input.Dispose();}
         }
-        Title="PixelGrab 釘圖";WindowStyle=WindowStyle.None;AllowsTransparency=true;
+        Title=L.T("PixelGrab 釘圖");WindowStyle=WindowStyle.None;AllowsTransparency=true;
         ResizeMode=ResizeMode.NoResize;ShowInTaskbar=false;ShowActivated=false;Topmost=true;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
         UseLayoutRounding=true;SnapsToDevicePixels=true;
@@ -325,16 +325,16 @@ internal sealed class PinWindow:Window
         KeyDown+=(_,e)=>{if(e.Key==Key.Escape)Close();};
         var menu=ContextMenu=new ContextMenu();
         void Add(string caption,Action run){var item=new MenuItem{Header=caption};item.Click+=(_,_)=>run();menu.Items.Add(item);}
-        Add($"回到原尺寸  {pixelsWide} × {pixelsHigh}",RestoreSize);
-        Add("回到小圖",Fit);
+        Add(L.F("回到原尺寸  {0} × {1}", pixelsWide, pixelsHigh),RestoreSize);
+        Add(L.T("回到小圖"),Fit);
         menu.Items.Add(new Separator());
-        foreach(int level in new[]{100,75,50,25})Add($"不透明度 {level}%",()=>Opacity=level/100d);
-        if(allowPass)Add("滑鼠穿透（從系統匣解除）",()=>Pass(true));
-        Add("關閉釘圖   Esc",Close);
-        photo.ToolTip="拖曳靠邊吸附 · Ctrl＋滾輪調整透明度 · 雙擊原尺寸";
+        foreach(int level in new[]{100,75,50,25})Add(L.F("不透明度 {0}%", level),()=>Opacity=level/100d);
+        if(allowPass)Add(L.T("滑鼠穿透（從系統匣解除）"),()=>Pass(true));
+        Add(L.T("關閉釘圖   Esc"),Close);
+        photo.ToolTip=L.T("拖曳靠邊吸附 · Ctrl＋滾輪調整透明度 · 雙擊原尺寸");
         SourceInitialized+=(_,_)=>{pins.Add(this);
             if(allowPass && peek==null)peek=new HideKey();
-            if(allowPass && peek?.Bound==true)photo.ToolTip+=" · 按住 Ctrl＋Shift＋H 暫藏全部";
+            if(allowPass && peek?.Bound==true)photo.ToolTip+=L.T(" · 按住 Ctrl＋Shift＋H 暫藏全部");
             Changed?.Invoke();};
         Closed+=(_,_)=>{pins.Remove(this);if(pins.Count==0){peek?.Dispose();peek=null;}photo.Source=null;originalFile?.Dispose();Changed?.Invoke();};
     }

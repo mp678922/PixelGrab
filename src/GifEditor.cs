@@ -29,7 +29,7 @@ internal sealed class GifEditor : Window
     readonly Canvas track=new() { Background=Brushes.Transparent,Cursor=Cursors.Cross,Height=62 };
     readonly UniformGrid strip=new() { Rows=1,Columns=10,IsHitTestVisible=false };
     readonly StackPanel layers=new();
-    readonly TextBox hold=new() { Text="0.5",Width=50,VerticalAlignment=VerticalAlignment.Center,ToolTip="停留秒數" };
+    readonly TextBox hold=new() { Text="0.5",Width=50,VerticalAlignment=VerticalAlignment.Center,ToolTip=L.T("停留秒數") };
     readonly WrapPanel tools=new(),operations=new();
     readonly Rectangle zoom=new() { Stroke=Brushes.Gold,StrokeThickness=2,IsHitTestVisible=false };
     readonly Canvas guide=new() { IsHitTestVisible=false };
@@ -44,7 +44,7 @@ internal sealed class GifEditor : Window
     {
         input=item.Value; prefs=p; store=storage; saved=done;
         movie=new Movie(input,item.Pointer); clean=movie.State; b=movie.Count-1;
-        UI.Surface(this,"PixelGrab    /    編輯動圖",Math.Min(1060,SystemParameters.WorkArea.Width),Math.Min(795,SystemParameters.WorkArea.Height));
+        UI.Surface(this,L.T("PixelGrab    /    編輯動圖"),Math.Min(1060,SystemParameters.WorkArea.Width),Math.Min(795,SystemParameters.WorkArea.Height));
         MinWidth=795; MinHeight=570;
         var root=new DockPanel { Margin=new Thickness(12,8,12,10) };
         Content=root;
@@ -52,9 +52,9 @@ internal sealed class GifEditor : Window
         var extra=new WrapPanel { Visibility=Visibility.Collapsed,Margin=new Thickness(0,2,0,5) };
         UI.Dock(root,extra,Dock.Top);
         var footer=new DockPanel { Margin=new Thickness(0,7,0,0) };
-        export=UI.Btn("匯出 GIF",Export,true);
+        export=UI.Btn(L.T("匯出 GIF"),Export,true);
         UI.Dock(footer,export,Dock.Right);
-        UI.Dock(footer,Key("關閉",Close),Dock.Right);
+        UI.Dock(footer,Key(L.T("關閉"),Close),Dock.Right);
         UI.Dock(root,footer,Dock.Bottom);
         UI.Dock(footer,operations,Dock.Left);
         info.TextWrapping=TextWrapping.NoWrap; info.TextTrimming=TextTrimming.CharacterEllipsis;
@@ -66,11 +66,11 @@ internal sealed class GifEditor : Window
         var line=new DockPanel();
         var precise=new StackPanel {Orientation=Orientation.Horizontal,Visibility=Visibility.Collapsed};
         UI.Dock(line,precise,Dock.Left);
-        precise.Children.Add(Key("A 起點",()=>Range(player!.Index,Math.Max(player.Index,b))));
-        precise.Children.Add(Key("B 終點",()=>Range(Math.Min(a,player!.Index),player.Index)));
-        UI.Dock(line,Key("整段",()=>Range(0,movie.Count-1)),Dock.Left);
-        precise.Children.Add(Key("目前格",()=>Range(player!.Index,player.Index)));
-        var hint=UI.Text("拖曳選取　·　雙擊選片段",12,UI.Muted);
+        precise.Children.Add(Key(L.T("A 起點"),()=>Range(player!.Index,Math.Max(player.Index,b))));
+        precise.Children.Add(Key(L.T("B 終點"),()=>Range(Math.Min(a,player!.Index),player.Index)));
+        UI.Dock(line,Key(L.T("整段"),()=>Range(0,movie.Count-1)),Dock.Left);
+        precise.Children.Add(Key(L.T("目前格"),()=>Range(player!.Index,player.Index)));
+        var hint=UI.Text(L.T("拖曳選取　·　雙擊選片段"),12,UI.Muted);
         UI.Dock(line,hint.Space(4,0,4,0),Dock.Right);
         line.SizeChanged+=(_,_)=>hint.Visibility=line.ActualWidth<810?Visibility.Collapsed:Visibility.Visible;
         line.Children.Add(summary.Space(8,0,0,0)); UI.Dock(root,line,Dock.Bottom);
@@ -79,7 +79,7 @@ internal sealed class GifEditor : Window
         player.Stage.Children.Add(guide); guide.Children.Add(zoom);
         player.PositionChanged+=Paint;
         track.SizeChanged+=(_,_)=>Paint();
-        track.ToolTip="拖曳選一段，拖動金色端點微調。雙擊選取分割片段，按住 Shift 拖動選取內容可重新排序。";
+        track.ToolTip=L.T("拖曳選一段，拖動金色端點微調。雙擊選取分割片段，按住 Shift 拖動選取內容可重新排序。");
         track.MouseLeftButtonDown+=(_,e)=>
         {
             player.Pause();
@@ -122,29 +122,29 @@ internal sealed class GifEditor : Window
             drag=-1;
         };
         void Top(string text,Action run,string? tip=null)=>extra.Children.Add(
-            text is "游標" or "聚光" or "點擊" ? Key(text,()=>{player.Pause(); run();},tip) :
+            L.Source(text) is "游標" or "聚光" or "點擊" ? Key(text,()=>{player.Pause(); run();},tip) :
             EditorIcons.Compact(text,()=>{player.Pause(); run();},tip??text,true));
         void Icon(string name,Action action)
         {
-            tools.Children.Add(EditorIcons.Compact(name,action,name+(name=="復原"?"  Ctrl+Z":"  Ctrl+Y")));
+            tools.Children.Add(EditorIcons.Compact(name,action,name+(name==L.T("復原")?"  Ctrl+Z":"  Ctrl+Y")));
         }
         void Gap(Panel panel) => panel.Children.Add(new Border {Background=UI.Brush("#728582"),Width=1,Margin=new Thickness(6,6,6,6)});
-        Icon("復原",()=>History(false)); Icon("重做",()=>History(true));
+        Icon(L.T("復原"),()=>History(false)); Icon(L.T("重做"),()=>History(true));
         Gap(tools);
-        Top("插入檔案",Insert,"在目前格後加入 GIF 或靜態圖片");
-        tools.Children.Add(EditorIcons.Compact("文字",()=>{player.Pause(); Annotate(true);},"在選取的時間內加入文字",true));
-        tools.Children.Add(EditorIcons.Compact("標註與裁切",()=>{player.Pause(); Annotate();},"套用到 A–B。裁切、縮放和旋轉請先選整段。",true));
-        var more=Key("更多工具 ▾",()=>{},"插入、放大、單格擷取、片段順序、速度和停留秒數");
+        Top(L.T("插入檔案"),Insert,L.T("在目前格後加入 GIF 或靜態圖片"));
+        tools.Children.Add(EditorIcons.Compact(L.T("文字"),()=>{player.Pause(); Annotate(true);},L.T("在選取的時間內加入文字"),true));
+        tools.Children.Add(EditorIcons.Compact(L.T("標註與裁切"),()=>{player.Pause(); Annotate();},L.T("套用到 A–B。裁切、縮放和旋轉請先選整段。"),true));
+        var more=Key(L.T("更多工具 ▾"),()=>{},L.T("插入、放大、單格擷取、片段順序、速度和停留秒數"));
         tools.Children.Add(more);
         more.Click+=(_,_)=>{
             bool open=extra.Visibility!=Visibility.Visible;
             extra.Visibility=precise.Visibility=open?Visibility.Visible:Visibility.Collapsed;
-            hint.Text=open?"拖曳選取　·　Shift 拖移片段":"拖曳選取　·　雙擊選片段";
-            more.Content=open?"收合工具 ▴":"更多工具 ▾";
+            hint.Text=open?L.T("拖曳選取　·　Shift 拖移片段"):L.T("拖曳選取　·　雙擊選片段");
+            more.Content=open?L.T("收合工具 ▴"):L.T("更多工具 ▾");
             if(!open) EndZoom();
         };
-        Top("局部放大",()=> { selectingZoom=true; player.Stage.Cursor=Cursors.Cross; info.Text="拖曳框選放大範圍，Esc 取消"; });
-        Top("擷取單格",()=>
+        Top(L.T("局部放大"),()=> { selectingZoom=true; player.Stage.Cursor=Cursors.Cross; info.Text=L.T("拖曳框選放大範圍，Esc 取消"); });
+        Top(L.T("擷取單格"),()=>
         {
             var menu=new ContextMenu();
             void Add(string title,Action action)
@@ -152,63 +152,63 @@ internal sealed class GifEditor : Window
                 var choice=new MenuItem {Header=title}; choice.Click+=(_,_)=>Try(action);
                 menu.Items.Add(choice);
             }
-            Add("複製目前畫格",player.CopyFrame);
-            Add("加到圖片歷史",()=>{using var frame=movie.Render(player.Index);store.AddVersion(frame);info.Text="這一格已加入圖片歷史。";});
-            Add("另存單格",()=>{using var frame=movie.Render(player.Index);if(UI.Save(frame,prefs) is string path) {info.Text="已另存單格"; UI.OpenLink(info,path);}});
-            Add("用圖片編輯器開啟",()=>new Editor(movie.Render(player.Index),prefs,store:store,unretained:true).Show());
+            Add(L.T("複製目前畫格"),player.CopyFrame);
+            Add(L.T("加到圖片歷史"),()=>{using var frame=movie.Render(player.Index);store.AddVersion(frame);info.Text=L.T("這一格已加入圖片歷史。");});
+            Add(L.T("另存單格"),()=>{using var frame=movie.Render(player.Index);if(UI.Save(frame,prefs) is string path) {info.Text=L.T("已另存單格"); UI.OpenLink(info,path);}});
+            Add(L.T("用圖片編輯器開啟"),()=>new Editor(movie.Render(player.Index),prefs,store:store,unretained:true).Show());
             menu.IsOpen=true;
         });
         if(item.Pointer?.Length>0)
         {
-            Top("游標",()=>Effects(0)); Top("聚光",()=>Effects(1)); Top("點擊",()=>Effects(2));
+            Top(L.T("游標"),()=>Effects(0)); Top(L.T("聚光"),()=>Effects(1)); Top(L.T("點擊"),()=>Effects(2));
         }
-        void Op(string text,Action run)=>(text is "保留選取" or "刪除選取" or "分割"?operations:extra).Children.Add(EditorIcons.Compact(text,()=> { player.Pause(); run(); },text switch
+        void Op(string text,Action run)=>(L.Source(text) is "保留選取" or "刪除選取" or "分割"?operations:extra).Children.Add(EditorIcons.Compact(text,()=> { player.Pause(); run(); },L.Source(text) switch
         {
-            "保留選取"=>"只保留 A–B，移除前後片段",
-            "刪除選取"=>"刪除 A–B，保留前後片段  Delete",
-            "分割"=>"從播放位置分割，雙擊時間軸選取片段",
-            "來回"=>"正放後倒放選取的片段",
-            "倒轉"=>"反轉選取片段的順序",
+            "保留選取"=>L.T("只保留 A–B，移除前後片段"),
+            "刪除選取"=>L.T("刪除 A–B，保留前後片段  Delete"),
+            "分割"=>L.T("從播放位置分割，雙擊時間軸選取片段"),
+            "來回"=>L.T("正放後倒放選取的片段"),
+            "倒轉"=>L.T("反轉選取片段的順序"),
             _=>text
-        },text is "保留選取" or "刪除選取" or "分割"));
-        Op("保留選取",()=>Replace(0,movie.Count-1,Slice()));
-        Op("刪除選取",()=>Replace(a,b,[]));
+        },L.Source(text) is "保留選取" or "刪除選取" or "分割"));
+        Op(L.T("保留選取"),()=>Replace(0,movie.Count-1,Slice()));
+        Op(L.T("刪除選取"),()=>Replace(a,b,[]));
         Gap(operations);
-        Op("分割",()=> { var i=player.Index; Replace(i,i,[movie.State.Cells[i] with { Cut=true }]); Range(i,movie.Count-1); });
+        Op(L.T("分割"),()=> { var i=player.Index; Replace(i,i,[movie.State.Cells[i] with { Cut=true }]); Range(i,movie.Count-1); });
         Gap(extra);
-        Op("複製片段",()=>Replace(b+1,b,Slice()));
-        Op("移到開頭",()=>Move(0)); Op("移到結尾",()=>Move(movie.Count));
+        Op(L.T("複製片段"),()=>Replace(b+1,b,Slice()));
+        Op(L.T("移到開頭"),()=>Move(0)); Op(L.T("移到結尾"),()=>Move(movie.Count));
         Gap(extra);
-        Op("倒轉",()=>Replace(a,b,Slice().Reverse()));
-        Op("來回",()=>Replace(a,b,Slice().Concat(Slice().Reverse().Skip(1).Take(Math.Max(0,b-a-1)))));
+        Op(L.T("倒轉"),()=>Replace(a,b,Slice().Reverse()));
+        Op(L.T("來回"),()=>Replace(a,b,Slice().Concat(Slice().Reverse().Skip(1).Take(Math.Max(0,b-a-1)))));
         Gap(extra);
-        var speed=EditorIcons.Compact("調速",()=>{},"直接調整選取片段的速度，可復原",true);
+        var speed=EditorIcons.Compact(L.T("調速"),()=>{},L.T("直接調整選取片段的速度，可復原"),true);
         extra.Children.Add(speed);
         speed.Click+=(_,_)=>{
             player.Pause();
             var menu=new ContextMenu {PlacementTarget=speed,Placement=PlacementMode.Bottom};
             foreach(double factor in new[]{.25,.5,.75,1.25,1.5,2,4})
             {
-                var itemSpeed=new MenuItem { Header=$"{factor}×   ·   {(factor<1?"慢放":"加速")}" };
+                var itemSpeed=new MenuItem { Header=$"{factor}×   ·   "+(factor<1?L.T("慢放"):L.T("加速")) };
                 itemSpeed.Click+=(_,_)=>Try(()=>Replace(a,b,Slice().Select(f=>f with {
                     Delay=Compat.Clamp((int)Math.Round(f.Delay/factor),20,650000) })));
                 menu.Items.Add(itemSpeed);
             }
             menu.IsOpen=true;
         };
-        var clock=EditorIcons.Compact("停留秒數",()=>{},"設定目前畫格停留多久");
+        var clock=EditorIcons.Compact(L.T("停留秒數"),()=>{},L.T("設定目前畫格停留多久"));
         extra.Children.Add(clock);
         var popup=new Popup {PlacementTarget=clock,Placement=PlacementMode.Bottom,StaysOpen=false};
         var row=new StackPanel {Orientation=Orientation.Horizontal,Margin=new Thickness(8)};
-        row.Children.Add(UI.Text("目前格停留 ",13)); row.Children.Add(hold); row.Children.Add(UI.Text(" 秒  ",13));
+        row.Children.Add(UI.Text(L.T("目前格停留 "),13)); row.Children.Add(hold); row.Children.Add(UI.Text(L.T(" 秒  "),13));
         void ApplyHold()
         {
             if(!double.TryParse(hold.Text,out double seconds) || !(seconds>=.02 && seconds<=600))
-                throw new ArgumentException("請輸入 0.02 至 600 秒。");
+                throw new ArgumentException(L.T("請輸入 0.02 至 600 秒。"));
             popup.IsOpen=false;
             int i=player.Index; Replace(i,i,[movie.State.Cells[i] with { Delay=(int)Math.Round(seconds*1000) }]);
         }
-        row.Children.Add(Key("套用",ApplyHold));
+        row.Children.Add(Key(L.T("套用"),ApplyHold));
         var frame=new Border{Child=row,BorderThickness=new Thickness(2)};
         frame.SetResourceReference(Border.BackgroundProperty,"Paper");
         frame.SetResourceReference(Border.BorderBrushProperty,"Line");
@@ -238,7 +238,7 @@ internal sealed class GifEditor : Window
         Closing+=(_,e)=>
         {
             if(saving!=null) { e.Cancel=true; saving.Cancel(); return; }
-            if(clean!=movie.State && MessageBox.Show(this,"修改尚未匯出，確定捨棄？","編輯動圖",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes) e.Cancel=true;
+            if(clean!=movie.State && MessageBox.Show(this,L.T("修改尚未匯出，確定捨棄？"),L.T("編輯動圖"),MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes) e.Cancel=true;
         };
         Closed+=(_,_)=> { filmWork?.Cancel(); player.Dispose(); movie.Dispose(); };
         Refresh(0);
@@ -272,7 +272,7 @@ internal sealed class GifEditor : Window
     (int,int,double,Movie.Plan?) painted;
     void Paint()
     {
-        summary.Text=$"第 {player.Index+1} / {movie.Count} 格    A–B   {Stamp(movie.Starts[a])} – {Stamp(movie.Starts[b+1])}";
+        summary.Text=L.F("第 {0} / {1} 格    A–B   {2} – {3}", player.Index+1, movie.Count, Stamp(movie.Starts[a]), Stamp(movie.Starts[b+1]));
         Canvas.SetLeft(playhead,X(player.Index));
         if(painted==(a,b,track.ActualWidth,movie.State)) return;
         painted=(a,b,track.ActualWidth,movie.State);
@@ -295,7 +295,7 @@ internal sealed class GifEditor : Window
         EndZoom(); player.Pause();
         cuts=Enumerable.Range(0,movie.Count).Where(i=>movie.State.Cells[i].Cut).Take(200).ToArray();
         var s=movie.State;
-        info.Text=$"{s.Size.Width} × {s.Size.Height}   ·   {Stamp(movie.Duration)}   ·   {movie.Count} 格  "+(s.Pointer?" 游標":"")+(s.Highlight?" 聚光":"")+(s.Clicks?" 點擊":"");
+        info.Text=L.F("{0} × {1}   ·   {2}   ·   {3} 格  ", s.Size.Width, s.Size.Height, Stamp(movie.Duration), movie.Count)+(s.Pointer?L.T(" 游標"):"")+(s.Highlight?L.T(" 聚光"):"")+(s.Clicks?L.T(" 點擊"):"");
         player.Seek(index);
         Film();
         RebuildLayers();
@@ -341,8 +341,8 @@ internal sealed class GifEditor : Window
             int first=Array.FindIndex(cells,c=>c.Layers.Contains(layer)),last=Array.FindLastIndex(cells,c=>c.Layers.Contains(layer));
             var row=new DockPanel();
             UI.Dock(row,Key(layer.Name,()=> {Range(first,last); player.Seek(first);}),Dock.Left);
-            UI.Dock(row,Key("移除",()=> {movie.LayerRange(layer,-1,-1);Refresh(player.Index);}),Dock.Right);
-            UI.Dock(row,Key("套用 A–B",()=> {movie.LayerRange(layer,a,b);Refresh(player.Index);}),Dock.Right);
+            UI.Dock(row,Key(L.T("移除"),()=> {movie.LayerRange(layer,-1,-1);Refresh(player.Index);}),Dock.Right);
+            UI.Dock(row,Key(L.T("套用 A–B"),()=> {movie.LayerRange(layer,a,b);Refresh(player.Index);}),Dock.Right);
             var lane=new Canvas { Background=UI.Brush("#35484B"),Height=21,ClipToBounds=true };
             var block=new Border { Background=UI.Skin.Primary,Cursor=Cursors.SizeAll,Height=21,
                 Child=UI.Text("  ↔  "+layer.Name,12,UI.Skin.OnPrimary,true) };
@@ -379,7 +379,7 @@ internal sealed class GifEditor : Window
         editor=new Editor(movie.Render(player.Index),prefs,_=>
         {
             movie.ApplyRecipe(editor!.Document.Recipe,a,b); Refresh(player.Index); return true;
-        },store:store,reviewOnly:true) { Owner=this,Title="GIF    /    標註 A–B　·　裁切與旋轉請先選整段" };
+        },store:store,reviewOnly:true) { Owner=this,Title=L.T("GIF    /    標註 A–B　·　裁切與旋轉請先選整段") };
         if(text)editor.Select(Tool.Text);
         editor.ShowDialog();
     }
@@ -404,12 +404,12 @@ internal sealed class GifEditor : Window
             var box=new Rect(start,e.GetPosition(stage));
             var r=new D.Rectangle((int)((box.X-(stage.ActualWidth-size.Width*k)/2)/k),(int)((box.Y-(stage.ActualHeight-size.Height*k)/2)/k),(int)(box.Width/k),(int)(box.Height/k));
             r.Intersect(new D.Rectangle(D.Point.Empty,size)); if(r.Width<2 || r.Height<2)return;
-            movie.LayerRange(new("局部放大",[],r),a,b); Refresh(player.Index);
+            movie.LayerRange(new(L.T("局部放大"),[],r),a,b); Refresh(player.Index);
         };
     }
     void Insert()
     {
-        var pick=new OpenFileDialog {Filter="動圖或圖片|*.gif;*.png;*.jpg;*.jpeg;*.bmp"};
+        var pick=new OpenFileDialog {Filter=L.T("動圖或圖片|*.gif;*.png;*.jpg;*.jpeg;*.bmp")};
         if(pick.ShowDialog(this)==true) Import(pick.FileName);
     }
     void Import(string file)
@@ -424,15 +424,15 @@ internal sealed class GifEditor : Window
         var options=new GifExportDialog(movie);
         options.Owner=this;
         if(options.ShowDialog()!=true)return;
-        var dialog=new SaveFileDialog { Filter="GIF 動圖|*.gif", FileName=Path.GetFileNameWithoutExtension(input)+"-編輯.gif",InitialDirectory=Path.GetDirectoryName(input) };
+        var dialog=new SaveFileDialog { Filter=L.T("GIF 動圖|*.gif"), FileName=Path.GetFileNameWithoutExtension(input)+L.T("-編輯.gif"),InitialDirectory=Path.GetDirectoryName(input) };
         if(dialog.ShowDialog(this)!=true)return;
         if(movie.State.Cells.Any(c=>string.Equals(c.File,dialog.FileName,StringComparison.OrdinalIgnoreCase)))
-        { UI.Error("請指定新檔名，避免覆蓋剪輯來源。");return; }
+        { UI.Error(L.T("請指定新檔名，避免覆蓋剪輯來源。"));return; }
         string tmp=dialog.FileName+"."+Guid.NewGuid()+".tmp";
         saving=new CancellationTokenSource();
         var token=saving.Token;
-        var progress=new Progress<int>(n=>{if(saving!=null)info.Text=$"正在編碼   {n}%";});
-        export.Content="取消匯出";
+        var progress=new Progress<int>(n=>{if(saving!=null)info.Text=L.F("正在編碼   {0}%", n);});
+        export.Content=L.T("取消匯出");
         var root=(DockPanel)Content;
         var disabled=root.Children.OfType<UIElement>().Where(c=>c!=export.Parent).ToList();
         disabled.ForEach(c=>c.IsEnabled=false);
@@ -446,15 +446,15 @@ internal sealed class GifEditor : Window
             token.ThrowIfCancellationRequested();
             Compat.Move(tmp,dialog.FileName);
             clean=movie.State;
-            info.Text=$"已匯出   {result.Width} px   ·   {result.Frames} 格   ·   {result.Bytes/1000000.0:0.000} MB";
+            info.Text=L.F("已匯出   {0} px   ·   {1} 格   ·   {2:0.000} MB", result.Width, result.Frames, result.Bytes/1000000.0);
             UI.OpenLink(info,dialog.FileName);
             saved(dialog.FileName);
         }
-        catch(OperationCanceledException){info.Text="已取消，編輯內容仍在。";}
+        catch(OperationCanceledException){info.Text=L.T("已取消，編輯內容仍在。");}
         catch(Exception ex){UI.Error(ex.Message);}
         finally
         {
-            saving.Dispose();saving=null; disabled.ForEach(c=>c.IsEnabled=true);export.Content="匯出 GIF";
+            saving.Dispose();saving=null; disabled.ForEach(c=>c.IsEnabled=true);export.Content=L.T("匯出 GIF");
             if(File.Exists(tmp)) File.Delete(tmp);
         }
     }
@@ -465,10 +465,10 @@ internal sealed class GifExportDialog : Window
     public Movie.ExportOptions? Result { get;private set; }
     public GifExportDialog(Movie movie)
     {
-        UI.Surface(this,"PixelGrab    /    匯出 GIF",465,485);
+        UI.Surface(this,L.T("PixelGrab    /    匯出 GIF"),465,485);
         MinWidth=438;MinHeight=475;
         var body=new StackPanel { Margin=new Thickness(18,10,18,8) }; Content=body;
-        body.Children.Add(UI.Text($"{movie.State.Size.Width} × {movie.State.Size.Height}    ·    {Stamp(movie.Duration)}    ·    {movie.Count} 格",16,UI.Ink,true));
+        body.Children.Add(UI.Text(L.F("{0} × {1}    ·    {2}    ·    {3} 格", movie.State.Size.Width, movie.State.Size.Height, Stamp(movie.Duration), movie.Count),16,UI.Ink,true));
         var choices=new UniformGrid { Columns=3,Margin=new Thickness(0,8,0,8) }; body.Children.Add(choices);
         TextBox Field(string name,int n)
         {
@@ -476,34 +476,34 @@ internal sealed class GifExportDialog : Window
             var input=new TextBox {Text=n.ToString(),Width=90}; UI.Dock(row,input,Dock.Right);
             row.Children.Add(UI.Text(name,14));body.Children.Add(row);return input;
         }
-        var width=Field("輸出寬度 px（等比例）",movie.State.Size.Width);
-        var fps=Field("FPS 上限（0 維持原始時間）",0);
-        var loops=Field("播放次數（0 無限循環）",movie.Loops);
-        var limit=Field("容量上限 MB（0 不限）",0);
+        var width=Field(L.T("輸出寬度 px（等比例）"),movie.State.Size.Width);
+        var fps=Field(L.T("FPS 上限（0 維持原始時間）"),0);
+        var loops=Field(L.T("播放次數（0 無限循環）"),movie.Loops);
+        var limit=Field(L.T("容量上限 MB（0 不限）"),0);
         var shortcuts=new WrapPanel();
         foreach(int amount in new[]{1,2,5,10,0})
-            shortcuts.Children.Add(Key(amount==0?"不限":amount+" MB",()=>limit.Text=amount.ToString()));
+            shortcuts.Children.Add(Key(amount==0?L.T("不限"):amount+" MB",()=>limit.Text=amount.ToString()));
         body.Children.Add(shortcuts);
-        var lite=new CheckBox {Content="使用精簡色盤",Margin=new Thickness(0,5,0,5)}; body.Children.Add(lite);
+        var lite=new CheckBox {Content=L.T("使用精簡色盤"),Margin=new Thickness(0,5,0,5)}; body.Children.Add(lite);
         void Option(string label,int w,int rate,bool reduced)
         {
             choices.Children.Add(Key(label,()=> {width.Text=Math.Min(movie.State.Size.Width,w).ToString();fps.Text=rate.ToString();lite.IsChecked=reduced;}));
         }
-        Option("原尺寸",16384,0,false);Option("平衡",960,10,false);Option("輕量",640,6,true);
-        body.Children.Add(UI.Text("設定上限後會視需要縮小尺寸、精簡色盤及降低幀率。匯出前會驗證容量。透明區域以白色合成。",12,UI.Muted));
+        Option(L.T("原尺寸"),16384,0,false);Option(L.T("平衡"),960,10,false);Option(L.T("輕量"),640,6,true);
+        body.Children.Add(UI.Text(L.T("設定上限後會視需要縮小尺寸、精簡色盤及降低幀率。匯出前會驗證容量。透明區域以白色合成。"),12,UI.Muted));
         int Read(TextBox field,int min,int max)
         {
             if(int.TryParse(field.Text,out int n) && n>=min && n<=max) return n;
-            field.Focus(); throw new ArgumentException($"請輸入 {min} 至 {max} 的整數。");
+            field.Focus(); throw new ArgumentException(L.F("請輸入 {0} 至 {1} 的整數。", min, max));
         }
         Movie.ExportOptions ReadOptions()=>new(Read(width,1,16384),Read(fps,0,50),Read(loops,0,65536),Read(limit,0,4096)*1000000L,lite.IsChecked==true);
-        var estimate=UI.Text("可先試算輸出容量，不會修改原檔。",12,UI.Accent);
+        var estimate=UI.Text(L.T("可先試算輸出容量，不會修改原檔。"),12,UI.Accent);
         estimate.Margin=new Thickness(2,4,2,3);body.Children.Add(estimate);
         var commands=new StackPanel { Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right };
-        var save=UI.Btn("選擇儲存位置",()=> {Result=ReadOptions();DialogResult=true;},true);
+        var save=UI.Btn(L.T("選擇儲存位置"),()=> {Result=ReadOptions();DialogResult=true;},true);
         CancellationTokenSource? estimating=null;
         Closed+=(_,_)=>estimating?.Cancel();
-        var test=UI.Btn("試算容量",()=>{});
+        var test=UI.Btn(L.T("試算容量"),()=>{});
         test.Click+=async (_,_) =>
         {
             if(estimating!=null){ estimating.Cancel();return; }
@@ -512,22 +512,22 @@ internal sealed class GifExportDialog : Window
                 var current=ReadOptions();
                 estimating=new CancellationTokenSource();
                 var token=estimating.Token;
-                test.Content="停止試算"; save.IsEnabled=false;
-                estimate.Text="正在試算，會使用暫存空間…";
+                test.Content=L.T("停止試算"); save.IsEnabled=false;
+                estimate.Text=L.T("正在試算，會使用暫存空間…");
                 using var copy=movie.Snapshot();
                 var result=await Task.Run(()=>
                 {
                     using var tmp=new FileStream(Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".tmp"),FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None,4096,FileOptions.DeleteOnClose);
                     return copy.Export(tmp,current,token);
                 });
-                estimate.Text=ReadOptions()==current?$"預估 {result.Bytes/1000000.0:0.000} MB   ·   {result.Width} px   ·   {result.Frames} 格":"設定已變更，請重新試算。";
+                estimate.Text=ReadOptions()==current?L.F("預估 {0:0.000} MB   ·   {1} px   ·   {2} 格", result.Bytes/1000000.0, result.Width, result.Frames):L.T("設定已變更，請重新試算。");
             }
-            catch(OperationCanceledException) {estimate.Text="已停止試算。";}
+            catch(OperationCanceledException) {estimate.Text=L.T("已停止試算。");}
             catch(Exception ex){estimate.Text=ex.Message;}
-            finally{estimating?.Dispose();estimating=null;test.Content="試算容量";save.IsEnabled=true;}
+            finally{estimating?.Dispose();estimating=null;test.Content=L.T("試算容量");save.IsEnabled=true;}
         };
-        foreach(var field in new[]{width,fps,loops,limit})field.TextChanged+=(_,_)=>estimate.Text="設定已變更，可重新試算。";
-        lite.Click+=(_,_)=>estimate.Text="設定已變更，可重新試算。";
+        foreach(var field in new[]{width,fps,loops,limit})field.TextChanged+=(_,_)=>estimate.Text=L.T("設定已變更，可重新試算。");
+        lite.Click+=(_,_)=>estimate.Text=L.T("設定已變更，可重新試算。");
         commands.Children.Add(test); commands.Children.Add(save); body.Children.Add(commands);
     }
 }

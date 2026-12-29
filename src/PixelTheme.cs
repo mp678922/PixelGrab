@@ -90,7 +90,7 @@ internal static partial class UI
             return;
         }
         var dialog = new Window { ResizeMode = ResizeMode.NoResize, SizeToContent = SizeToContent.Height };
-        Surface(dialog, "PixelGrab    /    提醒", 410, double.NaN);
+        Surface(dialog, L.T("PixelGrab    /    提醒"), 410, double.NaN);
         if (app.Windows.OfType<Window>().FirstOrDefault(w => w.IsVisible && w.IsActive) is Window owner)
         {
             dialog.Owner = owner; dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -100,7 +100,7 @@ internal static partial class UI
         {
             MaxHeight = 260, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = Text(message, 14)
         });
-        var ok = Btn("知道了", dialog.Close, true);
+        var ok = Btn(L.T("知道了"), dialog.Close, true);
         ok.IsDefault = ok.IsCancel = true; ok.HorizontalAlignment = HorizontalAlignment.Right;
         panel.Children.Add(ok.Space(0, 16, 0, 0));
         dialog.Content = panel;

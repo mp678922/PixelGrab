@@ -65,7 +65,7 @@ internal sealed partial class Selection : Form
     {
         this.precise = (mode is Mode.Region or Mode.Gif) && precise;
         this.magnify = mode == Mode.Color || this.precise || (mode == Mode.Region && magnifier);
-        this.confirmText = confirmText;
+        this.confirmText = L.T(confirmText);
         this.mode = mode; this.frozen = frozen; this.desktop = desktop;
         windows = mode == Mode.Window ? Desktop.Windows(desktop) : [];
         AutoScaleMode = AutoScaleMode.None;
@@ -270,7 +270,7 @@ internal sealed partial class Selection : Form
         {
             ink.Paint(g, label);
             if (cancelUntil > 0)
-                TextRenderer.DrawText(g, "已有標註，再按一次 Esc 或右鍵才會捨棄", label,
+                TextRenderer.DrawText(g, L.T("已有標註，再按一次 Esc 或右鍵才會捨棄"), label,
                     new Point(box.Left, Math.Max(0, box.Top - 28)), PixelOverlay.Rgb(UI.Skin.OnPrimary), PixelOverlay.Highlight);
             return;
         }

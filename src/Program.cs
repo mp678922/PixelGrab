@@ -80,7 +80,7 @@ internal static class Shutter
     static readonly Lazy<System.Media.SoundPlayer> player = new(() =>
     {
         var stream = typeof(Shutter).Assembly.GetManifestResourceStream("PixelGrab.Capture.wav")
-            ?? throw new FileNotFoundException("找不到快門音效。");
+            ?? throw new FileNotFoundException(L.T("找不到快門音效。"));
         var sound = new System.Media.SoundPlayer(stream);
         sound.Load();
         return sound;
@@ -102,7 +102,7 @@ internal sealed partial class Controller : IDisposable
     Shelf? shelf;
     internal bool HasShelf => shelf != null;
     public Shelf Shelf => shelf ??= new Shelf(store, p, Run, OpenSettings,
-        _ => { saveTimer.Stop(); saveTimer.Start(); }, () => ShowSettings(true), deferHistory: true, help: OpenHelp, needsHelp: ()=>printScreen.NeedsHelp, hint: () => Notice("PixelGrab 仍在右下角待命。點系統匣圖示可再開啟小窗。"));
+        _ => { saveTimer.Stop(); saveTimer.Start(); }, () => ShowSettings(true), deferHistory: true, help: OpenHelp, needsHelp: ()=>printScreen.NeedsHelp, hint: () => Notice(L.T("PixelGrab 仍在右下角待命。點系統匣圖示可再開啟小窗。")));
     Settings? settings;
     bool busy;
     string? lastVideo;
@@ -111,12 +111,13 @@ internal sealed partial class Controller : IDisposable
     public Controller(Storage store, Action? playShutter = null,bool trial=false)
     {
         this.store = store; p = store.Read();this.trial=trial;
-        if(trial){p.Folder=Path.Combine(store.Root,"測試輸出");p.Keys.Clear();}
-        store.Recognized=(text,image)=>PresentOther(Shelf.AddText(text,image),"已辨識文字",null);
+        L.Use(p.Language);
+        if(trial){p.Folder=Path.Combine(store.Root,L.T("測試輸出"));p.Keys.Clear();}
+        store.Recognized=(text,image)=>PresentOther(Shelf.AddText(text,image),L.T("已辨識文字"),null);
         this.playShutter = playShutter ?? Shutter.Play;
         saveTimer.Tick += (_, _) => { saveTimer.Stop(); store.Write(p); };
         UI.ApplyPalette(p.PixelColor);
-        tray = new F.NotifyIcon { Text = trial?"PixelGrab  首次啟動測試":"PixelGrab  0.86.0", Icon = Icon.ExtractAssociatedIcon(F.Application.ExecutablePath!) ?? SystemIcons.Application };
+        tray = new F.NotifyIcon { Text = trial?L.T("PixelGrab  首次啟動測試"):"PixelGrab  0.87.0", Icon = Icon.ExtractAssociatedIcon(F.Application.ExecutablePath!) ?? SystemIcons.Application };
         printScreen = new PrintScreenControl(store.Root, new WindowsPrintScreen(keys));
         printScreen.CaptureRequested += mode => Application.Current.Dispatcher.BeginInvoke(() => Run(mode));
         keys.PrintScreenPressed += source => printScreen.OnPressed(Desktop.OtherAppInForeground(), source);
@@ -143,33 +144,33 @@ internal sealed partial class Controller : IDisposable
     void SetMenu()
     {
         var menu = new F.ContextMenuStrip { Renderer = new TrayRenderer(), ShowImageMargin = false };
-        menu.Items.Add("開啟 PixelGrab",null,(_,_)=> { if(!busy) Shelf.Reveal(); });
+        menu.Items.Add(L.T("開啟 PixelGrab"),null,(_,_)=> { if(!busy) Shelf.Reveal(); });
         menu.Items.Add(new F.ToolStripSeparator());
         void Add(string label, Mode mode)
         {
             var item=new F.ToolStripMenuItem(label) {ShortcutKeyDisplayString=p.Keys.GetValueOrDefault(mode,"")};
             item.Click+=(_,_)=>Run(mode); menu.Items.Add(item);
         }
-        Add("截圖",Mode.Region);
-        Add("錄製 GIF",Mode.Gif);
+        Add(L.T("截圖"),Mode.Region);
+        Add(L.T("錄製 GIF"),Mode.Gif);
         menu.Items.Add(new F.ToolStripSeparator());
-        menu.Items.Add("開啟輸出資料夾", null, (_, _) => { try { UI.OpenFolder(p.Folder); } catch (Exception e) { Warn(e.Message); } });
-        var privacy=new F.ToolStripMenuItem(p.PrivateTips?"隱私模式  ✓":"隱私模式"){Checked=p.PrivateTips};
+        menu.Items.Add(L.T("開啟輸出資料夾"), null, (_, _) => { try { UI.OpenFolder(p.Folder); } catch (Exception e) { Warn(e.Message); } });
+        var privacy=new F.ToolStripMenuItem(p.PrivateTips?L.T("隱私模式  ✓"):L.T("隱私模式")){Checked=p.PrivateTips};
         privacy.Click+=(_,_)=>{
             ClearTip();p.PrivateTips=privacy.Checked=!p.PrivateTips;
-            privacy.Text=p.PrivateTips?"隱私模式  ✓":"隱私模式";
+            privacy.Text=p.PrivateTips?L.T("隱私模式  ✓"):L.T("隱私模式");
             saveTimer.Stop();saveTimer.Start();
         };
         menu.Items.Add(privacy);
-        if(available!=null)menu.Items.Add("更新至 "+available.version+"…",null,(_,_)=>CheckUpdate(true));
-        menu.Items.Add("設定…", null, (_, _) => OpenSettings());
+        if(available!=null)menu.Items.Add(L.T("更新至 ")+available.version+"…",null,(_,_)=>CheckUpdate(true));
+        menu.Items.Add(L.T("設定…"), null, (_, _) => OpenSettings());
         menu.Items.Add(new F.ToolStripSeparator());
-        menu.Items.Add(trial?"結束首次啟動測試":"結束 PixelGrab", null, (_, _) =>
+        menu.Items.Add(trial?L.T("結束首次啟動測試"):L.T("結束 PixelGrab"), null, (_, _) =>
         {
-            if(updating){Warn("正在更新，請稍候。");return;}
-            if(shelf?.Combining==true){Warn("請等圖片處理完成。");return;}
-            if (busy) { Warn("請先完成擷取，或按 Esc 取消。"); return; }
-            if (printScreen.Busy) { Warn("正在處理 Print Screen，請稍後再結束。"); return; }
+            if(updating){Warn(L.T("正在更新，請稍候。"));return;}
+            if(shelf?.Combining==true){Warn(L.T("請等圖片處理完成。"));return;}
+            if (busy) { Warn(L.T("請先完成擷取，或按 Esc 取消。")); return; }
+            if (printScreen.Busy) { Warn(L.T("正在處理 Print Screen，請稍後再結束。")); return; }
             foreach (var editor in Application.Current.Windows.OfType<Window>().Where(w => w.IsVisible && w is Editor or GifEditor).ToArray())
             {
                 editor.Close();
@@ -192,9 +193,9 @@ internal sealed partial class Controller : IDisposable
             var welcome = new Welcome(p, Startup(), next => { store.Write(next); p = next; });
             if(trial)
             {
-                welcome.Title="首次啟動測試  ·  不接管快捷鍵或登入啟動";
-                welcome.Print.Content="模擬 Print Screen（不改系統）";
-                welcome.Login.Content="模擬登入啟動（不改系統）";
+                welcome.Title=L.T("首次啟動測試  ·  不接管快捷鍵或登入啟動");
+                welcome.Print.Content=L.T("模擬 Print Screen（不改系統）");
+                welcome.Login.Content=L.T("模擬登入啟動（不改系統）");
             }
             if (welcome.ShowDialog() == true) enablePrint = welcome.Print.IsChecked == true;
             else store.Write(p);
@@ -212,12 +213,12 @@ internal sealed partial class Controller : IDisposable
         if(before!=(p.Keys.GetValueOrDefault(Mode.Gif,""),p.Keys.GetValueOrDefault(Mode.RepeatGif,"")))
         {
             SetMenu();
-            if(error.Length==0) Notice($"GIF 快捷鍵衝突，改用 {p.Keys[Mode.Gif]} 框選、{p.Keys[Mode.RepeatGif]} 原地重錄。");
+            if(error.Length==0) Notice(L.F("GIF 快捷鍵衝突，改用 {0} 框選、{1} 原地重錄。", p.Keys[Mode.Gif], p.Keys[Mode.RepeatGif]));
         }
         p.GifDefaults=false;
         if (!atLogin) Shelf.Reveal();
         else _ = Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(UI.Init));
-        if (error.Length > 0) Warn("快捷鍵無法使用，請至設定變更。" + error);
+        if (error.Length > 0) Warn(L.T("快捷鍵無法使用，請至設定變更。") + error);
         try
         {
             if (enablePrint) await printScreen.TakeAsync(Mode.Region);
@@ -241,7 +242,7 @@ internal sealed partial class Controller : IDisposable
         wizard.Closed += (_, _) => wizard = null;
         wizard.Show();
     }
-    void NoticeTrial()=>MessageBox.Show("首次啟動測試不會接管鍵盤。請按小窗的「截圖」體驗。");
+    void NoticeTrial()=>MessageBox.Show(L.T("首次啟動測試不會接管鍵盤。請按小窗的「截圖」體驗。"));
     void OpenSettings() => ShowSettings(false);
     void ShowSettings(bool appearance)
     {
@@ -259,7 +260,7 @@ internal sealed partial class Controller : IDisposable
         {
             string failed = trial?"":keys.Apply(next,next.GifDefaults);
             next.GifDefaults=false;
-            if (failed != "") { keys.Apply(p); return "快捷鍵衝突或無效，未套用。" + failed; }
+            if (failed != "") { keys.Apply(p); return L.T("快捷鍵衝突或無效，未套用。") + failed; }
             if(settings?.RecordingEdited!=true) next.Recording=p.Recording;
             else next.Recording.Last=p.Recording.Last;
             next.ColorFormat=p.ColorFormat;next.TipsSeen=p.TipsSeen;
@@ -269,6 +270,7 @@ internal sealed partial class Controller : IDisposable
             try { startup.Save(() => store.Write(next)); }
             catch (Exception ex) { if(!trial)keys.Apply(p); return ex.Message; }
             ClearTip();p = next;
+            L.Use(p.Language);
             if (shelf != null) shelf.Apply(p); else UI.ApplyPalette(p.PixelColor);
             SetMenu(); return "";
         }, OpenWizard, startup,trial?null:()=>CheckUpdate(true));
@@ -279,7 +281,7 @@ internal sealed partial class Controller : IDisposable
     void Notice(string text, bool warn = false, string? video = null)
     {
         lastVideo = video;
-        tray.ShowBalloonTip(3000, warn ? "PixelGrab  ·  注意" : "PixelGrab", text.Substring(0, Math.Min(text.Length, 230)), warn ? F.ToolTipIcon.Warning : F.ToolTipIcon.Info);
+        tray.ShowBalloonTip(3000, warn ? L.T("PixelGrab  ·  注意") : "PixelGrab", text.Substring(0, Math.Min(text.Length, 230)), warn ? F.ToolTipIcon.Warning : F.ToolTipIcon.Info);
     }
     RecordingState? recording;
     Window? undoGif;
@@ -291,14 +293,14 @@ internal sealed partial class Controller : IDisposable
             Width=260,Height=52,Left=SystemParameters.WorkArea.Right-278,Top=SystemParameters.WorkArea.Bottom-76};
         var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(1)};
         int left=8;
-        var button=UI.Btn("已取消錄製   ·   復原 GIF（8）",()=>{
+        var button=UI.Btn(L.T("已取消錄製   ·   復原 GIF（8）"),()=>{
             stream.Position=0;
             var file=Storage.Export(p,source,Mode.Gif,"gif",dst=>stream.CopyTo(dst));
-            popup.Close();PresentOther(Shelf.AddGif(file,points.Length==0?null:points),"已復原 GIF",null);
+            popup.Close();PresentOther(Shelf.AddGif(file,points.Length==0?null:points),L.T("已復原 GIF"),null);
         },true);
         popup.Content=button;
         popup.Closed+=(_,_)=>{timer.Stop();stream.Dispose();undoGif=null;};
-        timer.Tick+=(_,_)=>{if(--left<=0)popup.Close();else button.Content=$"已取消錄製   ·   復原 GIF（{left}）";};
+        timer.Tick+=(_,_)=>{if(--left<=0)popup.Close();else button.Content=L.F("已取消錄製   ·   復原 GIF（{0}）", left);};
         popup.Show();timer.Start();
     }
     internal Func<Rectangle,bool,Bitmap> GrabFrame { get; init; } = Desktop.Grab;
@@ -362,7 +364,7 @@ internal sealed partial class Controller : IDisposable
             else
             using (var snap = GrabFrame(bounds, p.Pointer && mode != Mode.Color && mode != Mode.Gif))
             using (var overlay = new Selection(mode, snap, bounds, gif ? precise:p.Precise, p.Magnifier,
-                mode==Mode.Gif ? "下一步" : mode != Mode.Region ? "確認截圖" : p.For(mode).Review ? "進入編輯" : p.For(mode).Copy ? "複製" : "確認截圖"))
+                mode==Mode.Gif ? L.T("下一步") : mode != Mode.Region ? L.T("確認截圖") : p.For(mode).Review ? L.T("進入編輯") : p.For(mode).Copy ? L.T("複製") : L.T("確認截圖")))
             {
                 if(mode==Mode.Gif) overlay.PreviousArea=p.Recording.Last;
                 if(mode==Mode.Region)
@@ -381,7 +383,7 @@ internal sealed partial class Controller : IDisposable
                     if(chosen is Rectangle point) overlay.Samples.Add(snap.GetPixel(point.X,point.Y).ToArgb());
                     if(overlay.Samples.Count>0)
                     {
-                        PresentOther(Shelf.AddColors(overlay.Samples),"已取色",new Rectangle(F.Cursor.Position,new D.Size(1,1)));
+                        PresentOther(Shelf.AddColors(overlay.Samples),L.T("已取色"),new Rectangle(F.Cursor.Position,new D.Size(1,1)));
                         restore=false;
                     }
                     return;
@@ -404,8 +406,8 @@ internal sealed partial class Controller : IDisposable
                     {
                         string text=await Images.ReadText(image);
                         if(string.IsNullOrWhiteSpace(text))
-                            Push(new(Kind.Text,"找不到文字","請放大範圍後再試",target,("重新框選",()=>Run(Mode.Ocr)),Warning:true,History:false));
-                        else { PresentOther(Shelf.AddText(text,image),"已辨識文字",target);restore=false; }
+                            Push(new(Kind.Text,L.T("找不到文字"),L.T("請放大範圍後再試"),target,(L.T("重新框選"),()=>Run(Mode.Ocr)),Warning:true,History:false));
+                        else { PresentOther(Shelf.AddText(text,image),L.T("已辨識文字"),target);restore=false; }
                         return;
                     }
                     if (overlay.OpenEditor || (mode is Mode.Region or Mode.Mark && p.For(mode).Review && overlay.PendingMarks.Length > 0))
@@ -443,18 +445,18 @@ internal sealed partial class Controller : IDisposable
                 if(path!=null)
                 {
                     p.Recording.Last=target;
-                    try { store.Write(p); } catch(Exception e) { Warn("GIF 已存檔，無法記住範圍。"+e.Message); }
+                    try { store.Write(p); } catch(Exception e) { Warn(L.T("GIF 已存檔，無法記住範圍。")+e.Message); }
                     restore=false;
                     PresentOther(Shelf.AddGif(path,state.Points.Count>0?state.Points.ToArray():null),
-                        state.Limited?"容量已滿，已存 GIF":"已儲存 GIF",target,state.Limited,state);
+                        state.Limited?L.T("容量已滿，已存 GIF"):L.T("已儲存 GIF"),target,state.Limited,state);
                 }
             }
         }
         catch (Exception ex)
         {
             restore=wasVisible;
-            Push(new(Kind.Photo,"擷取未完成",ex.Message,selection,("重新擷取",()=>Run(repeat?Mode.RepeatGif:precise?Mode.PreciseGif:mode)),
-                ("設定",OpenSettings),Warning:true,History:false));
+            Push(new(Kind.Photo,L.T("擷取未完成"),ex.Message,selection,(L.T("重新擷取"),()=>Run(repeat?Mode.RepeatGif:precise?Mode.PreciseGif:mode)),
+                (L.T("設定"),OpenSettings),Warning:true,History:false));
         }
         finally
         {
@@ -502,7 +504,7 @@ internal sealed partial class Controller : IDisposable
         {
             if (delivered?.Contains(name) == true) { ok.Add(name); return; }
             try { action(); wroteOutput = true; ok.Add(name); delivered?.Add(name); }
-            catch (Exception ex) { errors.Add(name + "失敗，" + ex.Message); }
+            catch (Exception ex) { errors.Add(L.T(name) + L.T("失敗，") + ex.Message); }
         }
         if (flow.Copy) Perform("複製", () => Desktop.Copy(image));
         string? historyPath = priorHistory,outputPath=null;
@@ -518,7 +520,7 @@ internal sealed partial class Controller : IDisposable
         if (giveFeedback && flow.CaptureSound)
         {
             try { playShutter(); }
-            catch (Exception ex) { Debug.WriteLine("快門音效無法播放，" + ex.Message); }
+            catch (Exception ex) { Debug.WriteLine(L.T("快門音效無法播放，") + ex.Message); }
         }
         string message = $"{image.Width} × {image.Height} px" + (ok.Count > 0 ? "  ·  已" + string.Join("、", ok) : "");
         bool openEditor=!edited && (flow.Edit || ok.Count==0 || (flow.Copy && !ok.Contains("複製") && historyPath==null && outputPath==null));
@@ -536,9 +538,9 @@ internal sealed partial class Controller : IDisposable
         if(!openEditor && (!edited || success) && (!success || flow.Display==0 || (flow.Reveal && !addedToHistory)) && (wroteOutput || !success))
         {
             try {PhotoTip(image,captured,flow,source,mode,historyPath,outputPath,ok,!success);}
-            catch(Exception ex){ Debug.WriteLine(ex);Notice(success?Outcome(ok.Contains("複製"),addedToHistory,ok.Contains("存檔")):"部分輸出未完成",!success); }
+            catch(Exception ex){ Debug.WriteLine(ex);Notice(success?Outcome(ok.Contains("複製"),addedToHistory,ok.Contains("存檔")):L.T("部分輸出未完成"),!success); }
         }
-        else if(!success)Warn(p.PrivateTips?"部分輸出未完成":string.Join(Environment.NewLine,errors));
+        else if(!success)Warn(p.PrivateTips?L.T("部分輸出未完成"):string.Join(Environment.NewLine,errors));
         if (openEditor) new Editor(new Bitmap(image), p, store: store, unretained: ok.Count == 0,
             copyFailed: flow.Copy && !ok.Contains("複製")){VersionSource=historyPath}.Show();
         return success;
@@ -548,7 +550,7 @@ internal sealed partial class Controller : IDisposable
         updateTimer?.Stop();disposed=true;
         ClearTip();undoGif?.Close(); saveTimer.Stop(); store.Recognized=null;
         try { if(!trial)printScreen.Shutdown(); }
-        catch (Exception ex) { UI.Error("Print Screen 尚未完全還原，請重新啟動 PixelGrab 並開啟 Print Screen 設定。" + ex.Message); }
+        catch (Exception ex) { UI.Error(L.T("Print Screen 尚未完全還原，請重新啟動 PixelGrab 並開啟 Print Screen 設定。") + ex.Message); }
         finally { keys.Dispose(); tray.Visible = false; tray.ContextMenuStrip?.Dispose(); tray.Dispose(); }
         store.Write(p);
     }

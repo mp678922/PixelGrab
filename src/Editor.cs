@@ -35,9 +35,9 @@ internal sealed partial class Editor : Window
     readonly Dictionary<D.Color, Button> swatches = [];
     readonly List<Point> points = [];
     readonly Button undoButton, redoButton;
-    readonly TextBlock widthLabel = UI.Text("粗細", 13);
+    readonly TextBlock widthLabel = UI.Text(L.T("粗細"), 13);
 
-    static readonly string[] names = ["畫筆", "螢光筆", "橡皮擦", "箭頭", "直線", "矩形", "橢圓", "文字", "編號", "遮蔽", "馬賽克", "模糊", "裁切"];
+    readonly string[] names = [L.T("畫筆"), L.T("螢光筆"), L.T("橡皮擦"), L.T("箭頭"), L.T("直線"), L.T("矩形"), L.T("橢圓"), L.T("文字"), L.T("編號"), L.T("遮蔽"), L.T("馬賽克"), L.T("模糊"), L.T("裁切")];
     readonly EditorDocument doc;
     Tool? tool;
     D.Color color = D.Color.FromArgb(226, 58, 66);
@@ -61,7 +61,7 @@ internal sealed partial class Editor : Window
         if (marks != null) foreach (var mark in marks) doc.Add(mark);
         protectOriginal = complete != null || unretained;
         retryCopy = copyFailed;
-        UI.Surface(this, complete == null ? "PixelGrab    /    編輯圖片" : "PixelGrab    /    直接標註", 1024, 700);
+        UI.Surface(this, complete == null ? L.T("PixelGrab    /    編輯圖片") : L.T("PixelGrab    /    直接標註"), 1024, 700);
         MinHeight = 430; MinWidth = 620;
         if (location is D.Rectangle area)
         {
@@ -83,7 +83,7 @@ internal sealed partial class Editor : Window
         guide.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Primary");
         var root = new DockPanel();
         var tools = new UniformGrid { Rows = 1, Columns = 10 }.Space(10, 6, 10, 6);
-        pointerButton = EditorIcons.Button("選取", () => Select(null), vertical: true);
+        pointerButton = EditorIcons.Button(L.T("選取"), () => Select(null), vertical: true);
         tools.Children.Add(pointerButton);
         Toolbar(tools);
         tools.SizeChanged += (_, _) =>
@@ -105,23 +105,25 @@ internal sealed partial class Editor : Window
             button.Padding = new Thickness(7, 6, 7, 6);
             return button;
         }
-        undoButton = ActionIcon("復原", () => Move(false), "復原  Ctrl + Z");
-        redoButton = ActionIcon("重做", () => Move(true), "重做  Ctrl + Y");
-        if (complete != null) UI.Dock(footer, EditorIcons.Button("完成標註", Commit, true), Dock.Right);
-        if (!reviewOnly) UI.Dock(footer, EditorIcons.Button("另存", Save), Dock.Right);
-        if (!reviewOnly) UI.Dock(footer, EditorIcons.Button("複製", Copy, complete == null), Dock.Right);
-        UI.Dock(footer, ActionIcon("縮小", () => Zoom(.8)), Dock.Left);
-        UI.Dock(footer, ActionIcon("適合視窗", () => { fit = true; LayoutImage(); }), Dock.Left);
-        UI.Dock(footer, ActionIcon("放大", () => Zoom(1.25)), Dock.Left);
+        undoButton = ActionIcon(L.T("復原"), () => Move(false), L.T("復原  Ctrl + Z"));
+        redoButton = ActionIcon(L.T("重做"), () => Move(true), L.T("重做  Ctrl + Y"));
+        if (complete != null) UI.Dock(footer, EditorIcons.Button(L.T("完成標註"), Commit, true), Dock.Right);
+        if (!reviewOnly) UI.Dock(footer, EditorIcons.Button(L.T("另存"), Save), Dock.Right);
+        if (!reviewOnly) UI.Dock(footer, EditorIcons.Button(L.T("複製"), Copy, complete == null), Dock.Right);
+        UI.Dock(footer, ActionIcon(L.T("縮小"), () => Zoom(.8)), Dock.Left);
+        UI.Dock(footer, ActionIcon(L.T("適合視窗"), () => { fit = true; LayoutImage(); }), Dock.Left);
+        UI.Dock(footer, ActionIcon(L.T("放大"), () => Zoom(1.25)), Dock.Left);
         UI.Dock(footer, undoButton.Space(9, 2, 2, 2), Dock.Left);
         UI.Dock(footer, redoButton, Dock.Left);
-        UI.Dock(footer, ActionIcon("順轉 90°", () => Transform(doc.Rotate)), Dock.Left);
-        UI.Dock(footer, ActionIcon("調整尺寸", ResizeImage), Dock.Left);
-        if (!reviewOnly) UI.Dock(footer, ActionIcon("辨識文字", async () => { try { FinishText(); using var copy = (Bitmap)bitmap.Clone(); if(store?.Recognized is { } receive) receive(await Images.ReadText(copy),copy); else await UI.Ocr(copy); } catch (Exception e) { UI.Error(e.Message); } }), Dock.Left);
-        status.TextTrimming = TextTrimming.CharacterEllipsis;
-        status.TextWrapping = TextWrapping.NoWrap;
+        UI.Dock(footer, ActionIcon(L.T("順轉 90°"), () => Transform(doc.Rotate)), Dock.Left);
+        UI.Dock(footer, ActionIcon(L.T("調整尺寸"), ResizeImage), Dock.Left);
+        if (!reviewOnly) UI.Dock(footer, ActionIcon(L.T("辨識文字"), async () => { try { FinishText(); using var copy = (Bitmap)bitmap.Clone(); if(store?.Recognized is { } receive) receive(await Images.ReadText(copy),copy); else await UI.Ocr(copy); } catch (Exception e) { UI.Error(e.Message); } }), Dock.Left);
+        status.TextTrimming = TextTrimming.None;
+        status.TextWrapping = TextWrapping.Wrap;
         status.SetBinding(ToolTipProperty, new System.Windows.Data.Binding("Text") { Source = status });
-        footer.Children.Add(status.Space(10, 0, 2, 0)); UI.Dock(root, footer, Dock.Bottom);
+        UI.Dock(root, footer, Dock.Bottom);
+        status.HorizontalAlignment=HorizontalAlignment.Center;
+        UI.Dock(root,status.Space(12,3,12,0),Dock.Bottom);
         canvas.HorizontalAlignment = HorizontalAlignment.Center; canvas.VerticalAlignment = VerticalAlignment.Center;
         canvas.Children.Add(image); canvas.Children.Add(overlay);
         overlay.Children.Add(outline); overlay.Children.Add(guide); overlay.Children.Add(input);
@@ -221,7 +223,7 @@ internal sealed partial class Editor : Window
         else if (e.Key == Key.Y) Move(true);
         else if (reviewOnly && e.Key is Key.C or Key.S)
         {
-            warning.Text = "按「完成標註」才能輸出，請先檢查圖片內容。";
+            warning.Text = L.T("按「完成標註」才能輸出，請先檢查圖片內容。");
         }
         else if (e.Key == Key.C) Copy();
         else if (e.Key == Key.S) Save();
@@ -281,7 +283,7 @@ internal sealed partial class Editor : Window
         if (!pointer && HasArea(tool))
         {
             var r = Selection.Between(points[0], pt);
-            ShowGuide(r); status.Text = $"{names[(int)tool!.Value]}   ·   {r.Width} × {r.Height} px   ·   Esc 取消";
+            ShowGuide(r); status.Text = L.F("{0}   ·   {1} × {2} px   ·   Esc 取消", names[(int)tool!.Value], r.Width, r.Height);
             if (tool is Tool.Crop or Tool.Blur or Tool.Pixelate or Tool.Mask) return;
             if (r.Width == 0 || r.Height == 0) { image.Source = Images.Source(bitmap); return; }
         }
@@ -425,13 +427,13 @@ internal sealed partial class Editor : Window
         ShowSelection(Typing ? null : doc.GetObject(selected));
         objectActions.Visibility = When(selected >= 0 && !Typing);
         if (Typing) PositionInput();
-        status.Text = pointer && selected >= 0 && !Typing ? "拖曳移動　方向鍵微調　Delete 刪除"
-            : tool == null ? $"{bitmap.Width} × {bitmap.Height}   ·   {scale:P0}   ·   選擇工具開始編輯"
-            : Typing ? "Enter 完成　Shift + Enter 換行　Esc 取消"
-            : tool == Tool.Number ? $"下一個編號 {number.Text}　·　連續點擊自動遞增"
-            : tool is Tool.Pen or Tool.Highlight or Tool.Eraser ? "滾輪調整筆刷大小　·　拖曳繪製"
-            : tool == Tool.Text ? "點一下新增　拖曳移動　雙擊改字　Delete 刪除"
-            : tool is Tool.Pixelate or Tool.Blur ? "拖曳選取範圍，機密資訊請用實色遮蔽"
+        status.Text = pointer && selected >= 0 && !Typing ? L.T("拖曳移動　方向鍵微調　Delete 刪除")
+            : tool == null ? L.F("{0} × {1}   ·   {2:P0}   ·   選擇工具開始編輯", bitmap.Width, bitmap.Height, scale)
+            : Typing ? L.T("Enter 完成　Shift + Enter 換行　Esc 取消")
+            : tool == Tool.Number ? L.F("下一個編號 {0}　·　連續點擊自動遞增", number.Text)
+            : tool is Tool.Pen or Tool.Highlight or Tool.Eraser ? L.T("滾輪調整筆刷大小　·　拖曳繪製")
+            : tool == Tool.Text ? L.T("點一下新增　拖曳移動　雙擊改字　Delete 刪除")
+            : tool is Tool.Pixelate or Tool.Blur ? L.T("拖曳選取範圍，機密資訊請用實色遮蔽")
             : $"{bitmap.Width} × {bitmap.Height}   ·   {scale:P0}";
     }
     internal bool StepBrush(int delta)
@@ -458,13 +460,13 @@ internal sealed partial class Editor : Window
     {
         FinishText();
         var dialog = new Window { Owner = this, ResizeMode = ResizeMode.NoResize };
-        UI.Surface(dialog, "等比例縮放", 322, 206);
+        UI.Surface(dialog, L.T("等比例縮放"), 322, 206);
         var row = new StackPanel { Margin = new Thickness(18) };
-        row.Children.Add(UI.Text("輸入新的寬度（像素）").Space(0, 0, 0, 7));
+        row.Children.Add(UI.Text(L.T("輸入新的寬度（像素）")).Space(0, 0, 0, 7));
         var field = new TextBox { Text = bitmap.Width.ToString() }; row.Children.Add(field);
-        row.Children.Add(UI.Btn("套用", () =>
+        row.Children.Add(UI.Btn(L.T("套用"), () =>
         {
-            if (!int.TryParse(field.Text, out int width) || width is < 1 or > 32767) throw new ArgumentException("請輸入 1 至 32767");
+            if (!int.TryParse(field.Text, out int width) || width is < 1 or > 32767) throw new ArgumentException(L.T("請輸入 1 至 32767"));
             int height = Math.Max(1, (int)Math.Round(bitmap.Height * (double)width / bitmap.Width));
             Transform(() => doc.Resize(new D.Size(width, height))); dialog.Close();
         }, true).Space(0, 12, 0, 0));

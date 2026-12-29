@@ -14,17 +14,17 @@ internal sealed partial class Editor
     readonly StackPanel palette = Group("Colors"), penSize = Group("Width"), lettering = Group("Lettering"),
         stroke = Group("Stroke"), blurEdge = Group("BlurEdge");
     readonly ComboBox family = new() { Name = "FontFamilyPicker", Width = 176, DisplayMemberPath = "Name", SelectedValuePath = "Id",
-        IsTextSearchEnabled = true, MaxDropDownHeight = 320, ToolTip = "選擇已安裝的字型" };
+        IsTextSearchEnabled = true, MaxDropDownHeight = 320, ToolTip = L.T("選擇已安裝的字型") };
     readonly TextBox fontSize = new() { Name = "FontPixels", Width = 45, MaxLength = 3, TextAlignment = TextAlignment.Center,
-        VerticalAlignment = VerticalAlignment.Center, ToolTip = "8 到 200 像素，按 Enter 套用" };
-    readonly CheckBox outlineToggle = new() { Name = "EnableOutline", Content = "描邊", Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-    readonly ComboBox strokeWidth = new() { Name = "StrokeWidth", ItemsSource = Enumerable.Range(1, 12), Width = 58, MinWidth = 58, ToolTip = "描邊寬度（像素）" };
+        VerticalAlignment = VerticalAlignment.Center, ToolTip = L.T("8 到 200 像素，按 Enter 套用") };
+    readonly CheckBox outlineToggle = new() { Name = "EnableOutline", Content = L.T("描邊"), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+    readonly ComboBox strokeWidth = new() { Name = "StrokeWidth", ItemsSource = Enumerable.Range(1, 12), Width = 58, MinWidth = 58, ToolTip = L.T("描邊寬度（像素）") };
     readonly Slider feather = new() { Name = "Feather", Minimum = 0, Maximum = 64, Value = 10, Width = 138, IsSnapToTickEnabled = true, VerticalAlignment = VerticalAlignment.Center };
     readonly TextBox widthInput = Pixels("WidthPixels"), edgeInput = Pixels("EdgePixels");
     readonly Border sampleStroke = new() { Width = 35, CornerRadius = new CornerRadius(4), Margin = new Thickness(7,0,0,0) };
     readonly StackPanel sizes = new() { Orientation = Orientation.Horizontal };
     static TextBox Pixels(string name) => new() { Name = name, Width = 44, MaxLength = 3, VerticalAlignment = VerticalAlignment.Center,
-        TextAlignment = TextAlignment.Center, Padding = new Thickness(3), ToolTip = "輸入像素，Enter 套用，Esc 取消" };
+        TextAlignment = TextAlignment.Center, Padding = new Thickness(3), ToolTip = L.T("輸入像素，Enter 套用，Esc 取消") };
     (int multiplier,int offset) Units => tool switch
     {
         Tool.Highlight or Tool.Eraser => (4,0), Tool.Pixelate => (3,0), Tool.Blur => (2,0), Tool.Number => (2,24), _ => (1,0)
@@ -38,7 +38,7 @@ internal sealed partial class Editor
         void Step(int delta) => slider.Value = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.Value + delta));
         Button ButtonFor(int delta)
         {
-            var key = UI.Btn(delta < 0 ? "−" : "+", () => Step(delta), tip: delta < 0 ? "減少一格" : "增加一格");
+            var key = UI.Btn(delta < 0 ? "−" : "+", () => Step(delta), tip: delta < 0 ? L.T("減少一格") : L.T("增加一格"));
             key.Padding = new Thickness(1); key.Width = 29; key.Margin = new Thickness(3,0,3,0);
             return key;
         }
@@ -96,26 +96,26 @@ internal sealed partial class Editor
                 BorderBrush = UI.Brush("#60000000"), BorderThickness = new Thickness(1) };
             swatches[choice] = pick; palette.Children.Add(pick);
         }
-        customColor = UI.Btn("其他色", () => PickColor(false));
+        customColor = UI.Btn(L.T("其他色"), () => PickColor(false));
         palette.Children.Add(customColor);
-        customColor.ToolTip="選擇顏色，右鍵使用最近的自訂色";
+        customColor.ToolTip=L.T("選擇顏色，右鍵使用最近的自訂色");
         customColor.ContextMenuOpening+=(_,_)=>RecentMenu();
         RecentMenu();
         penSize.Children.Add(widthLabel.Space(0, 0, 8, 0));
         AddAdjuster(penSize,thickness,widthInput);
         penSize.Children.Add(sampleStroke);
-        foreach (var (label,value) in new[] { ("小",4), ("中",12), ("大",22) })
+        foreach (var (label,value) in new[] { (L.T("小"),4), (L.T("中"),12), (L.T("大"),22) })
         {
             var choice = UI.Btn(label, () => thickness.Value = value);
             choice.Margin = new Thickness(3,0,0,0); choice.Padding = new Thickness(6,2,6,2);
             sizes.Children.Add(choice);
         }
         penSize.Children.Add(sizes);
-        blurEdge.Children.Add(UI.Text("邊緣柔化", 13).Space(0, 0, 8, 0));
+        blurEdge.Children.Add(UI.Text(L.T("邊緣柔化"), 13).Space(0, 0, 8, 0));
         AddAdjuster(blurEdge,feather,edgeInput);
-        lettering.Children.Add(UI.Text("字型", 13).Space(0, 0, 6, 0));
+        lettering.Children.Add(UI.Text(L.T("字型"), 13).Space(0, 0, 6, 0));
         lettering.Children.Add(family);
-        lettering.Children.Add(UI.Text("字級", 13).Space(12, 0, 5, 0));
+        lettering.Children.Add(UI.Text(L.T("字級"), 13).Space(12, 0, 5, 0));
         Button Adjust(int delta)
         {
             var b = UI.Btn(delta < 0 ? "−" : "+", () => Restyle(typeStyle with { Size = typeStyle.Size + delta }));
@@ -129,7 +129,7 @@ internal sealed partial class Editor
             if (!syncing && family.SelectedValue is string id) Restyle(typeStyle with { Family = id });
         };
         stroke.Children.Add(outlineToggle);
-        strokeColor = UI.Btn("", () => PickColor(true), false, "描邊顏色");
+        strokeColor = UI.Btn("", () => PickColor(true), false, L.T("描邊顏色"));
         strokeColor.Content = strokeSample; strokeColor.Padding = new Thickness(5); strokeColor.Name = "StrokeColor";
         stroke.Children.Add(strokeColor);
         stroke.Children.Add(strokeWidth.Space(4, 0, 0, 0));
@@ -148,14 +148,14 @@ internal sealed partial class Editor
         int px = (int)thickness.Value * unit + offset;
         widthInput.Text = px.ToString();
         edgeInput.Text = ((int)feather.Value).ToString();
-        widthInput.ToolTip = $"{thickness.Minimum*unit+offset}–{thickness.Maximum*unit+offset} px，每格 {unit} px。Enter 套用，Esc 取消";
+        widthInput.ToolTip = L.F("{0}–{1} px，每格 {2} px。Enter 套用，Esc 取消", thickness.Minimum*unit+offset, thickness.Maximum*unit+offset, unit);
         sampleStroke.Height = Math.Min(26,px);
         sampleStroke.Background = AsBrush(color);
         sampleStroke.Visibility = When(tool is Tool.Pen or Tool.Arrow or Tool.Line or Tool.Box or Tool.Ellipse or Tool.Highlight);
         sizes.Visibility = When(tool is Tool.Eraser or Tool.Pixelate or Tool.Blur);
         if (sizes.Visibility == Visibility.Visible)
         {
-            string[] labels = tool == Tool.Blur ? ["輕", "中", "強"] : ["小","中","大"];
+            string[] labels = tool == Tool.Blur ? [L.T("輕"), L.T("中"), L.T("強")] : [L.T("小"),L.T("中"),L.T("大")];
             for (int i = 0; i < 3; i++)
             {
                 var key = (Button)sizes.Children[i]; key.Content = labels[i];
@@ -189,7 +189,7 @@ internal sealed partial class Editor
             thickness.Value = style.Width;
             widthLabel.Text = t switch
             {
-                Tool.Blur => "模糊強度", Tool.Pixelate => "色塊大小", Tool.Eraser or Tool.Number => "直徑", _ => "粗細"
+                Tool.Blur => L.T("模糊強度"), Tool.Pixelate => L.T("色塊大小"), Tool.Eraser or Tool.Number => L.T("直徑"), _ => L.T("粗細")
             };
             UpdateStyle(); ShowWidth();
         }
@@ -200,7 +200,7 @@ internal sealed partial class Editor
     {
         var menu=customColor.ContextMenu??=new ContextMenu();
         menu.Items.Clear();
-        if(recentColors.Count==0)menu.Items.Add(new MenuItem{Header="尚無自訂色",IsEnabled=false});
+        if(recentColors.Count==0)menu.Items.Add(new MenuItem{Header=L.T("尚無自訂色"),IsEnabled=false});
         foreach(var c in recentColors)
         {
             var item=new MenuItem{Header=Swatches.Hex(c),Icon=new Border {Width=16,Height=16,Background=AsBrush(c)}};
@@ -277,7 +277,7 @@ internal sealed partial class Editor
         if (defaults == typeStyle) return;
         try { store?.WriteTextStyle(typeStyle); defaults = typeStyle; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        { UI.Error("文字樣式無法儲存，請檢查本機資料夾。" + e.Message); }
+        { UI.Error(L.T("文字樣式無法儲存，請檢查本機資料夾。") + e.Message); }
     }
 
     internal void Restyle(TextStyle style)

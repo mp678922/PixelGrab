@@ -51,7 +51,7 @@ internal sealed class GifSource : IDisposable
         file = new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read | FileShare.Delete);
         try { Index(); } catch { Dispose(); throw; }
     }
-    static InvalidDataException Invalid() => new("GIF 格式損壞或尺寸過大。");
+    static InvalidDataException Invalid() => new(L.T("GIF 格式損壞或尺寸過大。"));
     void Index()
     {
         using var r = new BinaryReader(file,System.Text.Encoding.ASCII,true);

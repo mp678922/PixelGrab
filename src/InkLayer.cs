@@ -8,7 +8,7 @@ internal sealed class InkLayer : IDisposable
 {
     readonly List<(Tool tool, List<Point> points)> strokes = [];
     readonly List<Point> stroke = [];
-    readonly string[] tools = ["箭頭", "矩形", "畫筆", "遮蔽", "復原", "編輯", "完成"];
+    readonly string[] tools = [L.T("箭頭"), L.T("矩形"), L.T("畫筆"), L.T("遮蔽"), L.T("復原"), L.T("編輯"), L.T("完成")];
     readonly D.Drawing2D.GraphicsPath[] icons;
     readonly Tool[] types = [Tool.Arrow, Tool.Box, Tool.Pen, Tool.Mask];
     readonly Rectangle box, palette;
@@ -25,7 +25,9 @@ internal sealed class InkLayer : IDisposable
         icons = tools.Select(EditorIcons.Shape).ToArray();
         clean = frozen.Clone(rect, D.Imaging.PixelFormat.Format32bppArgb);
         marked = new Bitmap(clean);
-        int width = Math.Min(work.Width, tools.Length * 62);
+        using var font = new Font("Microsoft JhengHei UI",11,FontStyle.Bold);
+        int cell = Math.Max(62, tools.Max(t=>TextRenderer.MeasureText(t,font,Size.Empty,TextFormatFlags.NoPadding).Width)+29);
+        int width = Math.Min(work.Width, tools.Length * cell);
         int x = Compat.Clamp(box.Right - width, work.Left, work.Right - width);
         int y = box.Bottom + 48 <= work.Bottom ? box.Bottom + 7 : box.Top - 48 >= work.Top ? box.Top - 47 : work.Top + 6;
         palette = new Rectangle(x, y, width, 40);
@@ -33,6 +35,7 @@ internal sealed class InkLayer : IDisposable
     public EditorDocument.Mark[] Marks => strokes.Select(s => new EditorDocument.Mark(s.tool,
         s.tool == Tool.Pen ? s.points.ToArray() : [s.points[0],s.points[s.points.Count - 1]],
         s.tool == Tool.Mask ? Color.Black : Color.FromArgb(239,60,57), 4)).ToArray();
+    internal Rectangle Toolbar => palette;
     public Bitmap Extract() => new(marked);
     void Draw(Bitmap target, Tool t, List<Point> pts) => Images.Draw(target, clean, t, pts, t == Tool.Mask ? Color.Black : Color.FromArgb(239, 60, 57), 4, "", 1);
     Point Local(Point p) => new(Compat.Clamp(p.X - box.X, 0, box.Width), Compat.Clamp(p.Y - box.Y, 0, box.Height));
@@ -91,7 +94,7 @@ internal sealed class InkLayer : IDisposable
             var slot = new Rectangle(palette.X + i * palette.Width / tools.Length, palette.Y, palette.Width / tools.Length, 40);
             var ink = PixelOverlay.Key(g, slot, i == active, i == 6);
             if (i == 4 && strokes.Count == 0) ink = PixelOverlay.Rgb(UI.Skin.Muted);
-            if (slot.Width >= 55)
+            if (slot.Width >= 55 && slot.Width >= TextRenderer.MeasureText(tools[i],label,Size.Empty,TextFormatFlags.NoPadding).Width+24)
             {
                 var saved = g.Save();
                 g.SmoothingMode = D.Drawing2D.SmoothingMode.AntiAlias;

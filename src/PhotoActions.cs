@@ -18,19 +18,19 @@ internal sealed partial class ShelfPanel
         if(files?[index].Kind!=Kind.Photo)return;
         if(files[Selected].Kind!=Kind.Photo || !Multiple && index==Selected)
         {
-            SelectPhoto(index);SetNote("Ctrl＋點其他圖片加入多選");return;
+            SelectPhoto(index);SetNote(L.T("Ctrl＋點其他圖片加入多選"));return;
         }
         if(!Multiple){ClearPart();HideTextPreview();Picks.Add(Selected);}
         if(!Picks.Remove(index))Picks.Add(index);
         if(Picks.Count==1)
         {
-            int only=Picks[0];Picks.Clear();PaintSelection();SelectPhoto(only);SetNote("已取消多選");return;
+            int only=Picks[0];Picks.Clear();PaintSelection();SelectPhoto(only);SetNote(L.T("已取消多選"));return;
         }
         if(!Picks.Contains(Selected))
         {
             var saved=Picks.ToArray();Picks.Clear();SelectPhoto(saved[0]);Picks.AddRange(saved);
         }
-        PaintSelection();SetNote($"已選 {Picks.Count} 張 · Esc 取消");
+        PaintSelection();SetNote(L.F("已選 {0} 張 · Esc 取消", Picks.Count));
     }
     internal bool CancelExtra()
     {
@@ -95,7 +95,7 @@ internal sealed partial class ShelfPanel
                 item.Click+=(_,_)=>{PartChoice=choice;try{Invoke(ShelfCommand.Part,index);}catch(Exception ex){UI.Error(ex.Message);}};
                 menu.Items.Add(item);
             }
-            Add("複製選取範圍",0);Add("釘在桌面",1);Add("辨識文字",2);
+            Add(L.T("複製選取範圍"),0);Add(L.T("釘在桌面"),1);Add(L.T("辨識文字"),2);
             menu.Closed+=(_,_)=>{if(partMenu==menu)ClearPart();};
             menu.IsOpen=true;
         };
@@ -117,9 +117,9 @@ internal sealed partial class Shelf
             using var part=source.Clone(Pixels(area,source.Width,source.Height),D.Imaging.PixelFormat.Format32bppArgb);
             switch(Panel.PartChoice)
             {
-                case 1:new PinWindow(Images.Source(part),!trial).Show();Panel.SetNote("已釘選局部圖片");break;
+                case 1:new PinWindow(Images.Source(part),!trial).Show();Panel.SetNote(L.T("已釘選局部圖片"));break;
                 case 2:await UI.Ocr(part);break;
-                default:Desktop.Copy(part);Panel.SetNote("已複製局部圖片");break;
+                default:Desktop.Copy(part);Panel.SetNote(L.T("已複製局部圖片"));break;
             }
         }
         catch(Exception ex){UI.Error(ex.Message);}
@@ -133,7 +133,7 @@ internal sealed partial class Shelf
         }).ToArray();
         int width=vertical?sizes.Max(s=>s.Width):sizes.Sum(s=>s.Width);
         int height=vertical?sizes.Sum(s=>s.Height):sizes.Max(s=>s.Height);
-        if(width>32767 || height>32767 || (long)width*height>32000000)throw new IOException("拼接後的圖片過大，請減少張數。");
+        if(width>32767 || height>32767 || (long)width*height>32000000)throw new IOException(L.T("拼接後的圖片過大，請減少張數。"));
         var result=new D.Bitmap(width,height);
         try
         {
@@ -152,12 +152,12 @@ internal sealed partial class Shelf
     }
     internal static string[] SaveSet(string[] paths,string folder)
     {
-        var options=new Preferences{Folder=folder,Organize="不分類",Pattern="PixelGrab_{yyyyMMdd}_{HHmmss}_{index}"};
+        var options=new Preferences{Folder=folder,Pattern="PixelGrab_{yyyyMMdd}_{HHmmss}_{index}"};
         var done=new List<string>();
         foreach(string path in paths)
         {
             try{done.Add(Storage.Export(options,"PixelGrab",Mode.Region,"png",output=>{using var input=File.OpenRead(path);input.CopyTo(output);}));}
-            catch(Exception e){throw new IOException($"已儲存 {done.Count} / {paths.Length} 張。"+e.Message,e);}
+            catch(Exception e){throw new IOException(L.F("已儲存 {0} / {1} 張。", done.Count, paths.Length)+e.Message,e);}
         }
         return done.ToArray();
     }
@@ -174,26 +174,26 @@ internal sealed partial class Shelf
             panel.Actions.IsEnabled=false;
             if(action==ShelfCommand.Batch)
             {
-                using var dialog=new F.FolderBrowserDialog {Description="選擇批次另存 PNG 的資料夾",SelectedPath=prefs.Folder};
+                using var dialog=new F.FolderBrowserDialog {Description=L.T("選擇批次另存 PNG 的資料夾"),SelectedPath=prefs.Folder};
                 if(dialog.ShowDialog()!=F.DialogResult.OK)return;
                 string folder=dialog.SelectedPath;
-                panel.SetNote("正在另存…");
+                panel.SetNote(L.T("正在另存…"));
                 var saved=await Task.Run(()=>SaveSet(paths,folder));
-                panel.SetNote($"已另存 {saved.Length} 張",saved[0]);return;
+                panel.SetNote(L.F("已另存 {0} 張", saved.Length),saved[0]);return;
             }
-            panel.SetNote("正在拼接…");
+            panel.SetNote(L.T("正在拼接…"));
             using var joined=await Task.Run(()=>Join(paths,action==ShelfCommand.Vertical));
             store.Add(joined);
             filter=Kind.All;page=0;
-            RefreshList($"已拼接 {paths.Length} 張 · {joined.Width} × {joined.Height}");
+            RefreshList(L.F("已拼接 {0} 張 · {1} × {2}", paths.Length, joined.Width, joined.Height));
         }
-        catch(Exception ex){panel.SetNote("操作未完成");UI.Error(ex.Message);}
+        catch(Exception ex){panel.SetNote(L.T("操作未完成"));UI.Error(ex.Message);}
         finally{panel.Actions.IsEnabled=true;combining=false;}
     }
     internal Window Compare(string first,string second)
     {
         var w=new Window{MinWidth=350,MinHeight=260};
-        UI.Surface(w,"PixelGrab    /    圖片比較",850,560);
+        UI.Surface(w,L.T("PixelGrab    /    圖片比較"),850,560);
         var root=new DockPanel{Margin=new Thickness(12)};
         var head=new DockPanel{Margin=new Thickness(0,0,0,10)};
         var stage=new Grid{Background=UI.Skin.ButtonFace,ClipToBounds=true,Cursor=Cursors.SizeWE};
@@ -219,9 +219,9 @@ internal sealed partial class Shelf
         stage.MouseLeftButtonDown+=(_,e)=>{stage.CaptureMouse();Slide(e);};
         stage.MouseMove+=(_,e)=>{if(stage.IsMouseCaptured)Slide(e);};
         stage.MouseLeftButtonUp+=(_,_)=>stage.ReleaseMouseCapture();
-        UI.Dock(head,UI.Btn("交換左右",()=>{(a.Source,b.Source)=(b.Source,a.Source);}),Dock.Right);
-        UI.Dock(head,UI.Btn("置中",()=>slider.Value=50),Dock.Right);
-        head.Children.Add(UI.Text("左右拖曳比較",15,UI.Skin.Text,true));
+        UI.Dock(head,UI.Btn(L.T("交換左右"),()=>{(a.Source,b.Source)=(b.Source,a.Source);}),Dock.Right);
+        UI.Dock(head,UI.Btn(L.T("置中"),()=>slider.Value=50),Dock.Right);
+        head.Children.Add(UI.Text(L.T("左右拖曳比較"),15,UI.Skin.Text,true));
         UI.Dock(root,head,Dock.Top);UI.Dock(root,slider,Dock.Bottom);root.Children.Add(stage);
         w.Content=root;w.KeyDown+=(_,e)=>{if(e.Key==Key.Escape)w.Close();};w.Show();return w;
     }

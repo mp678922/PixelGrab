@@ -9,7 +9,7 @@ namespace PixelGrab;
 // The shelf, toolbar and on-screen annotations share the same 24-unit icon grid.
 internal static class EditorIcons
 {
-    static string Data(string name) => name switch
+    static string Data(string name) => L.Source(name) switch
     {
         "完成勾" => "M3,12 L9,18 L21,5",
         "直拼" => "M4,2 H20 V10 H4 Z M4,14 H20 V22 H4 Z",

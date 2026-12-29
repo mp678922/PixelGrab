@@ -89,9 +89,9 @@
               <Border DockPanel.Dock="Top" Height="37" Background="{DynamicResource Header}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,2" Padding="10,0,7,0">
                 <DockPanel>
                   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
-                    <Button x:Name="Mini" Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MinimizeWindowCommand}" Content="&#xE921;" ToolTip="最小化" AutomationProperties.Name="最小化"/>
-                    <Button x:Name="Maxi" Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MaximizeWindowCommand}" Content="&#xE922;" ToolTip="最大化" AutomationProperties.Name="最大化"/>
-                    <Button x:Name="Close" Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.CloseWindowCommand}" Content="&#xE8BB;" ToolTip="關閉" AutomationProperties.Name="關閉" Background="{DynamicResource Primary}" Foreground="{DynamicResource OnPrimary}"/>
+                    <Button x:Name="Mini" Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MinimizeWindowCommand}" Content="&#xE921;" ToolTip="{DynamicResource CaptionMin}" AutomationProperties.Name="{DynamicResource CaptionMin}"/>
+                    <Button x:Name="Maxi" Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MaximizeWindowCommand}" Content="&#xE922;" ToolTip="{DynamicResource CaptionMax}" AutomationProperties.Name="{DynamicResource CaptionMax}"/>
+                    <Button x:Name="Close" Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.CloseWindowCommand}" Content="&#xE8BB;" ToolTip="{DynamicResource CaptionClose}" AutomationProperties.Name="{DynamicResource CaptionClose}" Background="{DynamicResource Primary}" Foreground="{DynamicResource OnPrimary}"/>
                   </StackPanel>
                   <ContentControl DockPanel.Dock="Left" Template="{StaticResource PixelCat}" Width="24" Height="24" Margin="0,0,8,0" Focusable="False"/>
                   <TextBlock Text="{TemplateBinding Title}" FontFamily="Consolas, Microsoft JhengHei UI" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TitleInk}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -108,8 +108,8 @@
             <Trigger Property="WindowState" Value="Maximized">
               <Setter TargetName="Frame" Property="Margin" Value="{x:Static SystemParameters.WindowResizeBorderThickness}"/>
               <Setter TargetName="Maxi" Property="Content" Value="&#xE923;"/>
-              <Setter TargetName="Maxi" Property="ToolTip" Value="還原"/>
-              <Setter TargetName="Maxi" Property="AutomationProperties.Name" Value="還原"/>
+              <Setter TargetName="Maxi" Property="ToolTip" Value="{DynamicResource CaptionRestore}"/>
+              <Setter TargetName="Maxi" Property="AutomationProperties.Name" Value="{DynamicResource CaptionRestore}"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

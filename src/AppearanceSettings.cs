@@ -15,7 +15,8 @@ internal sealed partial class Settings
 
     void BuildAppearance(StackPanel page)
     {
-        var colors = new UniformGrid { Rows = 2, Columns = 4 };
+        var colors = new UniformGrid { Columns = 4 };
+        colors.SizeChanged+=(_,_)=>colors.Columns=colors.ActualWidth<490 ? 2 : 4;
         var preview = new Viewbox
         {
             Height = 254,
@@ -28,15 +29,15 @@ internal sealed partial class Settings
         var images = Enumerable.Range(0, 10).Select(i => new CroppedBitmap(art,
             i == 0 ? new Int32Rect(0, 0, 810, 365) : new Int32Rect((i - 1) * 90, 365, 90, 90))).ToArray();
         var title = new DockPanel();
-        var caption = UI.Text("套用後，編輯器、截圖工具和其他視窗會一起換色。", 13, UI.Muted).Space(2, 3, 0, 8);
+        var caption = UI.Text(L.T("套用後，編輯器、截圖工具和其他視窗會一起換色。"), 13, UI.Muted).Space(2, 3, 0, 8);
         var sample = new Preferences();
-        var reset = UI.Btn("恢復預設外觀", () =>
+        var reset = UI.Btn(L.T("恢復預設外觀"), () =>
         {
             value.PixelColor = PixelColor.Matcha; Update();
         });
         reset.FontSize = 12; reset.Padding = new Thickness(8, 2, 8, 2);
         UI.Dock(title, reset, Dock.Right);
-        title.Children.Add(UI.Text("像素小舖配色", 16, UI.Ink, true));
+        title.Children.Add(UI.Text(L.T("像素小舖配色"), 16, UI.Ink, true));
         page.Children.Add(title);
         page.Children.Add(caption);
         page.Children.Add(colors);
@@ -51,12 +52,12 @@ internal sealed partial class Settings
                 bool active = i == (int)value.PixelColor;
                 UI.SetPrimary(choice, active);
                 choice.FontWeight = active ? FontWeights.Bold : FontWeights.Normal;
-                AutomationProperties.SetItemStatus(choice, active ? "已選取" : "");
+                AutomationProperties.SetItemStatus(choice, active ? L.T("已選取") : "");
                 var label = (StackPanel)((Viewbox)choice.Content).Child;
                 label.Children[2].Visibility = active ? Visibility.Visible : Visibility.Collapsed;
             }
             sample.PixelColor = value.PixelColor;
-            preview.Child = new ShelfPanel(sample, 10, "810 × 365 px  ·  已複製", false, (b, index, large) =>
+            preview.Child = new ShelfPanel(sample, 10, L.T("810 × 365 px  ·  已複製"), false, (b, index, large) =>
             {
                 b.Content = new Image { Source = images[index], Stretch = large ? Stretch.Uniform : Stretch.UniformToFill };
             })

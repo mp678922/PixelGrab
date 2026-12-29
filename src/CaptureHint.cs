@@ -41,30 +41,30 @@ internal sealed partial class Selection
         var skin=UI.Skin;
         Color chip=Highlight,ink=Rgb(skin.OnPrimary);
         string title=Preferences.Label(mode);
-        string k1="Esc",s1="取消",k2="",s2="",k3="",s3="",k4="",s4="";
+        string k1="Esc",s1=L.T("取消"),k2="",s2="",k3="",s3="",k4="",s4="";
         bool dimensions=box.Width>0 && box.Height>0;
         string size=dimensions?$"{box.Width} × {box.Height} px":"";
         if(mode==Mode.Region && !adjusting)
         {
             if(drawing)
             {
-                title=dimensions?size:"框選中";
-                if(ctrlReady && Held(17)){k1="Ctrl";s1="放開滑鼠，開始編輯";}
-                else if(altReady && Held(18)){k1="Alt";s1="放開滑鼠，釘到桌面";}
-                else if(spaceBound && Held(32)){k1="Space";s1="放開空白鍵，繼續框選";}
+                title=dimensions?size:L.T("框選中");
+                if(ctrlReady && Held(17)){k1="Ctrl";s1=L.T("放開滑鼠，開始編輯");}
+                else if(altReady && Held(18)){k1="Alt";s1=L.T("放開滑鼠，釘到桌面");}
+                else if(spaceBound && Held(32)){k1="Space";s1=L.T("放開空白鍵，繼續框選");}
                 else
                 {
-                    k1=spaceBound?"Space":"";s1=spaceBound?"移動選框":"";
-                    k2="Ctrl";s2="編輯";k3="Alt";s3="釘選";
+                    k1=spaceBound?"Space":"";s1=spaceBound?L.T("移動選框"):"";
+                    k2="Ctrl";s2=L.T("編輯");k3="Alt";s3=L.T("釘選");
                 }
             }
             else
             {
-                title="拖曳截圖";
-                k1="中鍵";s1="截視窗";
-                k2=ScreenShortcut;s2=k2.Length>0?"截此螢幕":"";
-                if(repeatBound){k3="R";s3="重截上次範圍";}
-                k4="Esc";s4="取消";
+                title=L.T("拖曳截圖");
+                k1=L.T("中鍵");s1=L.T("截視窗");
+                k2=ScreenShortcut;s2=k2.Length>0?L.T("截此螢幕"):"";
+                if(repeatBound){k3="R";s3=L.T("重截上次範圍");}
+                k4="Esc";s4=L.T("取消");
             }
         }
         else if(mode==Mode.Color)
@@ -72,19 +72,19 @@ internal sealed partial class Selection
             var c=frozen.GetPixel(mouse.X,mouse.Y);
             title=$"#{c.R:X2}{c.G:X2}{c.B:X2}";
             chip=c;ink=c.GetBrightness()>.57?Color.Black:Color.White;
-            k1="";s1=$"RGB {c.R}, {c.G}, {c.B}";k2="Shift";s2=Samples.Count==0?"連續取色":$"已取 {Samples.Count} 色";
+            k1="";s1=$"RGB {c.R}, {c.G}, {c.B}";k2="Shift";s2=Samples.Count==0?L.T("連續取色"):L.F("已取 {0} 色", Samples.Count);
         }
         else
         {
             title=dimensions?size:mode switch {
-                Mode.Window=>"點選視窗",Mode.Ocr=>"框選要辨識的文字",Mode.Free=>"圈選截圖範圍",
-                Mode.Scroll=>"框選捲動範圍",Mode.Mark=>"框選後標註",Mode.Gif=>"GIF",_=>title};
-            if(mode==Mode.Gif && !precise){k2=k1;s2=s1;k1="GIF";s1=drawing?"放開滑鼠，開始錄製":"拖曳選擇錄製範圍";}
+                Mode.Window=>L.T("點選視窗"),Mode.Ocr=>L.T("框選要辨識的文字"),Mode.Free=>L.T("圈選截圖範圍"),
+                Mode.Scroll=>L.T("框選捲動範圍"),Mode.Mark=>L.T("框選後標註"),Mode.Gif=>"GIF",_=>title};
+            if(mode==Mode.Gif && !precise){k2=k1;s2=s1;k1="GIF";s1=drawing?L.T("放開滑鼠，開始錄製"):L.T("拖曳選擇錄製範圍");}
             else if(dimensions)
             {
                 k2=k1;s2=s1;k1="";
-                s1=mode switch {Mode.Window=>"點一下截圖",Mode.Ocr=>"放開辨識文字",Mode.Mark=>"放開開始標註",
-                    Mode.Scroll=>"放開開始捲動截圖",Mode.Gif=>"調整錄製範圍",_=>"調整截圖範圍"};
+                s1=mode switch {Mode.Window=>L.T("點一下截圖"),Mode.Ocr=>L.T("放開辨識文字"),Mode.Mark=>L.T("放開開始標註"),
+                    Mode.Scroll=>L.T("放開開始捲動截圖"),Mode.Gif=>L.T("調整錄製範圍"),_=>L.T("調整截圖範圍")};
             }
         }
         int Length(string text)=>text.Length==0?0:Measure(text,capFont);

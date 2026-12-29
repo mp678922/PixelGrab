@@ -56,8 +56,8 @@ internal sealed partial class ShelfPanel
             return key;
         }
         var (pin,text)=ToolArt();
-        Pin=Key("釘在桌面",()=>Invoke(ShelfCommand.Pin,Selected),pin);
-        TextKey=Key("滑過預覽文字 · 點擊放大選取",EnterText,text);
+        Pin=Key(L.T("釘在桌面"),()=>Invoke(ShelfCommand.Pin,Selected),pin);
+        TextKey=Key(L.T("滑過預覽文字 · 點擊放大選取"),EnterText,text);
         TextKey.MouseEnter+=(_,_)=>ShowTextPreview();
         stage.MouseLeave+=(_,_)=>HideTextPreview();
         Loaded+=(_,_)=>{PinWindow.Changed+=UpdatePin;UpdatePin();};
@@ -124,14 +124,14 @@ internal sealed partial class ShelfPanel
             button.Padding=new Thickness(6,1,6,1);button.MinHeight=24;
             UI.Dock(top,button,Dock.Right);
         }
-        Add("完成",ExitText);
+        Add(L.T("完成"),ExitText);
         Add("＋",()=>{magnify=Math.Min(6,magnify*1.4);FitImage();});
         Add("－",()=>{magnify=Math.Max(.5,magnify/1.4);FitImage();});
-        top.Children.Add(UI.Text("點選複製 · 右鍵翻譯",13,Skin.Text,true).Space(7,0,0,0));
+        top.Children.Add(UI.Text(L.T("點選複製 · 右鍵翻譯"),13,Skin.Text,true).Space(7,0,0,0));
         AddAreas(overlay,found);
         reader=view;
         Gallery.Visibility=Visibility.Collapsed;root.Children.Add(view);
-        SetNote($"辨識到 {found.Areas.Length} 個區塊");
+        SetNote(L.F("辨識到 {0} 個區塊", found.Areas.Length));
     }
     Canvas? previewLayer;
     EventHandler? alignPreview;
@@ -200,23 +200,23 @@ internal sealed partial class ShelfPanel
             bool Copy()
             {
                 try {CopyText(area.Text);}
-                catch(Exception ex){Debug.WriteLine(ex);SetNote("複製失敗，請再點一次");return false;}
+                catch(Exception ex){Debug.WriteLine(ex);SetNote(L.T("複製失敗，請再點一次"));return false;}
                 HideTextPreview();ExitText();
-                SetNote("已複製這段文字");return true;
+                SetNote(L.T("已複製這段文字"));return true;
             }
             key.Click+=(_,_)=>Copy();
             key.PreviewMouseRightButtonUp+=(_,e)=>{
                 e.Handled=true;
                 var menu=new ContextMenu();
-                var item=new MenuItem{Header="複製並開啟 Google 翻譯（自行貼上）"};
+                var item=new MenuItem{Header=L.T("複製並開啟 Google 翻譯（自行貼上）")};
                 item.Click+=(_,_)=>{
                     if(!Copy())return;
                     try
                     {
                         Process.Start(new ProcessStartInfo("https://translate.google.com/?sl=auto&tl=zh-TW&op=translate"){UseShellExecute=true})?.Dispose();
-                        SetNote("已複製，請到翻譯頁貼上");
+                        SetNote(L.T("已複製，請到翻譯頁貼上"));
                     }
-                    catch(Exception ex){Debug.WriteLine(ex);SetNote("已複製，無法開啟瀏覽器");}
+                    catch(Exception ex){Debug.WriteLine(ex);SetNote(L.T("已複製，無法開啟瀏覽器"));}
                 };
                 menu.Items.Add(item);menu.IsOpen=true;
             };

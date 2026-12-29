@@ -112,7 +112,7 @@ internal sealed class Bindings : NativeWindow, IDisposable
         var code = keys & Keys.KeyCode;
         if (code == Keys.F12 || code == Keys.None || keys == code ||
             code is Keys.ControlKey or Keys.ShiftKey or Keys.Menu or Keys.LWin or Keys.RWin)
-            throw new ArgumentException("請使用含 Ctrl、Shift 或 Alt 的組合鍵，保留單按 Print Screen 與 F12。");
+            throw new ArgumentException(L.T("請使用含 Ctrl、Shift 或 Alt 的組合鍵，保留單按 Print Screen 與 F12。"));
         uint mods = (keys.HasFlag(Keys.Alt) ? 1u : 0) | (keys.HasFlag(Keys.Control) ? 2u : 0) | (keys.HasFlag(Keys.Shift) ? 4u : 0);
         return (mods, (uint)code);
     }

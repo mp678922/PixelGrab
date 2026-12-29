@@ -51,13 +51,14 @@ internal sealed class Preferences
     // Video remains readable only for old JSON dictionary keys. Preserve GIF/history IDs.
     public static readonly Mode[] Modes = Compat.Values<Mode>().Where(m => m != Mode.Video).ToArray();
     static readonly string[] Names = ["矩形截圖", "視窗截圖", "所在螢幕", "所有螢幕", "自由選取", "直接標註", "捲動長截圖", "辨識文字", "螢幕取色", "", "錄製 GIF", "顯示或隱藏歷史", "原地重錄 GIF", "精準錄製 GIF"];
-    public static string Label(Mode m) => Names[(int)m];
+    public static string Label(Mode m) => L.T(Names[(int)m]);
     public Dictionary<Mode, string> Keys { get; set; } = new() { [Mode.Region] = "Ctrl+Shift+A", [Mode.History] = "Ctrl+Shift+X", [Mode.Gif]="Alt+PrintScreen", [Mode.RepeatGif]="Ctrl+Alt+PrintScreen" };
     public bool GifDefaults { get; set; } = true;
     public Dictionary<Mode, Flow> Actions { get; set; } = [];
     public Flow For(Mode m) => Actions.TryGetValue(m, out var flow) ? flow : Actions[m] = new();
     public string Folder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "PixelGrab");
     public string Pattern { get; set; } = "PixelGrab_{yyyyMMdd}_{HHmmss}_{index}";
+    public string Language { get; set; } = "auto";
     public string Organize { get; set; } = "不分類";
     public int Quality { get; set; } = 93;
     public string Format { get; set; } = "PNG";
@@ -290,7 +291,7 @@ internal sealed class Storage(string root)
     }
     public static string ExportFolder(Preferences p, string app, DateTime time)
     {
-        if (!Compat.FullPath(p.Folder)) throw new IOException("請選擇完整的輸出資料夾路徑");
+        if (!Compat.FullPath(p.Folder)) throw new IOException(L.T("請選擇完整的輸出資料夾路徑"));
         return Path.Combine(p.Folder, p.Organize switch { "依日期" => time.ToString("yyyy-MM-dd"), "依程式" => Clean(app), _ => "" });
     }
     public static string Export(Preferences p, string app, Mode mode, string ext, Action<Stream> writer,Action<string>? canceled=null)
@@ -308,7 +309,7 @@ internal sealed class Storage(string root)
                 try { File.Move(tmp, file); return file; }
                 catch (IOException) when (File.Exists(file)) { }
             }
-            throw new IOException("同名檔案過多，請調整檔名範本。");
+            throw new IOException(L.T("同名檔案過多，請調整檔名範本。"));
         }
         catch(OperationCanceledException) {canceled?.Invoke(tmp);throw;}
         finally { File.Delete(tmp); }

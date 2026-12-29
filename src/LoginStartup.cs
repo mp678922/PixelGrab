@@ -29,12 +29,12 @@ internal sealed class LoginStartup
         path = Path.Combine(folder, "PixelGrab.lnk");
         if (!Compat.FullPath(folder) || !IsPixelGrab(executable))
         {
-            Error = "找不到啟動資料夾或 PixelGrab.exe。";
+            Error = L.T("找不到啟動資料夾或 PixelGrab.exe。");
             return;
         }
         try { original = Target = ReadTarget(path); }
         catch (InvalidDataException ex) { Error = ex.Message; }
-        catch (Exception ex) { Error = "無法讀取啟動捷徑。" + ex.Message; }
+        catch (Exception ex) { Error = L.T("無法讀取啟動捷徑。") + ex.Message; }
     }
 
     static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
@@ -61,7 +61,7 @@ internal sealed class LoginStartup
         {
             target = (string)link.TargetPath;
             if (!IsPixelGrab(target) || (string)link.Arguments != Argument || (string)link.Description != Description)
-                throw new InvalidDataException("啟動資料夾已有其他同名捷徑，PixelGrab 會保留它。");
+                throw new InvalidDataException(L.T("啟動資料夾已有其他同名捷徑，PixelGrab 會保留它。"));
         });
         return target;
     }
@@ -69,7 +69,7 @@ internal sealed class LoginStartup
     void Change(string? expected, string? next)
     {
         if (!Same(ReadTarget(path), expected))
-            throw new IOException("啟動捷徑已變更，請重新開啟設定。");
+            throw new IOException(L.T("啟動捷徑已變更，請重新開啟設定。"));
         if (next == null) { File.Delete(path); return; }
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         string temp = Path.Combine(Path.GetTempPath(), $"PixelGrab-{Guid.NewGuid():N}.lnk");
@@ -83,7 +83,7 @@ internal sealed class LoginStartup
                 link.Description = Description;
                 link.Save();
             });
-            if (!Same(ReadTarget(temp), next)) throw new IOException("捷徑目標無法驗證。");
+            if (!Same(ReadTarget(temp), next)) throw new IOException(L.T("捷徑目標無法驗證。"));
             Compat.Move(temp, path, expected != null);
         }
         finally { File.Delete(temp); }
@@ -94,7 +94,7 @@ internal sealed class LoginStartup
         if (Same(original, Target)) { savePreferences(); return; }
         if (Error != null) throw new IOException(Error);
         try { Change(original, Target); }
-        catch (Exception ex) { throw new IOException("無法更新登入啟動設定。" + ex.Message, ex); }
+        catch (Exception ex) { throw new IOException(L.T("無法更新登入啟動設定。") + ex.Message, ex); }
         try { savePreferences(); }
         catch
         {

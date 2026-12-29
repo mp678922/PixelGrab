@@ -49,7 +49,9 @@ $config.Save("$stage\PixelGrab.exe.config")
 foreach ($ref in $libs.Include.Split(';')) {
     Copy-Item -LiteralPath "src\bin\Release\net48\$([IO.Path]::GetFileName($ref))" -Destination "$resources\Runtime"
 }
-Copy-Item -LiteralPath README.md -Destination "$resources\Documentation"
+# Keep one documentation file so existing updaters can verify the package.
+Get-Content -LiteralPath README.md, README.ja.md, GUIDE.zh-TW.md -Raw -Encoding utf8 |
+    Set-Content -LiteralPath "$resources\Documentation\README.md" -Encoding utf8
 Copy-Item -LiteralPath NOTICE.txt,"$runtime\LICENSE.txt","$runtime\ThirdPartyNotices.txt" -Destination "$resources\Licenses"
 $tools = [IO.Directory]::CreateDirectory("$work\$name-tools").FullName
 Copy-Item -LiteralPath ACCEPTANCE.md -Destination $tools

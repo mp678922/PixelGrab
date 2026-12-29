@@ -76,7 +76,7 @@ internal static partial class Checks
         using var art = new Bitmap(560, 310);
         using (var g = Graphics.FromImage(art)) g.Clear(Color.White);
         using var ink = new InkLayer(art, new Rectangle(10, 10, 470, 180), new Rectangle(0, 0, 560, 310));
-        ink.Down(new Point(246, 210));
+        ink.Down(new Point(ink.Toolbar.Left + ink.Toolbar.Width / 2, 210));
         ink.Down(new Point(20, 25)); ink.Move(new Point(220, 130), false);
         using var previewInk = ink.Extract();
         Check(previewInk.GetPixel(60, 60).ToArgb() == Color.White.ToArgb(), "in-place selection guide is never exported");

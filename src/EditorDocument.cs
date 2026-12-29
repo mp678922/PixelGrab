@@ -155,7 +155,7 @@ internal sealed class EditorDocument : IDisposable
     }
     public int Duplicate(int id)
     {
-        var item = GetObject(id) ?? throw new ArgumentException("請先選取物件");
+        var item = GetObject(id) ?? throw new ArgumentException(L.T("請先選取物件"));
         var clone = item.Moved(new(16,16), Image.Size);
         if (clone == item.Mark) clone = item.Moved(new(-16,-16), Image.Size);
         if (clone.Tool == Tool.Number) clone = clone with { Index = NextNumber };
@@ -233,7 +233,7 @@ internal sealed class EditorDocument : IDisposable
     }
     public void ChangeLabel(int id, Mark? mark)
     {
-        if (GetObject(id) == null) throw new ArgumentException("找不到標註");
+        if (GetObject(id) == null) throw new ArgumentException(L.T("找不到標註"));
         Edit[] next = mark == null ? [.. edits.Take(id), .. edits.Skip(id+1)] : (Edit[])edits.Clone();
         if (mark != null) next[id] = mark;
         var (result, basis) = Render(next);

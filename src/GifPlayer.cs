@@ -34,11 +34,11 @@ internal sealed class GifPlayer : DockPanel, IDisposable
         this.movie=movie; owns=preview;
         var controls=new DockPanel { Margin=new Thickness(2,0,2,0) };
         UI.Dock(this,controls,Dock.Bottom);
-        play=Key("▶",Toggle,"播放或暫停");
+        play=Key("▶",Toggle,L.T("播放或暫停"));
         if(!preview)
         {
-            UI.Dock(controls,EditorIcons.Compact("移到開頭",()=>Seek(0),"跳到第一格"),Dock.Left);
-            UI.Dock(controls,Key("▕◀",()=>Seek(Index-1),"上一格"),Dock.Left);
+            UI.Dock(controls,EditorIcons.Compact(L.T("移到開頭"),()=>Seek(0),L.T("跳到第一格")),Dock.Left);
+            UI.Dock(controls,Key("▕◀",()=>Seek(Index-1),L.T("上一格")),Dock.Left);
         }
         UI.Dock(controls,play,Dock.Left);
         if(preview)
@@ -52,9 +52,9 @@ internal sealed class GifPlayer : DockPanel, IDisposable
         }
         if(!preview)
         {
-            UI.Dock(controls,Key("▶▏",()=>Seek(Index+1),"下一格"),Dock.Left);
-            UI.Dock(controls,EditorIcons.Compact("移到結尾",()=>Seek(movie.Count-1),"跳到最後一格"),Dock.Left);
-            var speed=new ComboBox { ItemsSource=new[]{"0.25×","0.5×","1×","1.5×","2×","4×"},SelectedIndex=2,Width=83,ToolTip="預覽速度，不更改成品" };
+            UI.Dock(controls,Key("▶▏",()=>Seek(Index+1),L.T("下一格")),Dock.Left);
+            UI.Dock(controls,EditorIcons.Compact(L.T("移到結尾"),()=>Seek(movie.Count-1),L.T("跳到最後一格")),Dock.Left);
+            var speed=new ComboBox { ItemsSource=new[]{"0.25×","0.5×","1×","1.5×","2×","4×"},SelectedIndex=2,Width=83,ToolTip=L.T("預覽速度，不更改成品") };
             speed.SelectionChanged+=(_,_)=> { Pause(); rate=new[]{.25,.5,1,1.5,2,4}[speed.SelectedIndex]; };
             UI.Dock(controls,speed,Dock.Right);
         }

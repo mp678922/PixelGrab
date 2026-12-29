@@ -54,7 +54,7 @@ internal static class Recorder
             }
             if(output.Position+1>cap)
             {
-                if(offset==0) throw new IOException("第一格已超出容量，請降低寬度或提高上限。");
+                if(offset==0) throw new IOException(L.T("第一格已超出容量，請降低寬度或提高上限。"));
                 output.SetLength(offset); output.Position=offset; output.WriteByte(59);
                 session.Limited=true;session.Elapsed=start;return;
             }
@@ -72,7 +72,7 @@ internal static class Recorder
 
     public static async Task<string?> Run(Preferences p, Mode mode, Rectangle area, string app, RecordingState state,bool precise, Func<Rectangle,bool,Bitmap> grab)
     {
-        if(area.Width<8 || area.Height<8) throw new ArgumentException("請選取更大的錄製範圍。");
+        if(area.Width<8 || area.Height<8) throw new ArgumentException(L.T("請選取更大的錄製範圍。"));
         var opt=p.Recording with { Last=area };
         // Capture only after the user starts recording. Keep the first frame off the
         // control-window and file creation paths, then transfer ownership to Record.
@@ -87,11 +87,11 @@ internal static class Recorder
         {
             using var outline=new CaptureOutline(area);
             MonitorBar? bar=null;
-            bar=new MonitorBar(area,"停止儲存",paused=>
+            bar=new MonitorBar(area,L.T("停止儲存"),paused=>
             {
                 state.Paused=paused;
                 outline.Paint(paused?Color.DarkOrange:Color.Crimson);
-                bar!.Message=paused?"Ⅱ  已暫停":"● REC";
+                bar!.Message=paused?L.T("Ⅱ  已暫停"):"● REC";
             });
             try
             {
@@ -100,7 +100,7 @@ internal static class Recorder
                 bar.Show();
                 for(int i=precise?opt.Countdown:0;i>0;i--)
                 {
-                    bar.Message=$"{i} 秒後錄製   {area.Width} × {area.Height}";
+                    bar.Message=L.F("{0} 秒後錄製   {1} × {2}", i, area.Width, area.Height);
                     if(await Task.WhenAny(Task.Delay(1000),bar.Finished)==bar.Finished) return null;
                 }
                 if(bar.Finished.IsCompleted) return null;
@@ -111,7 +111,7 @@ internal static class Recorder
                     if(!state.Paused)
                     {
                         bool near=opt.Limit>0 && state.Bytes>=opt.Limit*900000L;
-                        string prefix=near?"容量將滿":t.Milliseconds<650?"● REC":"○ REC";
+                        string prefix=near?L.T("容量將滿"):t.Milliseconds<650?"● REC":"○ REC";
                         bar.Message=$@"{prefix}  {t:mm\:ss\.f}   {state.Bytes/1000000.0:0.0} MB";
                     }
                 });

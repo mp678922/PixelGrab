@@ -33,7 +33,7 @@ internal static class Images
         var lang = langs.FirstOrDefault(l => l.LanguageTag.StartsWith("zh-Hant") || l.LanguageTag.StartsWith("zh-TW"));
         return (lang == null ? OcrEngine.TryCreateFromUserProfileLanguages() : OcrEngine.TryCreateFromLanguage(lang))
             ?? (langs.Count > 0 ? OcrEngine.TryCreateFromLanguage(langs[0]) : null)
-            ?? throw new InvalidOperationException("找不到 Windows 文字辨識語言。請在語言選項安裝繁體中文或英文 OCR。");
+            ?? throw new InvalidOperationException(L.T("找不到 Windows 文字辨識語言。請在語言選項安裝繁體中文或英文 OCR。"));
     }
     static string CleanText(string text)=>Regex.Replace(text,@"(?<=[\u3400-\u9fff]) +(?=[\u3400-\u9fff])","");
     public static async Task<string> ReadText(Bitmap image)
@@ -92,7 +92,7 @@ internal static class Images
     }
     public static Bitmap Resize(Bitmap src, Size size)
     {
-        if (size.Width <= 0 || size.Height <= 0 || (long)size.Width * size.Height > 80000000) throw new ArgumentException("尺寸超出 8,000 萬像素限制");
+        if (size.Width <= 0 || size.Height <= 0 || (long)size.Width * size.Height > 80000000) throw new ArgumentException(L.T("尺寸超出 8,000 萬像素限制"));
         var next = new Bitmap(size.Width, size.Height);
         using var g = Graphics.FromImage(next);
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;

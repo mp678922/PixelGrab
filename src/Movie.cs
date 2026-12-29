@@ -70,10 +70,10 @@ internal sealed class Movie : IDisposable
     }
     public void Change(Plan next)
     {
-        if(next.Cells.Length==0) throw new InvalidOperationException("請至少留下一格。");
-        if(next.Cells.Length>120000 || next.Cells.Sum(f=>(long)f.Delay)>86400000) throw new InvalidOperationException("時間軸太長，請縮短片段。");
+        if(next.Cells.Length==0) throw new InvalidOperationException(L.T("請至少留下一格。"));
+        if(next.Cells.Length>120000 || next.Cells.Sum(f=>(long)f.Delay)>86400000) throw new InvalidOperationException(L.T("時間軸太長，請縮短片段。"));
         if(next.Size.Width<1 || next.Size.Height<1 || (long)next.Size.Width*next.Size.Height>20000000 || Math.Max(next.Size.Width,next.Size.Height)>16384)
-            throw new ArgumentException("畫面尺寸過大，請縮小。");
+            throw new ArgumentException(L.T("畫面尺寸過大，請縮小。"));
         undo.Add(State);
         while(undo.Count>60 || undo.Count>1 && undo.Sum(x=>x.Cells.Length)>400000) undo.RemoveAt(0);
         redo.Clear(); State=next; Times();
@@ -107,7 +107,7 @@ internal sealed class Movie : IDisposable
         else
         {
             using var img=Image.FromFile(file);
-            if((long)img.Width*img.Height>20000000) throw new ArgumentException("插圖尺寸太大。");
+            if((long)img.Width*img.Height>20000000) throw new ArgumentException(L.T("插圖尺寸太大。"));
             Replace(at,at-1,[new(file,-1,1000,[],Cut:true,BaseSize:State.Size)]);
         }
     }
@@ -125,8 +125,8 @@ internal sealed class Movie : IDisposable
         Size size=State.Size;
         bool transform=false;
         foreach(var change in edits.OfType<EditorDocument.Transform>()) { size=change.Result; transform=true; }
-        if(transform && (a!=0 || b!=Count-1)) throw new InvalidOperationException("裁切、旋轉及調整尺寸需先選取整段，以保持畫格尺寸一致。");
-        var layer=new Layer(transform?"畫面變換":"標註",edits);
+        if(transform && (a!=0 || b!=Count-1)) throw new InvalidOperationException(L.T("裁切、旋轉及調整尺寸需先選取整段，以保持畫格尺寸一致。"));
+        var layer=new Layer(transform?L.T("畫面變換"):L.T("標註"),edits);
         Change(State with {Size=size,Cells=State.Cells.Select((c,i)=>i<a || i>b?c:c with {Layers=c.Layers.Append(layer).ToArray()}).ToArray()});
     }
     static Bitmap Fit(Bitmap source,Size size)
@@ -198,8 +198,8 @@ internal sealed class Movie : IDisposable
     internal record ExportOptions(int Width,int MaxFps,int Loops,long Limit,bool Lite);
     public (int Width,int Frames,long Bytes) Export(Stream stream,ExportOptions options,CancellationToken cancel,IProgress<int>? progress=null)
     {
-        if(!stream.CanSeek) throw new InvalidOperationException("需要可定位的輸出檔。");
-        if(options.Width<0 || options.Width>16384) throw new ArgumentException("寬度不符。");
+        if(!stream.CanSeek) throw new InvalidOperationException(L.T("需要可定位的輸出檔。"));
+        if(options.Width<0 || options.Width>16384) throw new ArgumentException(L.T("寬度不符。"));
         int width=options.Width==0?State.Size.Width:options.Width;
         int fps=options.MaxFps;
         for(int pass=0;pass<10;pass++)
@@ -207,7 +207,7 @@ internal sealed class Movie : IDisposable
             stream.SetLength(0); stream.Position=0;
             var gif=new GifWriter(stream,options.Loops,options.Lite || pass>=2);
             int height=Math.Max(1,(int)Math.Round(width*(double)State.Size.Height/State.Size.Width));
-            if((long)width*height>20000000) throw new ArgumentException("輸出尺寸過大。");
+            if((long)width*height>20000000) throw new ArgumentException(L.T("輸出尺寸過大。"));
             int next=0;
             for(int i=0;i<Count;i++)
             {
@@ -226,7 +226,7 @@ internal sealed class Movie : IDisposable
             if(pass>=4) fps=fps==0 ? 12:Math.Max(3,fps-3);
             width=Math.Max(Math.Min(width,64),(int)(width*.82));
         }
-        throw new IOException("無法在指定容量內匯出，請縮短片段或提高容量。");
+        throw new IOException(L.T("無法在指定容量內匯出，請縮短片段或提高容量。"));
     }
     public void Dispose() { foreach(var source in sources.Values) source.Dispose(); sources.Clear(); }
 }

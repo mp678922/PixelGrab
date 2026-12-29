@@ -14,8 +14,8 @@ internal sealed partial class Editor
     int handle = -1;
     readonly List<Border> handles = [];
     readonly StackPanel objectActions = Group("ObjectActions");
-    readonly CheckBox filled = new() { Content = "填色" };
-    readonly TextBox number = new() { Width = 56, MaxLength = 3, ToolTip = "輸入編號，按 Enter 套用" };
+    readonly CheckBox filled = new() { Content = L.T("填色") };
+    readonly TextBox number = new() { Width = 56, MaxLength = 3, ToolTip = L.T("輸入編號，按 Enter 套用") };
     readonly StackPanel numberPanel = Group("Number");
     readonly Button pointerButton;
     Button editTextButton = null!;
@@ -25,19 +25,19 @@ internal sealed partial class Editor
     void ObjectOptions()
     {
         options.Children.Add(filled);
-        numberPanel.Children.Add(UI.Text("編號", 13).Space(0, 0, 4, 0));
+        numberPanel.Children.Add(UI.Text(L.T("編號"), 13).Space(0, 0, 4, 0));
         numberPanel.Children.Add(number);
-        numberPanel.Children.Add(UI.Btn("從 1 開始",()=>{Select(Tool.Number);number.Text="1";LayoutImage();},tip:"下一個點從 1 重新編號").Space(5,0,0,0));
+        numberPanel.Children.Add(UI.Btn(L.T("從 1 開始"),()=>{Select(Tool.Number);number.Text="1";LayoutImage();},tip:L.T("下一個點從 1 重新編號")).Space(5,0,0,0));
         options.Children.Add(numberPanel);
         number.LostKeyboardFocus += (_, _) => ApplyNumber();
         filled.Click += (_, _) => ApplyObjectStyle();
-        editTextButton = UI.Btn("編輯文字", () =>
+        editTextButton = UI.Btn(L.T("編輯文字"), () =>
         {
             if (doc.GetLabel(selected) is { } item) BeginText(item.Bounds.Location,item);
         });
         objectActions.Children.Add(editTextButton);
-        objectActions.Children.Add(UI.Btn("建立副本", DuplicateSelected, tip: "Ctrl + D"));
-        objectActions.Children.Add(UI.Btn("刪除", DeleteSelected, tip: "Delete"));
+        objectActions.Children.Add(UI.Btn(L.T("建立副本"), DuplicateSelected, tip: "Ctrl + D"));
+        objectActions.Children.Add(UI.Btn(L.T("刪除"), DeleteSelected, tip: "Delete"));
         options.Children.Add(objectActions);
         for (int i = 0; i < 8; i++)
         {

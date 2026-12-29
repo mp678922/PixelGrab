@@ -18,6 +18,7 @@ internal static partial class UI
     public static void Init()
     {
         if (initialized) return;
+        L.Captions();
         Paint(Application.Current.Resources, Skin);
         Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/PixelGrab;component/Theme.xaml", UriKind.Relative) });
         initialized = true;
@@ -95,25 +96,25 @@ internal static partial class UI
     internal static string LocalPath(string path)
     {
         if(!Compat.FullPath(path) || path.StartsWith(@"\\.\") || path.StartsWith(@"\\?\"))
-            throw new IOException("請選擇完整的資料夾或檔案路徑。");
+            throw new IOException(L.T("請選擇完整的資料夾或檔案路徑。"));
         return Path.GetFullPath(path);
     }
     internal static void OpenFolder(string path)
     {
         string folder=LocalPath(path);
-        if(File.Exists(folder)) throw new IOException("這是檔案，請選擇資料夾。");
+        if(File.Exists(folder)) throw new IOException(L.T("這是檔案，請選擇資料夾。"));
         Directory.CreateDirectory(folder);
         ShowFile(folder);
     }
     internal static ProcessStartInfo FileAction(string path,bool locate)
     {
         var file=LocalPath(path);
-        if(!File.Exists(file)) throw new IOException("找不到檔案，可能已移動或移除。");
+        if(!File.Exists(file)) throw new IOException(L.T("找不到檔案，可能已移動或移除。"));
         if(locate)
             return new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"),
                 "/select,\""+file+"\"") { UseShellExecute=false };
         if(Path.GetExtension(file).ToLowerInvariant() is not (".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif" or ".txt"))
-            throw new IOException("此格式請使用「開啟檔案位置」查看。");
+            throw new IOException(L.T("此格式請使用「開啟檔案位置」查看。"));
         return new ProcessStartInfo(file) { UseShellExecute=true,Verb="open" };
     }
     internal static void OpenResult(string path) => Process.Start(FileAction(path,false))?.Dispose();
@@ -121,7 +122,7 @@ internal static partial class UI
     internal static void OpenLink(TextBlock status,string path)
     {
         var message=status.Text;
-        var link=new Hyperlink(new Run("開啟")) { ToolTip=path+"\n右鍵開啟檔案位置",FontWeight=FontWeights.SemiBold };
+        var link=new Hyperlink(new Run(L.T("開啟"))) { ToolTip=path+L.T("\n右鍵開啟檔案位置"),FontWeight=FontWeights.SemiBold };
         link.SetResourceReference(Hyperlink.ForegroundProperty,Accent);
         link.Click+=(_,_)=>{try{OpenResult(path);}catch(Exception ex){Error(ex.Message);}};
         link.PreviewMouseRightButtonUp+=(_,e)=>{
@@ -136,7 +137,7 @@ internal static partial class UI
     {
         var dialog = new SaveFileDialog
         {
-            Filter = "PNG 圖片|*.png|JPEG 圖片|*.jpg|BMP 圖片|*.bmp",
+            Filter = L.T("PNG 圖片|*.png|JPEG 圖片|*.jpg|BMP 圖片|*.bmp"),
             FilterIndex = p.Format == "JPG" ? 2 : p.Format == "BMP" ? 3 : 1,
             FileName = Storage.Name(p, "PixelGrab", Mode.Mark, DateTime.Now, 1),
             OverwritePrompt = true
@@ -150,13 +151,13 @@ internal static partial class UI
     public static async Task Ocr(D.Bitmap image)
     {
         string text = await Images.ReadText(image);
-        if (string.IsNullOrWhiteSpace(text)) { Error("沒有辨識到文字，請擴大範圍或檢查語言套件。"); return; }
+        if (string.IsNullOrWhiteSpace(text)) { Error(L.T("沒有辨識到文字，請擴大範圍或檢查語言套件。")); return; }
         Clipboard.SetText(text);
         OcrResult(text).Show();
     }
     internal static Window OcrResult(string text)
     {
-        var w = new Window(); Surface(w, "PixelGrab    /    文字辨識", 530, 360);
+        var w = new Window(); Surface(w, L.T("PixelGrab    /    文字辨識"), 530, 360);
         w.MinWidth = 320; w.MinHeight = 230;
         var dock = new DockPanel { Margin = new Thickness(16) };
         var value = new TextBox
@@ -164,9 +165,9 @@ internal static partial class UI
             Text = text, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, VerticalContentAlignment = VerticalAlignment.Top,
             FontSize = 15, Padding = new Thickness(12), VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
-        var copy = Btn("複製文字", () => Clipboard.SetText(value.Text), true);
+        var copy = Btn(L.T("複製文字"), () => Clipboard.SetText(value.Text), true);
         copy.HorizontalAlignment = HorizontalAlignment.Right;
-        Dock(dock, Text("已複製辨識結果", 15, Accent, true).Space(0, 0, 0, 12), System.Windows.Controls.Dock.Top);
+        Dock(dock, Text(L.T("已複製辨識結果"), 15, Accent, true).Space(0, 0, 0, 12), System.Windows.Controls.Dock.Top);
         Dock(dock, copy.Space(0, 12, 0, 0), System.Windows.Controls.Dock.Bottom);
         dock.Children.Add(value); w.Content = dock; return w;
     }
@@ -186,7 +187,7 @@ internal sealed partial class Shelf : Window
     {
         trial=true;
         prefs.TipsSeen=3;
-        RefreshList("測試模式 · 按 × 結束，測試輸出將清除");
+        RefreshList(L.T("測試模式 · 按 × 結束，測試輸出將清除"));
     }
     void HideToTray()
     {
@@ -278,15 +279,15 @@ internal sealed partial class Shelf : Window
             persist(prefs);
         }
     }
-    void OnVersionAdded() => DeferRefresh("已保留編輯版本");
+    void OnVersionAdded() => DeferRefresh(L.T("已保留編輯版本"));
     public void Apply(Preferences p, bool deferHistory = false)
     {
         UI.ApplyPalette(p.PixelColor);
         bool syncOcr = prefs.SaveOcr != p.SaveOcr;
         prefs = p; Opacity = p.Opacity / 100.0; Topmost = p.Topmost;
-        if (deferHistory) { pendingNote = "等待擷取"; return; }
+        if (deferHistory) { pendingNote = L.T("等待擷取"); return; }
         if(syncOcr) library.Save(prefs.SaveOcr);
-        RefreshList(Content == null ? "等待擷取" : "設定已更新");
+        RefreshList(Content == null ? L.T("等待擷取") : L.T("設定已更新"));
     }
     public void Reveal()
     {
@@ -343,25 +344,25 @@ internal sealed partial class Shelf : Window
             return item;
         }
         menu.Items.Add(Entry(Mode.Window));
-        menu.Items.Add(Entry(Mode.Screen,"全螢幕截圖"));
-        menu.Items.Add(Entry(Mode.Scroll,"長截圖"));
+        menu.Items.Add(Entry(Mode.Screen,L.T("全螢幕截圖")));
+        menu.Items.Add(Entry(Mode.Scroll,L.T("長截圖")));
         menu.Items.Add(Entry(Mode.Gif));
         menu.Items.Add(Entry(Mode.Ocr));
         menu.Items.Add(Entry(Mode.Color));
         menu.Items.Add(new Separator());
-        var extra=new MenuItem {Header="進階工具"};
+        var extra=new MenuItem {Header=L.T("進階工具")};
         extra.SetResourceReference(Control.TemplateProperty,"ToolSubmenu");
         foreach(var m in new[]{Mode.All,Mode.Free,Mode.Mark}) extra.Items.Add(Entry(m));
         extra.Items.Add(new Separator());
         extra.Items.Add(Entry(Mode.RepeatGif));
         extra.Items.Add(Entry(Mode.PreciseGif));
-        var open=new MenuItem { Header="開啟 GIF 剪輯…" };
+        var open=new MenuItem { Header=L.T("開啟 GIF 剪輯…") };
         open.Click+=(_,_)=>{ try {PickGif();} catch(Exception e){UI.Error(e.Message);} };
         extra.Items.Add(open);
         menu.Items.Add(extra);
         if(help!=null && needsHelp?.Invoke()==true)
         {
-            var item=new MenuItem { Header="截圖鍵沒反應？" };
+            var item=new MenuItem { Header=L.T("截圖鍵沒反應？") };
             item.Click+=(_,_)=>help();
             menu.Items.Add(item);
         }
@@ -378,39 +379,39 @@ internal sealed partial class Shelf : Window
         File.Delete(path);
         Forget(); removed = (path, png);
         StartUndo();
-        RefreshList("已移除一張");
+        RefreshList(L.T("已移除一張"));
     }
     internal void Restore()
     {
         if(removedItem is {} item)
         {
-            if(!library.Reinsert(item,prefs.SaveOcr)){Panel.SetNote("此分類已滿，無法復原");return;}
-            Forget();RefreshList("已復原");return;
+            if(!library.Reinsert(item,prefs.SaveOcr)){Panel.SetNote(L.T("此分類已滿，無法復原"));return;}
+            Forget();RefreshList(L.T("已復原"));return;
         }
         if (removed is not { } entry) return;
         if (store.History().Length >= 10)
         {
-            Panel.SetNote("歷史已滿，可另存圖片");
+            Panel.SetNote(L.T("歷史已滿，可另存圖片"));
             using var stream = new MemoryStream(entry.png); using var bitmap = new D.Bitmap(stream);
-            if (UI.Save(bitmap, prefs) is string output) { Forget(); Panel.SetNote("已另存圖片",output); }
+            if (UI.Save(bitmap, prefs) is string output) { Forget(); Panel.SetNote(L.T("已另存圖片"),output); }
             return;
         }
         using (var file = File.Open(entry.path, FileMode.CreateNew, FileAccess.Write)) file.Write(entry.png, 0, entry.png.Length);
-        Forget(); RefreshList("已復原");
+        Forget(); RefreshList(L.T("已復原"));
     }
     void CopyFile(string path)
     {
-        using var bmp = Storage.Open(path); Desktop.Copy(bmp); Panel.SetNote("已複製圖片");
+        using var bmp = Storage.Open(path); Desktop.Copy(bmp); Panel.SetNote(L.T("已複製圖片"));
     }
     void SaveFile(string path)
     {
-        using var bmp = Storage.Open(path); if (UI.Save(bmp, prefs) is string output) Panel.SetNote("已另存圖片",output);
+        using var bmp = Storage.Open(path); if (UI.Save(bmp, prefs) is string output) Panel.SetNote(L.T("已另存圖片"),output);
     }
     void PinPhoto(string path)
     {
         if(PinWindow.ContainsFile(path))return;
         new PinWindow(path,!trial).Show();
-        Panel.SetNote("已釘在桌面 · 右鍵調整");
+        Panel.SetNote(L.T("已釘在桌面 · 右鍵調整"));
     }
     void EditFile(string path) => new Editor(Storage.Open(path), prefs, store: store){VersionSource=path}.Show();
     internal void CacheCapture(string path, D.Bitmap snapshot)
@@ -441,7 +442,7 @@ internal sealed partial class Shelf : Window
     }
     void ConfigureThumbnail(Button b, string path, bool large)
     {
-        b.ToolTip = File.GetLastWriteTime(path).ToString("MM/dd HH:mm:ss") + "  ·  單擊選取，雙擊編輯，拖出傳送檔案，右鍵更多";
+        b.ToolTip = File.GetLastWriteTime(path).ToString("MM/dd HH:mm:ss") + L.T("  ·  單擊選取，雙擊編輯，拖出傳送檔案，右鍵更多");
         try
         {
             int width = large ? 740 : 300;
@@ -451,21 +452,21 @@ internal sealed partial class Shelf : Window
                 thumbs[(path,width)] = thumb = Storage.Thumb(path, width);
             b.Content = new Image { Source = thumb, Stretch = large ? Stretch.Uniform : Stretch.UniformToFill, ClipToBounds = true };
         }
-        catch { b.Content = "無法讀取"; }
+        catch { b.Content = L.T("無法讀取"); }
         var menu = new ContextMenu();
         void Row(string title, Action action)
         {
             var item = new MenuItem { Header = title };
             item.Click += (_, _) => { try { action(); } catch (Exception ex) { UI.Error(ex.Message); } }; menu.Items.Add(item);
         }
-        Row("複製圖片", () => CopyFile(path)); Row("另存新檔", () => SaveFile(path));
-        Row("釘在桌面",()=>PinPhoto(path));
+        Row(L.T("複製圖片"), () => CopyFile(path)); Row(L.T("另存新檔"), () => SaveFile(path));
+        Row(L.T("釘在桌面"),()=>PinPhoto(path));
         var pinCommand=(MenuItem)menu.Items[menu.Items.Count-1];
         menu.Opened+=(_,_)=>pinCommand.Visibility=PinWindow.ContainsFile(path)?Visibility.Collapsed:Visibility.Visible;
-        if(filter!=Kind.Stars) Row("從歷史移除", () => Remove(path));
+        if(filter!=Kind.Stars) Row(L.T("從歷史移除"), () => Remove(path));
         b.ContextMenu = menu;
-        if(large)b.ToolTip="拖曳框選局部 · 雙擊編輯 · Ctrl＋拖曳分享";
-        else b.ToolTip+=" · Ctrl＋點擊多選";
+        if(large)b.ToolTip=L.T("拖曳框選局部 · 雙擊編輯 · Ctrl＋拖曳分享");
+        else b.ToolTip+=L.T(" · Ctrl＋點擊多選");
         WireDrag(b,path,requireCtrl:large);
     }
     internal static void WireDrag(Button b,string path,Action<bool>? dragging=null,bool requireCtrl=false)
@@ -507,7 +508,7 @@ internal sealed partial class Shelf : Window
     }
     public void RefreshList(string note,string? output=null,Entry[]? entries=null)
     {
-        if(note.Contains(" px") || note.Contains("已保留編輯版本")) { filter=Kind.All; page=0; }
+        if(note.Contains(" px") || note.Contains(L.T("已保留編輯版本"))) { filter=Kind.All; page=0; }
         var all=entries??library.List(filter);
         page=Compat.Clamp(page,0,Math.Max(0,(all.Length-1)/10));
         var files=all.Skip(page*10).Take(10).ToArray();
@@ -533,7 +534,7 @@ internal sealed partial class Shelf : Window
                     MinHeight = prefs.Compact ? 215 : 298;
                     Height = Compat.Clamp(prefs.Compact ? prefs.CompactHeight : prefs.PreviewHeight, MinHeight, 1400);
                     prefs.Height = Height;
-                    persist(prefs); RefreshList("已切換檢視");
+                    persist(prefs); RefreshList(L.T("已切換檢視"));
                     if (prior > 0) Panel.SelectPhoto(prior);
                     if (IsLoaded) Dispatcher.BeginInvoke(new Action(Place));
                     break;
@@ -553,9 +554,9 @@ internal sealed partial class Shelf : Window
         if(output!=null) panel.SetNote(note,output);
         if(trial)
         {
-            panel.Header.Children.OfType<TextBlock>().First().Text="測試模式";
+            panel.Header.Children.OfType<TextBlock>().First().Text=L.T("測試模式");
             var close=panel.Header.Children.OfType<Button>().Skip(1).First();
-            close.Content="×";close.FontFamily=FontFamily;close.ToolTip="結束測試並清除測試資料";
+            close.Content="×";close.FontFamily=FontFamily;close.ToolTip=L.T("結束測試並清除測試資料");
         }
         panel.Header.MouseLeftButtonDown += (_, e) =>
         {

@@ -23,7 +23,7 @@ internal sealed class GifWriter(Stream output, int loops = 0, bool lite = false,
     void Begin(Bitmap frame)
     {
         width=frame.Width; height=frame.Height;
-        if(width>65535 || height>65535 || (long)width*height>20000000) throw new InvalidDataException("GIF 畫面過大，請縮小尺寸。");
+        if(width>65535 || height>65535 || (long)width*height>20000000) throw new InvalidDataException(L.T("GIF 畫面過大，請縮小尺寸。"));
         current=new byte[width*height]; last=new byte[current.Length]; row=new int[width];
         writer.Write(System.Text.Encoding.ASCII.GetBytes("GIF89a"));
         writer.Write((ushort)width); writer.Write((ushort)height);
@@ -82,7 +82,7 @@ internal sealed class GifWriter(Stream output, int loops = 0, bool lite = false,
     public void Add(Bitmap frame,long time)
     {
         if(Written==0) Begin(frame);
-        if(frame.Width!=width || frame.Height!=height) throw new InvalidDataException("GIF 畫格尺寸不同。");
+        if(frame.Width!=width || frame.Height!=height) throw new InvalidDataException(L.T("GIF 畫格尺寸不同。"));
         int left=width,top=height,right=-1,bottom=-1;
         var data=frame.LockBits(new Rectangle(Point.Empty,frame.Size),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
         try
@@ -168,7 +168,7 @@ internal sealed class GifWriter(Stream output, int loops = 0, bool lite = false,
     }
     public void Finish(long time)
     {
-        if(Written==0) throw new InvalidOperationException("未錄到畫面。");
+        if(Written==0) throw new InvalidOperationException(L.T("未錄到畫面。"));
         Delay(time); writer.Write((byte)59); writer.Flush();
     }
 }

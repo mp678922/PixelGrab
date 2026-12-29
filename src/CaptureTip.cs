@@ -119,10 +119,10 @@ internal sealed class CaptureTip:Window
             b.Focusable=false;b.FontSize=13;b.MinHeight=25;b.Padding=new Thickness(8,2,8,2);b.Margin=new Thickness(2,1,2,1);
             return b;
         }
-        var close=Key("×",()=>{});close.Width=30;close.FontSize=17;close.Margin=new Thickness(3);
-        System.Windows.Automation.AutomationProperties.SetName(close,"關閉通知");
+        var close=Key("×",()=>{});close.Width=30;close.FontSize=15;close.Padding=new Thickness(0);close.Margin=new Thickness(3);
+        System.Windows.Automation.AutomationProperties.SetName(close,L.T("關閉通知"));
         UI.Dock(header,close,Dock.Right);
-        if(Count>1)UI.Dock(header,UI.Text($"連拍 {Count} 張",12,skin.Title,true).Space(4,0,6,0),Dock.Right);
+        if(Count>1)UI.Dock(header,UI.Text(L.F("連拍 {0} 張", Count),12,skin.Title,true).Space(4,0,6,0),Dock.Right);
         var brand=HistoryButton=Key("PixelGrab",history);
         brand.Background=brand.BorderBrush=Brushes.Transparent;brand.Foreground=skin.Title;
         brand.Resources["KeyShadow"]=Brushes.Transparent;brand.Resources["KeyDepth"]=new Thickness(0);
@@ -132,13 +132,13 @@ internal sealed class CaptureTip:Window
         var title=UI.Text("PixelGrab",17,skin.Title,true);
         title.FontFamily=new FontFamily("Consolas");
         identity.Children.Add(cat);identity.Children.Add(title.Space(6,0,0,0));
-        brand.Content=identity;brand.ToolTip="開啟歷史小窗";brand.IsHitTestVisible=item.History;
+        brand.Content=identity;brand.ToolTip=L.T("開啟歷史小窗");brand.IsHitTestVisible=item.History;
         header.Children.Add(brand);UI.Dock(layout,header,Dock.Top);
         progress.ScaleX=1;
         UI.Dock(layout,new Border {Height=4,Background=item.Warning?skin.Danger:skin.Primary,RenderTransform=progress},Dock.Bottom);
         if(hint)
         {
-            UI.Dock(layout,UI.Text("開啟小窗   "+prefs.Keys[Mode.History],12,skin.Muted).Space(12,0,0,4),Dock.Bottom);
+            UI.Dock(layout,UI.Text(L.T("開啟小窗   ")+prefs.Keys[Mode.History],12,skin.Muted).Space(12,0,0,4),Dock.Bottom);
             prefs.TipsSeen++;
         }
         var body=new DockPanel {Background=Brushes.Transparent,Margin=new Thickness(9,5,8,4)};
@@ -146,8 +146,8 @@ internal sealed class CaptureTip:Window
         if(!privacy && (item.Preview!=null || item.Swatch!=null))
         {
             var cover=PreviewButton=Key("",item.PreviewAction??item.First.Run);
-            string label=item.PreviewAction==null?item.First.Text:item.History?"在小窗查看這張圖":"加入歷史並查看…";
-            cover.ToolTip=label+(item.DragFile==null?"":" · 拖曳分享")+(item.Pin==null?"":" · 中鍵釘到桌面");
+            string label=item.PreviewAction==null?item.First.Text:item.History?L.T("在小窗查看這張圖"):L.T("加入歷史並查看…");
+            cover.ToolTip=label+(item.DragFile==null?"":L.T(" · 拖曳分享"))+(item.Pin==null?"":L.T(" · 中鍵釘到桌面"));
             if(item.DragFile is {} path)Shelf.WireDrag(cover,path,active=>{
                 dragging=active;
                 if(active){clock.Stop();elapsed.Stop();}
@@ -187,8 +187,8 @@ internal sealed class CaptureTip:Window
                 System.Windows.Automation.AutomationProperties.SetName(key,name);
                 tools.Children.Add(key);
             }
-            Quick(pin,"釘在桌面",item.Pin);
-            Quick(text,"辨識並複製文字",item.Read);
+            Quick(pin,L.T("釘在桌面"),item.Pin);
+            Quick(text,L.T("辨識並複製文字"),item.Read);
             actions.Children.Add(tools);
             body.MouseEnter+=(_,_)=>tools.Visibility=Visibility.Visible;
 

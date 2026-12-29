@@ -31,7 +31,7 @@ internal sealed partial class ShelfPanel : Border
     readonly DockPanel root = new();
     readonly FrameworkElement counter;
     readonly Entry[]? files;
-    string copyTitle="複製";
+    string copyTitle=L.T("複製");
     readonly bool compact;
     readonly int count;
     readonly Border footer;
@@ -67,24 +67,24 @@ internal sealed partial class ShelfPanel : Border
             BorderThickness = new Thickness(1, 1, 0, 0),
             BorderBrush = ShelfSkin.Mix(Skin.Paper, Skin.Line, .22)
         };
-        var layout = EditorIcons.Compact(compact ? "大圖" : "十宮格", () => Invoke(ShelfCommand.Layout),compact?"切換到大圖預覽":"切換到十宮格");
+        var layout = EditorIcons.Compact(compact ? L.T("大圖") : L.T("十宮格"), () => Invoke(ShelfCommand.Layout),compact?L.T("切換到大圖預覽"):L.T("切換到十宮格"));
         LayoutToggle = layout;
         PaintButton(layout, Brushes.Transparent, Skin.Text, Brushes.Transparent, 4);
         layout.Padding = new Thickness(4, 1, 3, 1); layout.Margin = new Thickness(3, 0, 0, 0);
         layout.MinHeight = 23;
         UI.Dock(foot, layout, Dock.Right);
-        var filterButton=UI.Btn($"{Shelf.FiltersNames[(int)filter]} {page*10+count}/{(items==null?count:total)} ▾",()=>Invoke(ShelfCommand.Filter),tip:"切換分類、收藏和頁面");
+        var filterButton=UI.Btn($"{Shelf.FiltersNames[(int)filter]} {page*10+count}/{(items==null?count:total)} ▾",()=>Invoke(ShelfCommand.Filter),tip:L.T("切換分類、收藏和頁面"));
         PaintButton(filterButton,Skin.Footer,Skin.Text,Skin.Line,3,1);
         if(page==0 && total<=10) filterButton.Content=Shelf.FiltersNames[(int)filter]+" ▾";
         filterButton.FontSize=12; filterButton.Padding=new Thickness(5,1,5,1);
         counter=filterButton.Space(2,1,4,1);
         UI.Dock(foot,counter,Dock.Right);
-        Undo = Command("復原移除", ShelfCommand.Undo);
+        Undo = Command(L.T("復原移除"), ShelfCommand.Undo);
         PaintButton(Undo, Skin.Primary, Skin.OnPrimary, Skin.Line, 4);
         Undo.Visibility = removed ? Visibility.Visible : Visibility.Collapsed;
         Undo.Padding = new Thickness(6, 1, 6, 1); Undo.FontSize = 12; Undo.MinHeight = 22;
         UI.Dock(foot, Undo, Dock.Right);
-        compare=UI.Btn("比較",()=>Invoke(ShelfCommand.Compare),tip:"左右拖曳比較兩張圖片");
+        compare=UI.Btn(L.T("比較"),()=>Invoke(ShelfCommand.Compare),tip:L.T("左右拖曳比較兩張圖片"));
         compare.FontSize=12; compare.Padding=new Thickness(5,1,5,1); compare.MinHeight=23;
         compare.Visibility=Visibility.Collapsed;UI.Dock(foot,compare,Dock.Right);
         tick = UI.Text("✓", 15, Skin.Check, true);
@@ -101,8 +101,8 @@ internal sealed partial class ShelfPanel : Border
         root.Children.Add(Gallery);
         if (count == 0)
         {
-            var start = filter==Kind.All?Command("開始截圖    " + prefs.Keys.GetValueOrDefault(Mode.Region, ""), ShelfCommand.Capture)
-                :Command("這裡還沒有內容　·　切換分類",ShelfCommand.Filter);
+            var start = filter==Kind.All?Command(L.T("開始截圖    ") + prefs.Keys.GetValueOrDefault(Mode.Region, ""), ShelfCommand.Capture)
+                :Command(L.T("這裡還沒有內容　·　切換分類"),ShelfCommand.Filter);
             PaintButton(start, Skin.ButtonFace, Skin.Text, Skin.Line, ShelfSkin.Radius, 1);
             start.FontSize = 15; start.FontWeight = FontWeights.SemiBold;
             if(filter==Kind.All)
@@ -114,8 +114,8 @@ internal sealed partial class ShelfPanel : Border
                 camera.FontFamily=new FontFamily("Segoe MDL2 Assets");
                 art.Children.Add(new Border {Background=Skin.Primary,Padding=new Thickness(5),HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,Child=camera});
                 group.Children.Add(art);
-                group.Children.Add(UI.Text("準備好截圖了！",17,Skin.Text,true).Space(0,4,0,4));
-                group.Children.Add(UI.Text("開始第一張截圖  "+prefs.Keys.GetValueOrDefault(Mode.Region,""),13,Skin.Text,true));
+                group.Children.Add(UI.Text(L.T("準備好截圖了！"),17,Skin.Text,true).Space(0,4,0,4));
+                group.Children.Add(UI.Text(L.T("開始第一張截圖  ")+prefs.Keys.GetValueOrDefault(Mode.Region,""),13,Skin.Text,true));
                 start.Content=group;
             }
             Gallery.Children.Add(start);
@@ -142,10 +142,10 @@ internal sealed partial class ShelfPanel : Border
             };
             Unloaded += (_,_) => EndPeek();
         }
-        if(run!=null && count>0 && (note.Contains(" px")||note.StartsWith("已收藏")||note.StartsWith("已加入收藏")||note.StartsWith("已取色")||note.StartsWith("已儲存 GIF")))
+        if(run!=null && count>0 && (note.Contains(" px")||note.StartsWith(L.T("已收藏"))||note.StartsWith(L.T("已加入收藏"))||note.StartsWith(L.T("已取色"))||note.StartsWith(L.T("已儲存 GIF"))))
             Loaded+=(_,_)=>{
                 if(!IsVisible || !SystemParameters.ClientAreaAnimation)return;
-                var target=note.Contains("收藏")?Header.Children[0]:photos[0];
+                var target=note.Contains(L.T("收藏"))?Header.Children[0]:photos[0];
                 if(Header.Children[0] is Button {Content:ContentControl cat} && cat.Template.FindName("Eyes",cat) is FrameworkElement eyes)
                     eyes.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,TimeSpan.FromMilliseconds(175)){FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop});
                 target.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(.45,1,TimeSpan.FromMilliseconds(260)){FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop});
@@ -167,19 +167,19 @@ internal sealed partial class ShelfPanel : Border
     int copyVersion;
     internal async void Copied(int index)
     {
-        if(Multiple){SetNote("已複製單張");return;}
-        SetNote("已複製");
+        if(Multiple){SetNote(L.T("已複製單張"));return;}
+        SetNote(L.T("已複製"));
         int version = ++copyVersion;
         var button = (Button)Actions.Children[0];
         var label = (TextBlock)((StackPanel)button.Content).Children[1];
-        label.Text = "已複製";
+        label.Text = L.T("已複製");
         var parts=(StackPanel)button.Content;
-        parts.Children.RemoveAt(0);parts.Children.Insert(0,EditorIcons.Icon("完成勾",button,17));button.Tag="完成勾";
+        parts.Children.RemoveAt(0);parts.Children.Insert(0,EditorIcons.Icon(L.T("完成勾"),button,17));button.Tag=L.T("完成勾");
         button.Background = Skin.Capture; button.Foreground = Skin.OnCapture;
         await Task.Delay(1050);
         if (version != copyVersion) return;
         label.Text = copyTitle;
-        parts.Children.RemoveAt(0);parts.Children.Insert(0,EditorIcons.Icon("複製",button,17));button.Tag="複製";
+        parts.Children.RemoveAt(0);parts.Children.Insert(0,EditorIcons.Icon(L.T("複製"),button,17));button.Tag=L.T("複製");
         button.Background = Skin.Primary; button.Foreground = Skin.OnPrimary;
     }
 
@@ -202,12 +202,12 @@ internal sealed partial class ShelfPanel : Border
         {
             string[] names=files[Selected].Kind switch
             {
-                Kind.Gif=>["複製 GIF","編輯動圖","另存 GIF"],
-                Kind.Color=>["複製色碼","調整顏色",files[Selected].Star?"取消收藏":"收藏色票"],
-                Kind.Text=>["複製文字","整理文字","另存文字"],
-                _=>["複製","編輯","另存"]
+                Kind.Gif=>[L.T("複製 GIF"),L.T("編輯動圖"),L.T("另存 GIF")],
+                Kind.Color=>[L.T("複製色碼"),L.T("調整顏色"),files[Selected].Star?L.T("取消收藏"):L.T("收藏色票")],
+                Kind.Text=>[L.T("複製文字"),L.T("整理文字"),L.T("另存文字")],
+                _=>[L.T("複製"),L.T("編輯"),L.T("另存")]
             };
-            if(Multiple)names=["直向拼接","橫向拼接","批次另存"];
+            if(Multiple)names=[L.T("直向拼接"),L.T("橫向拼接"),L.T("批次另存")];
             compare.Visibility=Picks.Count==2?Visibility.Visible:Visibility.Collapsed;
             copyTitle=names[0]; copyVersion++;
             for(int i=0;i<3;i++)
@@ -216,13 +216,13 @@ internal sealed partial class ShelfPanel : Border
                 var parts=(StackPanel)key.Content;
                 ((TextBlock)parts.Children[1]).Text=names[i];
                 key.ToolTip=names[i];
-                var icon=i==2 && files[Selected].Kind==Kind.Color ? "收藏":i==1 ? files[Selected].Kind switch
+                var icon=i==2 && files[Selected].Kind==Kind.Color ? L.T("收藏"):i==1 ? files[Selected].Kind switch
                 {
-                    Kind.Gif=>"剪輯",Kind.Color=>"畫筆",Kind.Text=>"文字",_=>"編輯"
-                }:i==2?"另存":"複製";
+                    Kind.Gif=>L.T("剪輯"),Kind.Color=>L.T("畫筆"),Kind.Text=>L.T("文字"),_=>L.T("編輯")
+                }:i==2?L.T("另存"):L.T("複製");
                 if(Multiple)
                 {
-                    icon=i==0?"直拼":i==1?"橫拼":"批次另存";
+                    icon=i==0?L.T("直拼"):i==1?L.T("橫拼"):L.T("批次另存");
                     ((TextBlock)parts.Children[1]).FontSize=ActualWidth<405?12:14;
                     ((TextBlock)parts.Children[1]).Margin=new Thickness(4,0,0,0);
                 }
@@ -248,7 +248,7 @@ internal sealed partial class ShelfPanel : Border
             flag.Visibility=chosen?Visibility.Visible:Visibility.Collapsed;
             item.BorderBrush = chosen ? Skin.Primary : Skin.Line;
             item.BorderThickness = new Thickness(chosen ? 3 : 1);
-            AutomationProperties.SetItemStatus(item, chosen ? "已選取" : "");
+            AutomationProperties.SetItemStatus(item, chosen ? L.T("已選取") : "");
         }
     }
 
@@ -256,7 +256,7 @@ internal sealed partial class ShelfPanel : Border
     {
         EndPeek();
         if(index<0 || index>=count || run==null)return;
-        if(Multiple){Picks.Clear();PaintSelection();SetNote("已取消多選");}
+        if(Multiple){Picks.Clear();PaintSelection();SetNote(L.T("已取消多選"));}
         if(index==Selected)return;
         if (Selected != index && !compact)
         {
@@ -269,7 +269,7 @@ internal sealed partial class ShelfPanel : Border
         Selected = index;
         if (compact) Latest = photos[index];
         PaintSelection();StartScan();
-        SetNote(index == 0 ? "最新一筆" : $"第 {index+1} 筆");
+        SetNote(index == 0 ? L.T("最新一筆") : L.F("第 {0} 筆", index+1));
     }
 
     internal void Peek(int index)
@@ -284,7 +284,7 @@ internal sealed partial class ShelfPanel : Border
                 tile.Child is TextBlock content?content.Foreground:Skin.Text,true).Space(8,4,8,4) };
         var layer=new Grid {IsHitTestVisible=false};
         layer.Children.Add(picture);
-        var tag=UI.Text("預覽中",12,Skin.OnPrimary,true);
+        var tag=UI.Text(L.T("預覽中"),12,Skin.OnPrimary,true);
         layer.Children.Add(new Border {Background=Skin.Primary,Padding=new Thickness(6,2,6,2),Margin=new Thickness(5),HorizontalAlignment=HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Top,Child=tag});
         picture=layer;
         dash=new System.Windows.Shapes.Rectangle {Stroke=Skin.Primary,StrokeThickness=2,StrokeDashArray=new DoubleCollection{3,2},Margin=new Thickness(1),IsHitTestVisible=false};
@@ -301,7 +301,7 @@ internal sealed partial class ShelfPanel : Border
             pinnedPhoto = Latest!.Content;
             Latest.Content = picture;
         }
-        status.Text = $"預覽中 · 第 {index+1} 張";
+        status.Text = L.F("預覽中 · 第 {0} 張", index+1);
         tick.Visibility = Visibility.Collapsed;
     }
 
@@ -325,14 +325,14 @@ internal sealed partial class ShelfPanel : Border
         string message = hasSize ? parts[1] : note;
         status.Text = message switch
         {
-            "已複製、保留" => "已複製",
-            "已複製、保留、存檔" => "已複製並存檔",
-            "已保留、存檔" => "已存檔",
-            "已保留" => "已加入歷史",
-            _=>message
+            "已複製、保留" => L.T("已複製"),
+            "已複製、保留、存檔" => L.T("已複製並存檔"),
+            "已保留、存檔" => L.T("已存檔"),
+            "已保留" => L.T("已加入歷史"),
+            _=>L.T(message)
         };
 
-        tick.Visibility = status.Text.StartsWith("已", StringComparison.Ordinal) ? Visibility.Visible : Visibility.Collapsed;
+        tick.Visibility = (message.StartsWith("已", StringComparison.Ordinal) || L.IsSuccess(status.Text)) ? Visibility.Visible : Visibility.Collapsed;
         if(output!=null)
         {
             UI.OpenLink(status,output);
@@ -352,7 +352,7 @@ internal sealed partial class ShelfPanel : Border
         var bar=(DockPanel)footer.Child;
         if(bar.Children[bar.Children.Count-1] is Button old)bar.Children.Remove(old);
         status.Visibility=tick.Visibility=Visibility.Collapsed;
-        var button=UI.Btn($"查看最新 +{count}",show,true,"查看最新擷取");
+        var button=UI.Btn(L.F("查看最新 +{0}", count),show,true,L.T("查看最新擷取"));
         button.MinHeight=22;button.FontSize=12;button.Padding=new Thickness(4,0,4,0);
         button.HorizontalAlignment=HorizontalAlignment.Left;
         bar.Children.Add(button);
@@ -407,7 +407,7 @@ internal sealed partial class ShelfPanel : Border
         };
         UI.Dock(root, top, Dock.Top);
         var titleColor = Skin.Title;
-        var logo = UI.Btn("", () => Invoke(ShelfCommand.Appearance), false, "切換像素小舖配色");
+        var logo = UI.Btn("", () => Invoke(ShelfCommand.Appearance), false, L.T("切換像素小舖配色"));
         PaintButton(logo, Brushes.Transparent, titleColor, Brushes.Transparent, 4);
         var mascot=Skin.Logo(25);
         logo.Content=mascot;logo.Padding=new Thickness(1);
@@ -427,7 +427,7 @@ internal sealed partial class ShelfPanel : Border
             MouseLeave+=(_,_)=>{if(IsVisible)nap.Start();};
             PreviewKeyDown+=(_,_)=>{Rest(false);if(!IsMouseOver)nap.Start();};
         }
-        AutomationProperties.SetName(logo, "外觀與配色");
+        AutomationProperties.SetName(logo, L.T("外觀與配色"));
         UI.Dock(Header, logo.Space(0, 0, 6, 0), Dock.Left);
         void Icon(string glyph, string title, ShelfCommand command)
         {
@@ -437,10 +437,10 @@ internal sealed partial class ShelfPanel : Border
             icon.Margin = new Thickness(5, 0, 0, 0);
             UI.Dock(Header, icon, Dock.Right);
         }
-        Icon("\uE921", "隱藏至系統匣", ShelfCommand.Hide);
-        Icon("\uE713", "設定", ShelfCommand.Settings);
-        Icon("\uE712", "更多擷取方式", ShelfCommand.Modes);
-        var snap = EditorIcons.Button("截圖", () => Invoke(ShelfCommand.Capture));
+        Icon("\uE921", L.T("隱藏至系統匣"), ShelfCommand.Hide);
+        Icon("\uE713", L.T("設定"), ShelfCommand.Settings);
+        Icon("\uE712", L.T("更多擷取方式"), ShelfCommand.Modes);
+        var snap = EditorIcons.Button(L.T("截圖"), () => Invoke(ShelfCommand.Capture));
         PaintButton(snap, Skin.Capture, Skin.OnCapture, Skin.Line, 3, 1, false, 2);
         snap.FontWeight = FontWeights.SemiBold;
         snap.Padding = new Thickness(7, 1, 7, 1);
@@ -459,6 +459,7 @@ internal sealed partial class ShelfPanel : Border
             Opacity = .7,
             Color = Skin.Title == Brushes.White ? Skin.Line.Color : Colors.White
         };
+        Header.SizeChanged+=(_,_)=>brand.FontSize=Header.ActualWidth<370 ? 16 : 20;
         Header.Children.Add(brand);
     }
 
@@ -478,10 +479,10 @@ internal sealed partial class ShelfPanel : Border
             var content = (StackPanel)key.Content;
             ((TextBlock)content.Children[1]).FontSize = 14;
             ((TextBlock)content.Children[1]).Margin = new Thickness(8, 0, 0, 0);
-            key.Tag=command==ShelfCommand.Edit?"編輯":command==ShelfCommand.Copy?"複製":"另存";
+            key.Tag=command==ShelfCommand.Edit?L.T("編輯"):command==ShelfCommand.Copy?L.T("複製"):L.T("另存");
             Actions.Children.Add(key);
         }
-        Add("複製", ShelfCommand.Copy, true); Add("編輯", ShelfCommand.Edit); Add("另存", ShelfCommand.Save);
+        Add(L.T("複製"), ShelfCommand.Copy, true); Add(L.T("編輯"), ShelfCommand.Edit); Add(L.T("另存"), ShelfCommand.Save);
         UI.Dock(Gallery, Actions, Dock.Bottom);
     }
 
@@ -523,7 +524,7 @@ internal sealed partial class ShelfPanel : Border
         image.VerticalContentAlignment = VerticalAlignment.Stretch;
         image.Margin = new Thickness(3); image.Padding = new Thickness(0);
         image.ClipToBounds = true;
-        AutomationProperties.SetName(image, $"第 {index + 1} 張截圖，按 Enter 編輯");
+        AutomationProperties.SetName(image, L.F("第 {0} 張截圖，按 Enter 編輯", index + 1));
         if (compact && index == 0) Latest = image;
         configure(image, index, large);
         if (image.Content is Image { Source: not null } source)
@@ -538,7 +539,7 @@ internal sealed partial class ShelfPanel : Border
         }
         if(!large && files?[index].Kind==Kind.Photo && image.ContextMenu is {} menu)
         {
-            var multi=new MenuItem {Header="多選圖片    Ctrl＋點擊"};
+            var multi=new MenuItem {Header=L.T("多選圖片    Ctrl＋點擊")};
             multi.Click+=(_,_)=>{if(!Multiple)SelectPhoto(index);TogglePick(index);};
             menu.Items.Add(multi);
         }
@@ -566,7 +567,7 @@ internal sealed partial class ShelfPanel : Border
             tile.Children.Add(photo);
             if(files!=null && (files[index].Kind!=Kind.Photo || files[index].Versions>1))
             {
-                var badge=UI.Text(files[index].Versions>1?$"{files[index].Versions} 版":files[index].Palette is {} palette?$"{palette.Length} 色":files[index].Label,10,Skin.OnPrimary,true);
+                var badge=UI.Text(files[index].Versions>1?L.F("{0} 版", files[index].Versions):files[index].Palette is {} palette?L.F("{0} 色", palette.Length):files[index].Label,10,Skin.OnPrimary,true);
                 badge.IsHitTestVisible=false; badge.Background=Skin.Primary;
                 badge.HorizontalAlignment=HorizontalAlignment.Right;badge.VerticalAlignment=VerticalAlignment.Bottom;
                 badge.Padding=new Thickness(3,0,3,0); badge.Margin=new Thickness(4);
@@ -579,7 +580,7 @@ internal sealed partial class ShelfPanel : Border
             tile.Children.Add(flag);
             if (run != null)
             {
-                var quick = UI.Symbol("\uE8C8", "複製這一筆", () => Invoke(ShelfCommand.Copy, index));
+                var quick = UI.Symbol("\uE8C8", L.T("複製這一筆"), () => Invoke(ShelfCommand.Copy, index));
                 PaintButton(quick, Skin.ButtonFace, Skin.Text, Skin.Line, 3, 1);
                 quick.Padding = new Thickness(2); quick.FontSize = 12; quick.MinHeight = 18;
                 quick.HorizontalAlignment = HorizontalAlignment.Right; quick.VerticalAlignment = VerticalAlignment.Top;

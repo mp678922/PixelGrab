@@ -25,8 +25,8 @@ internal sealed partial class Editor
     {
         changes.SetResourceReference(Panel.BackgroundProperty, "Capture");
         if (store != null && complete == null)
-            UI.Dock(changes, keepVersion = UI.Btn("保留新版本", KeepVersion, tip: "加入最近十張，保留原圖，超過十張會移除最舊暫存"), Dock.Right);
-        retry = UI.Btn("重新複製", Copy, true);
+            UI.Dock(changes, keepVersion = UI.Btn(L.T("保留新版本"), KeepVersion, tip: L.T("加入最近十張，保留原圖，超過十張會移除最舊暫存")), Dock.Right);
+        retry = UI.Btn(L.T("重新複製"), Copy, true);
         UI.Dock(changes, retry, Dock.Right);
         changes.Children.Add(warning.Space(14, 4, 4, 4));
         UI.Dock(root, changes, Dock.Bottom);
@@ -44,20 +44,20 @@ internal sealed partial class Editor
                     e.Cancel = !TryCopy(); return;
                 }
                 var dialog = new Window { Owner = this, ResizeMode = ResizeMode.NoResize, SizeToContent = SizeToContent.Height };
-                UI.Surface(dialog, "PixelGrab    /    保留修改", 430, 190);
+                UI.Surface(dialog, L.T("PixelGrab    /    保留修改"), 430, 190);
                 dialog.Height = double.NaN;
                 dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
                 var layout = new StackPanel { Margin = new Thickness(18) };
                 var title=new DockPanel();
                 UI.Dock(title,UI.Skin.Logo(32).Space(0,0,9,0),Dock.Left);
-                title.Children.Add(UI.Text("這張圖片尚未保留",18,UI.Ink,true));layout.Children.Add(title);
-                layout.Children.Add(UI.Text("直接捨棄會失去這次的內容。", 14, UI.Muted).Space(0, 6, 0, 16));
+                title.Children.Add(UI.Text(L.T("這張圖片尚未保留"),18,UI.Ink,true));layout.Children.Add(title);
+                layout.Children.Add(UI.Text(L.T("直接捨棄會失去這次的內容。"), 14, UI.Muted).Space(0, 6, 0, 16));
                 var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
                 bool keep = false, discard = false;
-                buttons.Children.Add(UI.Btn("捨棄", () => { discard = true; dialog.Close(); }));
-                var stay = UI.Btn("繼續編輯", dialog.Close);
+                buttons.Children.Add(UI.Btn(L.T("捨棄"), () => { discard = true; dialog.Close(); }));
+                var stay = UI.Btn(L.T("繼續編輯"), dialog.Close);
                 stay.IsCancel = true; stay.IsDefault = true; buttons.Children.Add(stay);
-                buttons.Children.Add(UI.Btn(complete == null ? "複製並關閉" : "完成並關閉", () => { keep = true; dialog.Close(); }, true));
+                buttons.Children.Add(UI.Btn(complete == null ? L.T("複製並關閉") : L.T("完成並關閉"), () => { keep = true; dialog.Close(); }, true));
                 layout.Children.Add(buttons);
                 dialog.Content = layout; dialog.ShowDialog();
                 e.Cancel = !(discard || (keep && (complete != null ? complete(bitmap) : TryCopy())));
@@ -74,7 +74,7 @@ internal sealed partial class Editor
         VersionSource=store.AddVersion(bitmap,VersionSource); retained.Add(doc.Revision);
         saved.Add(doc.Revision);
         UpdateProtection();
-        status.Text = "已保留新版本";
+        status.Text = L.T("已保留新版本");
     }
     internal bool TryCopy(Action<D.Bitmap>? copy = null)
     {
@@ -82,7 +82,7 @@ internal sealed partial class Editor
         {
             (copy ?? Desktop.Copy)(bitmap);
             copied = doc.Revision; sequence = GetClipboardSequenceNumber(); retryCopy = false;
-            UpdateProtection(); status.Text = "已複製最新圖片";
+            UpdateProtection(); status.Text = L.T("已複製最新圖片");
             return true;
         }
         catch (Exception e)
@@ -98,23 +98,23 @@ internal sealed partial class Editor
         changes.Visibility = When(retryCopy || stale);
         retry.Visibility = When(retryCopy);
         if (keepVersion != null) keepVersion.IsEnabled = !retained.Contains(doc.Revision);
-        warning.Text = retryCopy ? "複製失敗，圖片仍在這裡。請重新複製。"
-            : complete != null ? "尚未輸出，按「完成標註」後才會套用截圖流程。"
-            : protectOriginal && !doc.HasEdits && !saved.Contains(doc.Revision) ? "這張圖片尚未保留。請複製或另存。"
-            : saved.Contains(doc.Revision) ? "已保留圖片。貼上前請重新複製。"
-            : "圖片已修改。貼上前請複製最新圖片。";
+        warning.Text = retryCopy ? L.T("複製失敗，圖片仍在這裡。請重新複製。")
+            : complete != null ? L.T("尚未輸出，按「完成標註」後才會套用截圖流程。")
+            : protectOriginal && !doc.HasEdits && !saved.Contains(doc.Revision) ? L.T("這張圖片尚未保留。請複製或另存。")
+            : saved.Contains(doc.Revision) ? L.T("已保留圖片。貼上前請重新複製。")
+            : L.T("圖片已修改。貼上前請複製最新圖片。");
     }
     internal void Commit()
     {
         FinishText();
         if (complete?.Invoke(bitmap) == true) Discard();
-        else { warning.Text = "部分輸出失敗，圖片仍在這裡。請檢查後再按完成。"; changes.Visibility = Visibility.Visible; }
+        else { warning.Text = L.T("部分輸出失敗，圖片仍在這裡。請檢查後再按完成。"); changes.Visibility = Visibility.Visible; }
     }
     void Copy() { FinishText(); TryCopy(); }
     void Save()
     {
         FinishText();
         if (UI.Save(bitmap, prefs) is not string output) return;
-        saved.Add(doc.Revision); UpdateProtection(); status.Text = "已另存圖片"; UI.OpenLink(status,output);
+        saved.Add(doc.Revision); UpdateProtection(); status.Text = L.T("已另存圖片"); UI.OpenLink(status,output);
     }
 }

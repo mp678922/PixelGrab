@@ -16,7 +16,7 @@ internal sealed record Entry(Kind Kind,long Stamp,string Value)
     public MouseSample[]? Pointer { get; init; }
     public string? Snip { get; init; }
     public static Entry Photo(string file) => new(Kind.Photo,long.Parse(Path.GetFileNameWithoutExtension(file).Substring(3)),file);
-    public string Label => Kind switch { Kind.Color=>"色票",Kind.Gif=>"GIF",Kind.Text=>"文字",_=>"圖片" };
+    public string Label => Kind switch { Kind.Color=>L.T("色票"),Kind.Gif=>"GIF",Kind.Text=>L.T("文字"),_=>L.T("圖片") };
 }
 internal sealed class Library(Storage store)
 {
@@ -101,7 +101,7 @@ internal sealed class Library(Storage store)
 
 internal static class Swatches
 {
-    internal static readonly string[] Names=["HEX","HEX 無 #","RGB","CSS RGB","HSL","HSV","ARGB","C#"];
+    internal static string[] Names=>["HEX",L.T("HEX 無 #"),"RGB","CSS RGB","HSL","HSV","ARGB","C#"];
     public static string Hex(D.Color c)=>$"#{c.R:X2}{c.G:X2}{c.B:X2}";
     public static string Format(D.Color c,int format)
     {
