@@ -2,20 +2,26 @@
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
 
-## 截圖的下一步，放開滑鼠就決定
+## 截完直接貼，前幾張也找得到
 
-回訊息時，框一下就能貼上。要教人怎麼操作？放開滑鼠前按住 **Ctrl**，直接畫上箭頭和步驟。想邊看邊做？按住 **Alt**，把參考圖釘在桌面。
+PixelGrab 是一款免安裝的 Windows 截圖工具。在聊天室裡按 **Ctrl + Shift + A**，用滑鼠框選畫面，再按 **Ctrl + V** 就能貼上。
 
-**[下載 Windows 11 x64 免安裝版](https://github.com/mp678922/PixelGrab/releases/latest)**
+連續截了好幾張，想回頭找第一張？按 **Ctrl + Shift + X** 就能看到最近 10 張截圖。點一下縮圖，就能重新複製、加上註解或另存新檔。就算重開機，這些圖也還在。
 
-![PixelGrab 的大圖預覽和最近十張截圖](docs/preview-zh-TW.png)
+**[下載 PixelGrab｜Windows 11 64 位元免安裝版](https://github.com/mp678922/PixelGrab/releases/latest)**
 
-- **不用重打錯誤訊息。** 滑過預覽上的 **T**，點一下就能複製需要的那段文字。
-- **一句話講不清楚，就錄給他看。** 框選範圍立即錄 GIF，剪掉多餘片段、補上標註，還能限制檔案大小。
-- **剛才那張也找得到。** 最近 10 張截圖留在本機，重開機後還能接著編輯、比較或拼接。
+![點選下方縮圖，就能在上方預覽、複製或編輯](docs/preview-zh-TW.png)
 
-## 第一張截圖
+## 截圖還能這樣用
 
-解壓縮後執行 **PixelGrab.exe**。按 **Ctrl + Shift + A** 框選，再按 **Ctrl + V** 貼上。
+- **照著資料填表格**　把參考資料截下來，點一下圖釘，圖片就會浮在表格旁邊，不用來回切換視窗。
+- **想複製圖片裡的字**　把滑鼠移到預覽圖上的 **T**，點一下要複製的那段文字，整串錯誤訊息就不用自己打了。
+- **教人怎麼操作**　在截圖上畫箭頭、標步驟。遇到拖曳、選單切換這類動作，也能直接錄成 GIF，剪掉多餘的片段再傳。
 
-**[設定 Print Screen、找回截圖與更多用法](GUIDE.zh-TW.md)**
+## 第一次使用
+
+在下載頁選擇 `PixelGrab-版本號-win-x64.zip`，解壓縮後開啟 **PixelGrab.exe**。
+
+習慣用鍵盤上的 **Print Screen**？到「設定 → 一般 → Print Screen 設定」勾選「使用 PixelGrab 截圖」即可。
+
+[查看使用指南](GUIDE.zh-TW.md) · [如何自動存檔](GUIDE.zh-TW.md#output) · [快捷鍵沒反應怎麼辦](GUIDE.zh-TW.md#help)
