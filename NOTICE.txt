@@ -1,0 +1,8 @@
+PixelGrab 0.85.0 | Windows x64
+
+The Microsoft .NET libraries distributed in Resources/Runtime include
+System.Text.Json, System.Text.Encodings.Web, System.Memory, System.Buffers,
+System.IO.Pipelines, System.Numerics.Vectors, System.Threading.Tasks.Extensions,
+System.Runtime.CompilerServices.Unsafe and Microsoft.Bcl.AsyncInterfaces.
+See LICENSE.txt and ThirdPartyNotices.txt for terms and acknowledgments.
+Windows, .NET Framework and Windows OCR are system components.

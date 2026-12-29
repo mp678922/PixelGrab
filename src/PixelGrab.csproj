@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.85.0</Version>
+    <ApplicationIcon Condition="Exists('PixelGrab.ico')">PixelGrab.ico</ApplicationIcon>
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="ShelfSample.png" />
+    <EmbeddedResource Include="Capture.wav" LogicalName="PixelGrab.Capture.wav" />
+  </ItemGroup>
+</Project>
