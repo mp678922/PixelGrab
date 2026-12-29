@@ -10,7 +10,7 @@ internal static partial class Checks
     static LoginStartup TestStartup(string root, string version = "新版") =>
         new(Path.Combine(root, "測試啟動資料夾"), Path.Combine(root, version + " PixelGrab", "PixelGrab.exe"));
 
-    static void CheckLoginStartup(string root)
+    static void CheckLoginStartup(string root,bool desktop)
     {
         var folder = Path.Combine(root, "測試啟動資料夾");
         var file = Path.Combine(folder, "PixelGrab.lnk");
@@ -34,6 +34,12 @@ internal static partial class Checks
             toggle.IsChecked = enabled;
             Click(toggle);
             Check(File.Exists(file) != enabled, "startup changes staged until Apply");
+            // Calling Save directly lets a headless runner report exceptions instead of opening UI.Error.
+            if (!desktop)
+            {
+                if (save) dialog.Save(); else dialog.Close();
+                return;
+            }
             if (save && enabled) Capture(dialog, root, "startup-settings");
             var footer = dock.Children.OfType<C.DockPanel>().Single();
             Click(footer.Children.OfType<C.Button>().Single(b => (string)b.Content == (save ? "套用設定" : "取消")));

@@ -80,7 +80,7 @@ internal static partial class Checks
             CheckUpdates(root);
             if(args.Contains("--media")) CheckLanguages(root,args.Contains("--ui"));
             if(args.Contains("--media") || args.Contains("--ui"))
-                CheckLoginStartup(Directory.CreateDirectory(Path.Combine(root,"startup-tests")).FullName);
+                CheckLoginStartup(Directory.CreateDirectory(Path.Combine(root,"startup-tests")).FullName,args.Contains("--ui"));
             if (args.Contains("--print-input"))
             {
                 CheckPrintInput(root, args.Contains("--register-print"));
