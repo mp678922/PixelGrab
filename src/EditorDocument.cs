@@ -9,11 +9,15 @@ internal sealed class EditorDocument : IDisposable
 {
     internal abstract record Edit;
     internal sealed record Mark(Tool Tool, Point[] Path, Color Color, int Width, string Text = "", int Index = 0,
-        TextStyle? Style = null, int Feather = 0, bool Filled = false) : Edit
+        TextStyle? Style = null, int Feather = 0, bool Filled = false, PartyArt? Art = null) : Edit
     {
         public Point Origin => Path[0];
         public TextStyle Lettering => Style ?? TextStyle.FromLegacy(Width, Color);
-        public void Paint(Bitmap target, Bitmap clean) => Images.Draw(target, clean, Tool, Path, Color, Width, Text, Index, Style, Feather, Filled);
+        public void Paint(Bitmap target, Bitmap clean)
+        {
+            if (Art != null) Art.Paint(target, Path, Width);
+            else Images.Draw(target, clean, Tool, Path, Color, Width, Text, Index, Style, Feather, Filled);
+        }
     }
     internal sealed record Transform(Rectangle Source, Size Result, bool Rotate) : Edit
     {
@@ -43,6 +47,7 @@ internal sealed class EditorDocument : IDisposable
         }
         public Point[] Handles => Mark.Tool switch
         {
+            Tool.Party when Mark.Art?.Kind != PartyKind.Brush => BoxHandles.Around(Bounds),
             Tool.Line or Tool.Arrow => [Map(Mark.Origin), Map(Mark.Path[Mark.Path.Length - 1])],
             Tool.Box or Tool.Ellipse or Tool.Mask or Tool.Pixelate or Tool.Blur => BoxHandles.Around(Bounds),
             _ => []
@@ -73,7 +78,7 @@ internal sealed class EditorDocument : IDisposable
         {
             var test = Bounds; test.Inflate(tolerance, tolerance);
             if (!test.Contains(p)) return false;
-            if (Mark.Tool is Tool.Arrow or Tool.Line or Tool.Pen or Tool.Highlight)
+            if (Mark.Tool is Tool.Arrow or Tool.Line or Tool.Pen or Tool.Highlight || Mark.Art?.Kind==PartyKind.Brush)
             {
                 var v = new Vector2(p.X, p.Y);
                 var first = Map(Mark.Origin);
@@ -123,6 +128,7 @@ internal sealed class EditorDocument : IDisposable
     public Label? GetObject(int id, Mark? preview = null)
     {
         if (id < 0 || id >= edits.Length || edits[id] is not Mark mark || mark.Tool == Tool.Eraser) return null;
+        if (mark.Art?.Kind is PartyKind.Drink or PartyKind.Warp) return null;
         if (preview == null && labels.TryGetValue(id, out var cached)) return cached;
         mark = preview ?? mark;
         var map = Matrix3x2.Identity;
@@ -139,7 +145,7 @@ internal sealed class EditorDocument : IDisposable
         {
             var min = new Point(mark.Path.Min(p => p.X), mark.Path.Min(p => p.Y));
             var max = new Point(mark.Path.Max(p => p.X), mark.Path.Max(p => p.Y));
-            int pad = mark.Tool switch { Tool.Number => mark.Width + 12, Tool.Highlight => 2 * mark.Width, Tool.Pen => mark.Width / 2 + 1, _ => 0 };
+            int pad = mark.Tool switch { Tool.Number => mark.Width + 12, Tool.Highlight => 2 * mark.Width, Tool.Pen => mark.Width / 2 + 1, Tool.Party when mark.Art?.Kind==PartyKind.Brush => mark.Width/2, _ => 0 };
             bounds = Selection.Between(label.Map(min - new Size(pad,pad)), label.Map(max + new Size(pad,pad)));
         }
         label = label with { Bounds = bounds };
@@ -230,6 +236,13 @@ internal sealed class EditorDocument : IDisposable
     {
         Push([.. edits, mark], Preview(mark), clean);
         return edits.Length - 1;
+    }
+    internal void AddGroup(Mark[] group)
+    {
+        var result=(Bitmap)Image.Clone();
+        try { foreach(var mark in group) mark.Paint(result,clean); }
+        catch { result.Dispose(); throw; }
+        Push([..edits,..group],result,clean);
     }
     public void ChangeLabel(int id, Mark? mark)
     {

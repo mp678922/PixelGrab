@@ -13,6 +13,7 @@ if ($version -notlike '10.*') {throw "需要 .NET 10 SDK，目前是 $version"}
 $env:DOTNET_ROOT = $runtime
 $env:DOTNET_ROOT_X64 = $runtime
 $release = ([xml](Get-Content src\PixelGrab.csproj -Raw)).Project.PropertyGroup.Version
+if ($release -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
 $name = "PixelGrab-$release-win-x64"
 $buildArgs = @('build','tests\PixelGrab.Checks.csproj','-c','Release','-p:UseSharedCompilation=false','-v:q')
 if ($Offline) {
@@ -24,14 +25,15 @@ if ($LASTEXITCODE) { throw "Build failed" }
 $checks = @('--ui','--ocr','--media')
 if ($CI) { $checks = @('--media') } # Hosted runners lack a user desktop and OCR language packs.
 if ($VerifyFocus) { $checks += '--focus' }
-& .\tests\bin\Release\net48\PixelGrab.Checks.exe @checks
+. "$PSScriptRoot\build-storage.ps1"
+$work = New-BuildWorkspace
+& .\tests\bin\Release\net48\PixelGrab.Checks.exe @checks "--workspace=$work"
 if ($LASTEXITCODE) { throw "Checks failed" }
 
 function Test-PixelGrabPackage([string]$Folder) {
     $proc = Start-Process -FilePath "$Folder\PixelGrab.exe" -WorkingDirectory $Folder -ArgumentList '--verify','--verify-layout' -WindowStyle Hidden -Wait -PassThru
     if ($proc.ExitCode -ne 0) { throw "Package failed verification $($proc.ExitCode)" }
 }
-$work = "$PSScriptRoot\artifacts\$([guid]::NewGuid().ToString('N'))"
 $stage = "$work\$name"
 $dest = "$PSScriptRoot\publish\$name"
 [IO.Directory]::CreateDirectory($stage) | Out-Null
@@ -78,6 +80,8 @@ foreach ($file in $items) {
     if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath "$unpack\$name\$relative").Hash) { throw "Hash mismatch" }
 }
 Test-PixelGrabPackage "$unpack\$name"
+Assert-BuildReplacement $dest $stage
+Assert-BuildReplacement "$dest-tools" $tools
 if (Test-Path -LiteralPath $dest) { Move-Item -LiteralPath $dest -Destination "$work\previous-build" }
 if (Test-Path -LiteralPath "$dest-tools") { Move-Item -LiteralPath "$dest-tools" -Destination "$work\previous-tools" }
 Move-Item -LiteralPath $tools -Destination "$dest-tools"
@@ -87,35 +91,10 @@ Write-Host "$($items.Count) files verified, $(($items | Measure-Object Length -S
 Get-FileHash -LiteralPath "$dest.zip" | Format-List
 if ($Previous) { & "$PSScriptRoot\pack-update.ps1" -Previous $Previous -Current $dest }
 
-# Local launch path, independent of versioned packages and their update tests.
-if (!$CI) {
-    $latest = Join-Path $PSScriptRoot 'publish\latest'
-    $exe = Join-Path $latest 'PixelGrab.exe'
-    if ((Get-Process -Name PixelGrab -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })) {
-        Write-Warning "PixelGrab is running from $latest. Close it and rebuild to refresh this copy."
-        return
-    }
-    if (Test-Path -LiteralPath $latest) {
-        if ((Get-Item -LiteralPath $latest -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
-            throw 'publish\latest must be a local directory.'
-        }
-        if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Unexpected folder: $latest" }
-        if ((Get-Item -LiteralPath $exe).VersionInfo.FileVersionRaw -gt [version]"$release.0") {
-            Write-Warning "Keeping the newer version in $latest"
-            return
-        }
-    }
-    $candidate = Join-Path $work 'latest'
-    $backup = Join-Path $work 'previous-latest'
-    Copy-Item -LiteralPath $dest -Destination $candidate -Recurse
-    Test-PixelGrabPackage $candidate
-    if (Test-Path -LiteralPath $latest) { [IO.Directory]::Move($latest,$backup) }
-    try { [IO.Directory]::Move($candidate,$latest) }
-    catch {
-        if ([IO.Directory]::Exists($backup) -and ![IO.Directory]::Exists($latest)) {
-            [IO.Directory]::Move($backup,$latest)
-        }
-        throw
-    }
-    Write-Host "Latest: $exe"
+if (Test-Path -LiteralPath "$PSScriptRoot\publish\PixelGrab-win-x64.zip") {
+    Assert-LocalTree "$PSScriptRoot\publish\PixelGrab-win-x64.zip"
+    & "$PSScriptRoot\prepare-download.ps1"
 }
+Save-BuildInventory $release
+Remove-BuildWorkspace $work
+if (!$CI) { & "$PSScriptRoot\sync-latest.ps1" }

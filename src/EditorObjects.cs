@@ -82,6 +82,7 @@ internal sealed partial class Editor
         var mark = doc.GetObject(selected)?.Mark;
         objectActions.Visibility = When(mark != null && !Typing);
         editTextButton.Visibility = When(tool == Tool.Text);
+        if(flipCat!=null)flipCat.Visibility=When(mark?.Art?.Kind==PartyKind.Cat);
         numberPanel.Visibility = When(tool == Tool.Number);
         filled.Visibility = When(tool is Tool.Box or Tool.Ellipse);
         if (mark == null)
@@ -89,6 +90,7 @@ internal sealed partial class Editor
             number.Text = doc.NextNumber.ToString();
             return;
         }
+        if (mark.Tool == Tool.Party) return;
         if (mark.Tool == Tool.Text) { LoadStyle(mark.Lettering); return; }
         color = mark.Color; thickness.Value = mark.Width;
         filled.IsChecked = mark.Filled;

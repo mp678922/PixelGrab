@@ -9,7 +9,9 @@ if (@($prior | Where-Object { !(Test-Path -LiteralPath (Join-Path $new.FullName 
     Write-Host "Layout changed. Use full package $zip"
     return
 }
-$work = "$PSScriptRoot\artifacts\$([guid]::NewGuid().ToString('N'))"
+. "$PSScriptRoot\build-storage.ps1"
+$work = New-BuildWorkspace
+try {
 $patch = [IO.Directory]::CreateDirectory("$work\delta").FullName
 $check = [IO.Directory]::CreateDirectory("$work\reconstructed").FullName
 foreach ($file in $files) {
@@ -36,3 +38,6 @@ if ((Get-Item "$work\delta.zip").Length -ge (Get-Item -LiteralPath $zip).Length)
 $out = "$($new.FullName)-from-$($old.Name).zip"
 Move-Item -LiteralPath "$work\delta.zip" -Destination $out -Force
 Write-Host "Verified $count changed files, $out"
+} finally {
+    Remove-BuildWorkspace $work
+}

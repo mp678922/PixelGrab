@@ -11,6 +11,8 @@
         <Path Data="M3 3H9V6H21V3H27V12H30V24H27V27H3V24H0V12H3Z" Fill="#251A45"/>
         <Path Data="M6 6H9V9H21V6H24V15H27V21H24V24H6V21H3V15H6Z" Fill="{DynamicResource Cat}"/>
         <Path x:Name="Eyes" Data="M9 12H12V18H9ZM18 12H21V18H18Z" Fill="#322450"/>
+        <Path x:Name="Shades" Visibility="Collapsed" Data="M3 11H27V14H25V17H18V14H12V17H5V14H3Z" Fill="#160F32"/>
+        <Path x:Name="Glint" Visibility="Collapsed" Data="M6 12H9L7 15H5ZM19 12H22L20 15H18Z" Fill="#61F0EE"/>
         <Path Data="M12 18H18V21H12Z" Fill="#322450"/>
         <Path Data="M6 18H9V21H6ZM21 18H24V21H21Z" Fill="#F38F91"/>
       </Canvas>
@@ -93,7 +95,7 @@
                     <Button x:Name="Maxi" Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.MaximizeWindowCommand}" Content="&#xE922;" ToolTip="{DynamicResource CaptionMax}" AutomationProperties.Name="{DynamicResource CaptionMax}"/>
                     <Button x:Name="Close" Style="{StaticResource CaptionButton}" Command="{x:Static SystemCommands.CloseWindowCommand}" Content="&#xE8BB;" ToolTip="{DynamicResource CaptionClose}" AutomationProperties.Name="{DynamicResource CaptionClose}" Background="{DynamicResource Primary}" Foreground="{DynamicResource OnPrimary}"/>
                   </StackPanel>
-                  <ContentControl DockPanel.Dock="Left" Template="{StaticResource PixelCat}" Width="24" Height="24" Margin="0,0,8,0" Focusable="False"/>
+                  <ContentControl x:Name="CaptionCat" DockPanel.Dock="Left" Template="{StaticResource PixelCat}" Width="24" Height="24" Margin="0,0,8,0" Focusable="False"/>
                   <TextBlock Text="{TemplateBinding Title}" FontFamily="Consolas, Microsoft JhengHei UI" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TitleInk}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
               </Border>

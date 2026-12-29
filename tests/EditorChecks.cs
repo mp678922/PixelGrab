@@ -139,7 +139,7 @@ internal static partial class Checks
         string VisibleTools() => string.Join(",", options.Children.OfType<StackPanel>()
             .Where(p => p.Visibility == W.Visibility.Visible).Select(p => p.Name));
         Check(options.Visibility == W.Visibility.Collapsed, "no tool options on open");
-        foreach (var t in Compat.Values<Tool>())
+        foreach (var t in Compat.Values<Tool>().Where(t=>t!=Tool.Party))
         {
             editor.Select(t);
             string expected = t switch
@@ -333,6 +333,21 @@ internal static partial class Checks
             var before = area.Source;
             editor.BeginGesture(new(10, 50)); editor.EndGesture(new(60, 72));
             Check(ReferenceEquals(before, area.Source), "no accidental drawing with the toolbar collapsed");
+            var cat=(ContentControl)editor.Template.FindName("CaptionCat",editor);
+            void TapCat()=>cat.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(
+                System.Windows.Input.Mouse.PrimaryDevice,Environment.TickCount,System.Windows.Input.MouseButton.Left)
+                {RoutedEvent=W.UIElement.PreviewMouseLeftButtonDownEvent});
+            TapCat();
+            Check(editor.PartyMode && W.Shell.WindowChrome.GetIsHitTestVisibleInChrome(cat) &&
+                ((W.FrameworkElement)cat.Template.FindName("Shades",cat)).IsVisible,"cat in caption opens party");
+            var prior=editor.Document.Recipe.Length;
+            for(int i=0;i<5;i++)TapCat();
+            Check(editor.PartyMode && editor.Document.Recipe.Length==prior+8,"five taps launch cat rush");
+            editor.Move(false);
+            editor.ChooseParty(PartyKind.Eyes);
+            editor.BeginGesture(new(120,100));Press(Key.Escape);
+            Check(editor.Document.Recipe.Length==prior && editor.IsVisible,"cancel eye placement");
+            editor.ToggleParty(false);
         }
         finally { editor.Discard(); }
     }

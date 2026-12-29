@@ -170,11 +170,12 @@ internal sealed partial class Editor
         try
         {
             options.Visibility = When(tool != null && tool != Tool.Crop);
-            palette.Visibility = When(tool is not (null or Tool.Eraser or Tool.Blur or Tool.Pixelate or Tool.Crop));
-            penSize.Visibility = When(tool is not (null or Tool.Text or Tool.Mask or Tool.Crop));
+            palette.Visibility = When(tool is not (null or Tool.Eraser or Tool.Blur or Tool.Pixelate or Tool.Crop or Tool.Party));
+            penSize.Visibility = When(tool is not (null or Tool.Text or Tool.Mask or Tool.Crop or Tool.Party));
+            if(partyOptions!=null)partyOptions.Visibility=When(tool==Tool.Party && !pointer);
             lettering.Visibility = stroke.Visibility = When(tool == Tool.Text);
             blurEdge.Visibility = When(tool == Tool.Blur);
-            if (tool is not Tool t) return;
+            if (tool is not Tool t || t==Tool.Party) return;
             if (t == Tool.Text)
             {
                 family.ItemsSource ??= TextStyle.Families;

@@ -95,6 +95,7 @@ internal sealed partial class Editor : Window
         toolbar.SetResourceReference(Border.BackgroundProperty, "Paper");
         toolbar.SetResourceReference(Border.BorderBrushProperty, "Line");
         UI.Dock(root, toolbar, Dock.Top);
+        InitParty(toolbar,tools);
         CreateOptions();
         UI.Dock(root, options, Dock.Top);
         CreateProtection(root);
@@ -140,11 +141,13 @@ internal sealed partial class Editor : Window
             e.Handled = true;
         };
         image.PreviewMouseWheel+=(_,e)=>{
+            if(PartyWheel(e.Delta)){e.Handled=true;return;}
             if(!StepBrush(e.Delta))return;
             BrushPreview(e.GetPosition(image));e.Handled=true;
         };
         image.MouseMove += (_, e) =>
         {
+            if(eyeAnchor!=null){LookAt(Coord(e));return;}
             BrushPreview(e.GetPosition(image));
             if (image.IsMouseCaptured) DragGesture(Coord(e));
             else if (pointer) image.Cursor = HandleAt(Coord(e)) >= 0 ? Cursors.Hand :
@@ -171,6 +174,11 @@ internal sealed partial class Editor : Window
     }
     void OnEditorKey(object sender, KeyEventArgs e)
     {
+        if(partySign?.IsKeyboardFocusWithin==true || partyVariants?.IsDropDownOpen==true)
+        {
+            if(e.Key is Key.Enter or Key.Escape && partySign?.IsKeyboardFocusWithin==true){image.Focus();e.Handled=true;}
+            return;
+        }
         if (widthInput.IsKeyboardFocusWithin || edgeInput.IsKeyboardFocusWithin) return;
         if (family.IsDropDownOpen || strokeWidth.IsDropDownOpen) return;
         if (number.IsKeyboardFocusWithin)
@@ -196,7 +204,9 @@ internal sealed partial class Editor : Window
         {
             if (Typing) FinishText(cancel: true);
             else if (points.Count > 0) { CancelGesture(); image.ReleaseMouseCapture(); }
+            else if (eyeAnchor!=null) ClearEyes();
             else if (selected >= 0) SelectObject(-1);
+            else if (partyMode && pointer) ToggleParty(false);
             else if (tool != null) Select(null);
             else Close();
             e.Handled = true;
@@ -233,10 +243,12 @@ internal sealed partial class Editor : Window
     }
     internal void Select(Tool? t)
     {
+        ClearEyes();
         FinishText(); selected = -1;
         pointer = t == null; UI.SetPrimary(pointerButton, pointer);
         tool = t;
-        SetButtons(t);
+        SetButtons(t==Tool.Party?null:t);
+        SyncParty();
         image.Cursor = t == null ? Cursors.Arrow : t == Tool.Text ? Cursors.IBeam : Cursors.Cross;
         ShowOptions(); LayoutImage();
     }
@@ -253,6 +265,13 @@ internal sealed partial class Editor : Window
     {
         FinishText();
         handle = -1; moved = false; lastPaint = 0; points.Clear();
+        if(!pointer && tool==Tool.Party){
+            if(eyeAnchor==null && doc.GetObject(selected) is { } sticker && (sticker.Contains(start,0) || HandleAt(start)>=0)){
+                pointer=true;SyncParty();StartPicking(start,clicks);ShowOptions();
+            }
+            else BeginParty(start);
+            return;
+        }
         if (pointer) { StartPicking(start, clicks); return; }
         dragging = tool == Tool.Text ? doc.Hit(start) : null;
         selected = dragging?.Id ?? -1;
@@ -272,6 +291,7 @@ internal sealed partial class Editor : Window
     internal void DragGesture(Point pt)
     {
         if (points.Count == 0 || points[points.Count - 1] == pt) return;
+        if(!pointer && tool==Tool.Party){DragParty(pt);return;}
         if (points.Count > 1 && tool is not (Tool.Pen or Tool.Highlight or Tool.Eraser)) points[points.Count - 1] = pt;
         else points.Add(pt);
         if (pointer || tool == Tool.Text)
@@ -300,6 +320,7 @@ internal sealed partial class Editor : Window
         {
             if (points[points.Count - 1] != end) points.Add(end);
             if (pointer) { EndPicking(end); return; }
+            if (tool==Tool.Party){EndParty(end);return;}
             if (tool == Tool.Text)
             {
                 if (dragging == null) BeginText(points[0], null);
@@ -332,6 +353,7 @@ internal sealed partial class Editor : Window
         if (points.Count == 0) return;
         points.Clear(); dragging = null;
         if (pointer) SelectObject(selected);
+        StopWarp();
         UpdateImage();
     }
     void ShowGuide(D.Rectangle? box)
@@ -427,7 +449,8 @@ internal sealed partial class Editor : Window
         ShowSelection(Typing ? null : doc.GetObject(selected));
         objectActions.Visibility = When(selected >= 0 && !Typing);
         if (Typing) PositionInput();
-        status.Text = pointer && selected >= 0 && !Typing ? L.T("拖曳移動　方向鍵微調　Delete 刪除")
+        status.Text = partyMode && !pointer ? PartyHint() :
+            pointer && selected >= 0 && !Typing ? L.T("拖曳移動　方向鍵微調　Delete 刪除")
             : tool == null ? L.F("{0} × {1}   ·   {2:P0}   ·   選擇工具開始編輯", bitmap.Width, bitmap.Height, scale)
             : Typing ? L.T("Enter 完成　Shift + Enter 換行　Esc 取消")
             : tool == Tool.Number ? L.F("下一個編號 {0}　·　連續點擊自動遞增", number.Text)
@@ -446,12 +469,14 @@ internal sealed partial class Editor : Window
     void UpdateImage() { image.Source = Images.Source(bitmap); LayoutImage(); undoButton.IsEnabled = doc.CanUndo; redoButton.IsEnabled = doc.CanRedo; UpdateProtection(); }
     void Transform(Action transform)
     {
+        ClearEyes();
         FinishText(); transform(); fit = true; selected = -1;
         SelectObject(-1);
         UpdateImage();
     }
     internal void Move(bool forward)
     {
+        ClearEyes();
         FinishText(); doc.MoveHistory(forward);
         SelectObject(selected);
         UpdateImage();

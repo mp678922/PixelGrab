@@ -13,7 +13,7 @@ using System.Windows.Interop;
 
 namespace PixelGrab;
 
-internal enum Tool { Pen, Highlight, Eraser, Arrow, Line, Box, Ellipse, Text, Number, Mask, Pixelate, Blur, Crop }
+internal enum Tool { Pen, Highlight, Eraser, Arrow, Line, Box, Ellipse, Text, Number, Mask, Pixelate, Blur, Crop, Party }
 internal static class Images
 {
 

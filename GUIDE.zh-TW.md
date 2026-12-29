@@ -279,7 +279,7 @@ Windows 11 x64 免安裝版，使用系統內建的 .NET Framework 4.8 或更新
 
 - **首次啟動測試**　在程式資料夾中執行 ./PixelGrab.exe --first-run-test，按小窗「截圖」體驗。這個測試程序用獨立暫存資料夾，模擬登入捷徑，不接管全域快捷鍵和 Print Screen。按小窗 × 離開，正常結束會清理測試資料和預設測試輸出。剪貼簿仍與 Windows 共用，手動另存到測試資料夾之外的檔案會留下。若正式版正在執行，系統快捷鍵仍由原程式處理。
 
-在專案根目錄使用 PowerShell 7 執行 `./build.ps1`，需要 Windows x64、.NET 10 SDK、Windows OCR、.NET Framework 4.8 開發套件及 Windows SDK 10.0.26100.0。專案內已有工具快取時可執行 `./build.ps1 -Offline`。加上 `-VerifyFocus` 會短暫顯示測試小窗、暫時註冊測試快捷鍵並模擬 F24 輸入，驗證視窗與縮圖取得焦點後隨即釋放。測試全部使用合成圖片與合成媒體。產出目錄為 `publish/PixelGrab-0.87.3-win-x64`。一般執行無需 SDK。本機建置完成後可固定從 `publish/latest/PixelGrab.exe` 啟動。若這份程式正在執行，請先結束再建置。
+在專案根目錄使用 PowerShell 7 執行 `./build.ps1`，需要 Windows x64、.NET 10 SDK、Windows OCR、.NET Framework 4.8 開發套件及 Windows SDK 10.0.26100.0。專案內已有工具快取時可執行 `./build.ps1 -Offline`。加上 `-VerifyFocus` 會短暫顯示測試小窗、暫時註冊測試快捷鍵並模擬 F24 輸入，驗證視窗與縮圖取得焦點後隨即釋放。測試全部使用合成圖片與合成媒體。產出目錄為 `publish/PixelGrab-0.90.0-win-x64`。一般執行無需 SDK。本機建置完成後可固定從 `publish/latest/PixelGrab.exe` 啟動。本機建置會自動同步這份副本。若正在編輯或錄製，完成工作後執行 `./sync-latest.ps1` 即可重試。
 
 程式碼依功能分檔。Program 負責常駐與輸出，Desktop / Selection / InkLayer 處理原生互動，Storage 與 Settings 處理個人化，UI / Editor / Images 處理歷史和圖片編輯，Scrolling / Recorder 處理長圖與 GIF。加入 -Previous 並指定舊版發行資料夾可比較差異。差異 ZIP 僅適用於指定的原版，請結束程式後先複製原版資料夾，再將差異檔覆蓋到副本。若有舊檔需淘汰或差異包沒有較小，請直接使用完整包。
 

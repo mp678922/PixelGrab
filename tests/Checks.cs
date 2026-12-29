@@ -73,7 +73,8 @@ internal static partial class Checks
         {
             var app = new W.Application { ShutdownMode = W.ShutdownMode.OnExplicitShutdown };
             UI.Init();
-            string root = Path.GetFullPath(Path.Combine("artifacts", Guid.NewGuid().ToString("N")));
+            var workspace = args.SingleOrDefault(a => a.StartsWith("--workspace=", StringComparison.Ordinal));
+            string root = Path.GetFullPath(Path.Combine(workspace?.Substring("--workspace=".Length) ?? "artifacts", Guid.NewGuid().ToString("N")));
             Directory.CreateDirectory(root);
             Console.WriteLine(root);
             if(args.Contains("--languages")) { CheckLanguages(root,true); return 0; }
@@ -196,7 +197,8 @@ internal static partial class Checks
                 using var cut = overlay.Extract(new Rectangle(8, 30, 50, 60));
                 Check(cut.Size == new Size(50, 60) && cut.GetPixel(0, 0) == page.GetPixel(8, 30), "frozen crop at negative desktop origin");
             }
-            foreach (Tool t in Compat.Values<Tool>().Except(new[] { Tool.Crop, Tool.Eraser }))
+            CheckParty();
+            foreach (Tool t in Compat.Values<Tool>().Except(new[] { Tool.Crop, Tool.Eraser, Tool.Party }))
             {
                 using var img = new Bitmap(one);
                 Point[] pts = [new Point(20, 25), new Point(200, 165)];
