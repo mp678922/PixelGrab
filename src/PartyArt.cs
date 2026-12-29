@@ -30,10 +30,14 @@ internal sealed record PartyArt(PartyKind Kind,int Variant,int Seed,int GazeX=0,
         if(r.IsEmpty || r.Width==0 || r.Height==0)return;
         g.TranslateTransform(r.Left+r.Width*.5f,r.Top+r.Height*.5f);
         if(Angle!=0)g.RotateTransform(Angle);
+        if(Kind==PartyKind.Eyes){
+            g.ScaleTransform((Flip?-1:1)*r.Width/48f,r.Height/48f);
+            PartyEyes.Draw(g,Variant,GazeX,GazeY);
+            return;
+        }
         g.ScaleTransform((Flip?-1:1)*r.Width/100f,r.Height/100f);
         g.TranslateTransform(-50,-50);
         if(Kind==PartyKind.Cat)PartySprites.Draw(g,Variant);
-        else if(Kind==PartyKind.Eyes)Eyes(g);
         else Drama(g);
     }
     static readonly Color dark=Color.FromArgb(39,25,65), pink=Color.FromArgb(255,92,136),
@@ -66,46 +70,7 @@ internal sealed record PartyArt(PartyKind Kind,int Variant,int Seed,int GazeX=0,
         g.DrawString(text,font,b,new RectangleF(0,0,w/factor,h),fmt);g.Restore(state);
     }
 
-    void Eyes(Graphics g)
-    {
-        int h=Variant switch{1=>46,4=>30,_=>90},y=(100-h)/2;
-        Dot(g,dark,5,y,90,h);Dot(g,Color.White,10,y+5,80,h-10);
-        int r=Variant switch{1=>12,2=>8,3=>25,4=>7,_=>17};
-        int cx=50+GazeX*(40-r)/10,cy=50+GazeY*(h/2-5-r)/14;
-        Dot(g,Variant==5?Color.Red:dark,cx-r,cy-r,2*r,2*r);
-        switch(Variant){
-            case 6:
-                using(var vein=new Pen(Color.IndianRed,1.8f))
-                    for(int i=0;i<10;i++){
-                        double a=i*Math.PI/5;
-                        PointF At(double d,double f)=>new(50+(float)(d*Math.Cos(f)),50+(float)(d*Math.Sin(f)));
-                        g.DrawLines(vein,new[]{At(40,a),At(32,a+.08),At(27,a-.04)});
-                    }
-                break;
-            case 7:Heart(g,cx,cy,15,pink);break;
-            case 8:Star(g,cx,cy,17,gold);break;
-            case 9:Caption(g,"$",mint,cx-13,cy-16,26,32);break;
-            case 10:
-                using(var line=new Pen(Color.White,2.2f)){
-                    PointF prev=new(cx,cy);
-                    for(int i=1;i<=54;i++){
-                        PointF next=new(cx+(float)Math.Cos(i*.28)*i*.26f,cy+(float)Math.Sin(i*.28)*i*.26f);
-                        g.DrawLine(line,prev,next);prev=next;
-                    }
-                }
-                break;
-            case 11:
-                Dot(g,Color.White,cx-10,cy-11,9,9);
-                Poly(g,Color.DeepSkyBlue,new(78,57),new(68,81),new(88,81));
-                Dot(g,Color.DeepSkyBlue,68,72,20,20);Dot(g,Color.White,73,78,5,7);break;
-        }
-        if(Variant==3){Dot(g,Color.White,cx-16,cy-18,18,18);Dot(g,Color.LightBlue,cx+7,cy+5,11,11);}
-        if(Variant==1){using var brow=new Pen(dark,6);g.DrawLine(brow,6,10,94,27);}
-        if(Variant==5){
-            using var beam=new Pen(Color.Red,6);g.DrawLine(beam,cx,cy,cx+GazeX*2,99);
-            using var core=new Pen(Color.White,2);g.DrawLine(core,cx,cy,cx+GazeX*2,99);
-        }
-    }
+
     void Drama(Graphics g)
     {
         int index=PartySprites.Effects+Variant;

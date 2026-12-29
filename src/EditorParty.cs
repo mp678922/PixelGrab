@@ -111,7 +111,7 @@ internal sealed partial class Editor
     static string[] Choices(PartyKind kind)=>kind switch{
         PartyKind.Brush=>["花朵","愛心","星星","彩虹","貓腳印","鈔票"],
         PartyKind.Warp=>["推拉","膨脹","收縮","漩渦"],
-        PartyKind.Eyes=>["呆滯","鄙視","驚恐","水汪汪","死魚眼","雷射眼","血絲眼","愛心眼","星星眼","金錢眼","螺旋眼","含淚眼"],
+        PartyKind.Eyes=>PartyEyes.Names,
         PartyKind.Cat=>["探頭貓","指指貓","睡覺貓","大笑貓","酒醉貓","比讚貓","施工貓","升天貓"],
         PartyKind.Drama=>["震驚","聖光","冒火","暴怒","皇冠","幽靈","戀愛","頭目"],
         _=>[]

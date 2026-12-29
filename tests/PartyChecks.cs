@@ -96,13 +96,37 @@ internal static partial class Checks
         }
         foreach(var kind in new[]{PartyKind.Drink,PartyKind.Brush,PartyKind.Warp,PartyKind.Eyes,PartyKind.Cat,PartyKind.Drama})
         {
-            int variants=kind switch{PartyKind.Drink=>1,PartyKind.Warp=>4,PartyKind.Eyes=>12,PartyKind.Brush=>6,_=>8};
+            int variants=kind switch{PartyKind.Drink=>1,PartyKind.Warp=>4,PartyKind.Eyes=>PartyEyes.Names.Length,PartyKind.Brush=>6,_=>8};
             for(int i=0;i<variants;i++){
                 using var doc=new EditorDocument((Bitmap)paper.Clone());
                 doc.Add(new Mark(Tool.Party,[new(40,36),new(145,120)],Color.Empty,kind==PartyKind.Drink?4:72,Art:new(kind,i,135,Sign:"喵")));
                 using var replay=doc.Replay(doc.Recipe);
                 Check(!Same(doc.Image,paper) && Same(doc.Image,replay),"party replay "+kind+i);
             }
+        }
+        Check(PartyEyes.Names.Length==6 && PartyEyes.Names[PartyEyes.Heart]=="愛心眼","six eye styles and heart surprise");
+        using(var sheet=new Bitmap(6*48,3*48)){
+            for(int i=0;i<6;i++){
+                using var eye=new Bitmap(48,48);
+                var art=new PartyArt(PartyKind.Eyes,i,0);
+                art.Paint(eye,[Point.Empty,new(48,48)],48);
+                using var side=new Bitmap(48,48);
+                (art with {GazeX=10}).Paint(side,[Point.Empty,new(48,48)],48);
+                bool symmetric=true;
+                for(int y=0;y<48;y++)for(int x=0;x<24;x++)
+                    symmetric &= eye.GetPixel(x,y).A==eye.GetPixel(47-x,y).A;
+                Check(symmetric && !Same(eye,side),"symmetric eye silhouette and movable pupil "+i);
+                for(int row=0;row<3;row++){
+                    int x=i*48,y=row*48;
+                    (art with {GazeX=row==0?0:row==1?7:-7,GazeY=row==0?0:row==1?-4:4})
+                        .Paint(sheet,[new(x,y),new(x+48,y+48)],48);
+                }
+            }
+            sheet.Save(System.IO.Path.Combine(root,"eyes102.png"),System.Drawing.Imaging.ImageFormat.Png);
+            var clockEyes=System.Diagnostics.Stopwatch.StartNew();
+            for(int i=0;i<600;i++)
+                new PartyArt(PartyKind.Eyes,i%6,0,i%21-10,0).Paint(sheet,[Point.Empty,new(48,48)],48);
+            Console.WriteLine("600 eye renders (ms): "+clockEyes.ElapsedMilliseconds);
         }
         var editor=new Editor((Bitmap)paper.Clone(),new Preferences());
         editor.ToggleParty(true);
@@ -112,7 +136,7 @@ internal static partial class Checks
         editor.ChooseParty(PartyKind.Eyes);
         editor.BeginGesture(new(80,80));editor.BeginGesture(new(100,70));
         Check(d.Recipe.Length==1 && d.Pick(new(80,80))?.Handles.Length==8,"two-click eyes resizable");
-        Check(d.GetObject(0)?.Bounds.Size==new Size(48,48) && d.Image.GetPixel(80,80).ToArgb()==Color.White.ToArgb(),"one eye with a single offset pupil");
+        Check(d.GetObject(0)?.Bounds.Size==new Size(48,48) && d.Image.GetPixel(80,80).ToArgb()==Color.FromArgb(255,252,246).ToArgb(),"one eye with a single offset pupil");
         editor.BeginGesture(new(126,80));editor.BeginGesture(new(106,80));
         Check(d.GetObject(1)?.Mark.Art?.GazeX<0 && d.GetObject(0)?.Mark.Art?.GazeX>0,"adjacent eyes look independently");
         var prior=d.Revision;

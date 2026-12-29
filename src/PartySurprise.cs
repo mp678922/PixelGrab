@@ -100,12 +100,12 @@ internal sealed partial class Editor
         int eye=Math.Min(32,Math.Max(8,side*2/3));
         // A small canvas gets a single detail instead of a shrunk cat or a crowd.
         if(side<cat && roll is not (1 or 2 or 3)){
-            if(roll is 7 or 9)Add(PartyKind.Eyes,roll==7?7:dice.Next(6),Math.Min(side,eye));
+            if(roll is 7 or 9)Add(PartyKind.Eyes,roll==7?PartyEyes.Heart:dice.Next(PartyEyes.Names.Length),Math.Min(side,eye));
             else if(roll is 5 or 6 or 8)Add(PartyKind.Drama,roll==5?4:roll==6?2:1,side);
             else Add(PartyKind.Brush,dice.Next(3),Math.Max(4,side*2/3));
         }else switch(roll){
             case 0:Add(PartyKind.Cat,dice.Next(8),cat);break;
-            case 1:Add(PartyKind.Eyes,dice.Next(12),Math.Min(side,eye));break;
+            case 1:Add(PartyKind.Eyes,dice.Next(PartyEyes.Names.Length),Math.Min(side,eye));break;
             case 2:Add(PartyKind.Drama,accents[dice.Next(accents.Length)],side);break;
             case 3:
                 int brush=dice.Next(6);
@@ -118,9 +118,9 @@ internal sealed partial class Editor
                 Add(PartyKind.Cat,3,cat,new(p.X,p.Y+8));
                 Add(PartyKind.Drama,4,20,new(p.X,p.Y-14));break;
             case 6:Add(PartyKind.Drama,2,side/2);Add(PartyKind.Cat,6,cat);break;
-            case 7:Add(PartyKind.Drama,6,side);Add(PartyKind.Eyes,7,eye);break;
+            case 7:Add(PartyKind.Drama,6,side);Add(PartyKind.Eyes,PartyEyes.Heart,eye);break;
             case 8:Add(PartyKind.Drama,1,side);Add(PartyKind.Cat,7,cat);break;
-            default:for(int i=0;i<(side<48?2:7);i++)Add(PartyKind.Eyes,dice.Next(6),eye);break;
+            default:for(int i=0;i<(side<48?2:7);i++)Add(PartyKind.Eyes,dice.Next(PartyEyes.Names.Length),eye);break;
         }
         doc.AddGroup(group.ToArray());UpdateImage();React(roll:true);
     }
