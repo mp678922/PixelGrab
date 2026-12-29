@@ -57,6 +57,7 @@ internal static partial class Checks
     [STAThread]
     static int Main(string[] args)
     {
+        if(args.Length==1 && args[0]=="--live-update")return LiveUpdate();
         if(args.Length==2 && args[0]=="--maintenance-child")return MaintenanceChild(args[1]);
         if (!args.Contains("--bench")) return RunTests(args);
         var app = new W.Application { ShutdownMode = W.ShutdownMode.OnExplicitShutdown };
@@ -74,6 +75,7 @@ internal static partial class Checks
             string root = Path.GetFullPath(Path.Combine("artifacts", Guid.NewGuid().ToString("N")));
             Directory.CreateDirectory(root);
             Console.WriteLine(root);
+            CheckUpdates(root);
             if (args.Contains("--print-input"))
             {
                 CheckPrintInput(root, args.Contains("--register-print"));

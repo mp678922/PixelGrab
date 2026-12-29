@@ -1,8 +1,21 @@
-# PixelGrab 0.85.0
+# PixelGrab 0.86.0
+
+[下載最新 Windows 免安裝版](https://github.com/mp678922/PixelGrab/releases/latest)　·　[更新日誌](https://github.com/mp678922/PixelGrab/releases)　·　[回報問題](https://github.com/mp678922/PixelGrab/issues)
+
+下載名稱結尾為 win-x64.zip 的壓縮檔。update.json 與 update.sig 是軟體更新用的驗證檔，不需要手動下載。
 
 Windows 11 x64 免安裝版，使用系統內建的 .NET Framework 4.8 或更新版本。完整解壓後執行 **PixelGrab.exe**，請保留同層的 PixelGrab.exe.config 和 Resources 資料夾。在「設定 → 一般 → 關於 PixelGrab」可開啟使用說明與授權文件。
 
 升級時，完整解壓至新資料夾並執行新版，舊程式結束後新版會接手。V0.73 或更早版本需先從系統匣手動結束一次。沿用原有設定和最近十張圖片。原本有開機啟動的人，請在「設定 → 一般」按「改用目前版本」並套用。
+
+## 自動更新
+
+V0.86 起可從「設定 → 一般 → 關於 PixelGrab」檢查更新、閱讀更新日誌及選擇更新方式。V0.85 或更早的使用者需先手動下載一次新版。
+
+- 預設每天檢查一次。有新版時，點系統匣右鍵的「更新至…」查看變更並決定是否更新。
+- 選「閒置時自動更新」後，小窗隱藏、電腦閒置至少兩分鐘且沒有工作或釘圖時才會自動更新。背景約每五分鐘確認一次是否可以安裝。選「只手動檢查」可關閉背景檢查。
+- 下載前驗證發行資訊的 RSA 簽章，下載後驗證完整 ZIP 的 SHA-256。更新會在原位置套用，保留設定、歷史與其他檔案。若不能寫入，請取得最新 ZIP 並解壓到自己的資料夾。
+- 檢查更新會連線到 GitHub，提供目前軟體版本及一般網路連線資訊，不會傳送截圖或剪貼簿。本機執行結果記在 %LOCALAPPDATA%\PixelGrab\Updates\updates.log。發布流程與日誌規則見 [RELEASING.md](https://github.com/mp678922/PixelGrab/blob/main/RELEASING.md)。
 
 ## 第一次使用
 
@@ -170,6 +183,6 @@ Windows 11 x64 免安裝版，使用系統內建的 .NET Framework 4.8 或更新
 
 ## 從原始碼建置
 
-在專案根目錄使用 PowerShell 7 執行 `./build.ps1`，需要 Windows x64、.NET 10 SDK、Windows OCR、.NET Framework 4.8 開發套件及 Windows SDK 10.0.26100.0。專案內已有工具快取時可執行 `./build.ps1 -Offline`。加上 `-VerifyFocus` 會短暫顯示測試小窗、暫時註冊測試快捷鍵並模擬 F24 輸入，驗證視窗與縮圖取得焦點後隨即釋放。測試全部使用合成圖片與合成媒體。產出目錄為 `publish/PixelGrab-0.85.0-win-x64`。一般執行無需 SDK。
+在專案根目錄使用 PowerShell 7 執行 `./build.ps1`，需要 Windows x64、.NET 10 SDK、Windows OCR、.NET Framework 4.8 開發套件及 Windows SDK 10.0.26100.0。專案內已有工具快取時可執行 `./build.ps1 -Offline`。加上 `-VerifyFocus` 會短暫顯示測試小窗、暫時註冊測試快捷鍵並模擬 F24 輸入，驗證視窗與縮圖取得焦點後隨即釋放。測試全部使用合成圖片與合成媒體。產出目錄為 `publish/PixelGrab-0.86.0-win-x64`。一般執行無需 SDK。
 
 程式碼依功能分檔。Program 負責常駐與輸出，Desktop / Selection / InkLayer 處理原生互動，Storage 與 Settings 處理個人化，UI / Editor / Images 處理歷史和圖片編輯，Scrolling / Recorder 處理長圖與 GIF。加入 -Previous 並指定舊版發行資料夾可比較差異。差異 ZIP 僅適用於指定的原版，請結束程式後先複製原版資料夾，再將差異檔覆蓋到副本。若有舊檔需淘汰或差異包沒有較小，請直接使用完整包。
